@@ -272,7 +272,7 @@ describe("steamjack damage", () => {
         expect(env.messages.at(-1).content).toContain("IKRPG.Chat.GridDamage.Applied");
     });
 
-    describe("health estimate", () => {
+    describe("integrity", () => {
         test("counts the boxes that are still working, whatever their type", () => {
             const actor = jack();
             actor.system.damageGrid.columns[0].cells[0].destroyed = true;

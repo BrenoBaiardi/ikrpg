@@ -383,7 +383,7 @@ class IKRPGActor extends Actor {
             data.movement.current = data.derivedAttributes.MOVE;
         }
 
-        // Steamjack health estimate: the boxes of the damage grid that are still working
+        // Steamjack integrity: the boxes of the damage grid that are still working
         if (this.type === "steamjack") {
             const {active, total} = countGridBoxes(data.damageGrid);
             data.hp = {value: active, max: total};
@@ -396,7 +396,7 @@ class IKRPGActor extends Actor {
         }
     }
 
-    /** Saves the health estimate together with every change to the damage grid. */
+    /** Saves the integrity together with every change to the damage grid. */
     async _preUpdate(changes, options, user) {
         const allowed = await super._preUpdate?.(changes, options, user);
         if (allowed === false) return false;

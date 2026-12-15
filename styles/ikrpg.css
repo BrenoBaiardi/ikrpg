@@ -811,8 +811,8 @@ button.item-create {
     padding-bottom: 0.15rem;
 }
 
-/* Steamjack health estimate: read-only count of the boxes still working */
-.steamjack-sheet .health-estimate-value {
+/* Steamjack integrity: read-only count of the boxes still working */
+.steamjack-sheet .integrity-value {
     font-weight: bold;
     font-size: 1.1em;
 }
