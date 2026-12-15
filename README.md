@@ -26,7 +26,7 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### Character Sheets
 - **Main & Secondary Attributes:** STR, AGL, PHY, INT, PER, ARC, PRW, POI, SPD
-- **Derived Attributes:** INIT, WILL, DEF, ARM, HP (auto-calculated for characters)
+- **Derived Attributes:** INIT, WILL, DEF, ARM, MOVE (auto-calculated for Characters and NPCs), HP (Characters only)
 - **Rollable Attributes:** click on any attribute name to roll 2d6 + that attribute
 - **Occupational & Military Skills:**
   - Predefined skill list
