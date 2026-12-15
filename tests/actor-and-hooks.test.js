@@ -46,11 +46,11 @@ describe("IKRPGActor", () => {
 
     test("steamjack derived attributes stay as filled in", () => {
         const actor = asActor(env.createActor({type: "steamjack", system: {derivedAttributes: {MOVE: 4}}}));
-        const before = JSON.stringify(actor.system);
+        const before = JSON.stringify(actor.system.derivedAttributes);
 
         actor.prepareData();
 
-        expect(JSON.stringify(actor.system)).toBe(before);
+        expect(JSON.stringify(actor.system.derivedAttributes)).toBe(before);
     });
 
     test("applyDamage subtracts ARM, updates HP and posts to chat", async () => {
@@ -270,6 +270,55 @@ describe("steamjack damage", () => {
         expect(grid[2].cells.every(c => c.destroyed)).toBe(true);
         expect(grid[3].cells.filter(c => c.destroyed)).toHaveLength(2);
         expect(env.messages.at(-1).content).toContain("IKRPG.Chat.GridDamage.Applied");
+    });
+
+    describe("health estimate", () => {
+        test("counts the boxes that are still working, whatever their type", () => {
+            const actor = jack();
+            actor.system.damageGrid.columns[0].cells[0].destroyed = true;
+            actor.system.damageGrid.columns[2].cells[1].destroyed = true;
+
+            actor.prepareData();
+
+            expect(actor.system.hp).toEqual({value: 16, max: 18});
+        });
+
+        test("an empty grid counts as the default grid, all boxes working", () => {
+            const actor = asActor(env.createActor({type: "steamjack", system: {damageGrid: {}}}));
+            actor.prepareData();
+            expect(actor.system.hp.value).toBe(actor.system.hp.max);
+            expect(actor.system.hp.max).toBeGreaterThan(0);
+        });
+
+        test("is saved with every change to the damage grid", async () => {
+            const actor = jack();
+            const grid = JSON.parse(JSON.stringify(actor.system.damageGrid));
+            grid.columns[1].cells.forEach(c => { c.destroyed = true; });
+            const changes = {"system.damageGrid": grid};
+
+            await actor._preUpdate(changes, {}, {});
+
+            expect(changes).toMatchObject({"system.hp.value": 15, "system.hp.max": 18});
+        });
+
+        test("updates that do not touch the grid, and other actor types, are left alone", async () => {
+            const changes = {"system.notes": "x"};
+            await jack()._preUpdate(changes, {}, {});
+            expect(changes).toEqual({"system.notes": "x"});
+
+            const character = asActor(env.createActor({type: "character"}));
+            const other = {"system.damageGrid": {columns: []}};
+            await character._preUpdate(other, {}, {});
+            expect(other).toEqual({"system.damageGrid": {columns: []}});
+        });
+
+        test("an applied hit keeps the saved estimate in step", async () => {
+            const actor = jack();
+            env.rollTotals = [3];
+            await actor.applyDamage(9);
+            actor.prepareData();
+            expect(actor.system.hp.value).toBe(13);
+        });
     });
 
     test("never touches HP", async () => {

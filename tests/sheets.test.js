@@ -418,6 +418,15 @@ describe("notes and manual fields in the templates", () => {
         }
     });
 
+    test("the steamjack header shows the health estimate as text, not as a field", () => {
+        const html = read("steamjack-sheet.html");
+        const block = html.slice(html.indexOf('health-estimate"'), html.indexOf("IKRPG.Sheet.Labels.Chassis\"}}"));
+        expect(block).toContain("IKRPG.Sheet.Labels.HealthEstimate");
+        expect(block).toMatch(/\{\{system\.hp\.value\}\} \/ \{\{system\.hp\.max\}\}/);
+        expect(block).not.toMatch(/<input/);
+        expect(html).not.toMatch(/name="system\.hp/);
+    });
+
     test("the steamjack attributes and notes cards share one row", () => {
         const html = read("steamjack-sheet.html");
         const row = html.slice(html.indexOf('class="steamjack-bottom"'), html.indexOf("</form>"));

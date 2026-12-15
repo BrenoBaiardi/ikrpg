@@ -1,4 +1,5 @@
 {
+  "IKRPG.Sheet.Labels.HealthEstimate": "Estimativa de Saúde",
   "IKRPG.Chat.Exhausted.Title": "Exaustão",
   "IKRPG.Chat.Exhausted.Rest": "<strong>{name}</strong> está exausto e deve descansar por 1 hora para se recuperar.",
   "IKRPG.Sheet.Skills.Alchemy": "Alquimia",

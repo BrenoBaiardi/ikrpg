@@ -810,3 +810,9 @@ button.item-create {
     margin: 0 0 0.3rem;
     padding-bottom: 0.15rem;
 }
+
+/* Steamjack health estimate: read-only count of the boxes still working */
+.steamjack-sheet .health-estimate-value {
+    font-weight: bold;
+    font-size: 1.1em;
+}

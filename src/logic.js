@@ -961,6 +961,16 @@ export function getGridPalette() {
  * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
  *            systems: {code: string, crippled: boolean}[]}}
  */
+/**
+ * Counts the boxes of a damage grid. Every box counts, whatever its system type.
+ * @returns {{active: number, total: number}} boxes not destroyed yet, and all boxes
+ */
+export function countGridBoxes(grid) {
+    const {columns} = updateDamageGrid(cloneGrid(grid ?? {}));
+    const boxes = columns.flatMap(column => column.cells);
+    return {active: boxes.filter(cell => cell.destroyed !== true).length, total: boxes.length};
+}
+
 export function getGridView(grid) {
     const normalized = updateDamageGrid(cloneGrid(grid ?? {}));
     const crippled = getCrippledSystems(normalized);

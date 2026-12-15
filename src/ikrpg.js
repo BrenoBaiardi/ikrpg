@@ -17,6 +17,7 @@ import {
     regenerateFatigue,
     promptBonus,
     escapeText,
+    countGridBoxes,
     skillLabel,
     addFocus,
     clearFocus,
@@ -382,11 +383,30 @@ class IKRPGActor extends Actor {
             data.movement.current = data.derivedAttributes.MOVE;
         }
 
+        // Steamjack health estimate: the boxes of the damage grid that are still working
+        if (this.type === "steamjack") {
+            const {active, total} = countGridBoxes(data.damageGrid);
+            data.hp = {value: active, max: total};
+        }
+
         if (this.type === "character") {
             this.updateCharacterHp(data);
             this.prepareFatigue(data);
             this.prepareFocus(data)
         }
+    }
+
+    /** Saves the health estimate together with every change to the damage grid. */
+    async _preUpdate(changes, options, user) {
+        const allowed = await super._preUpdate?.(changes, options, user);
+        if (allowed === false) return false;
+        if (this.type !== "steamjack") return;
+
+        const grid = foundry.utils.getProperty(changes, "system.damageGrid") ?? changes["system.damageGrid"];
+        if (!grid) return;
+        const {active, total} = countGridBoxes(grid);
+        changes["system.hp.value"] = active;
+        changes["system.hp.max"] = total;
     }
 
     prepareFatigue(data) {

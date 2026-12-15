@@ -375,6 +375,10 @@
       }
     },
     "steamjack": {
+      "hp": {
+        "value": 0,
+        "max": 0
+      },
       "damageGrid": {
         "columns": [
           {
