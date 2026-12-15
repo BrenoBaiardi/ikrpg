@@ -31,10 +31,6 @@ Hooks.once("init", function () {
         return game.i18n.localize(key);
     });
 
-    CONFIG.Actor.typeLabels = {
-        character: "Personagem"
-    };
-
     CONFIG.Combat.initiative = {
         formula: "2d6 + @init",
         decimals: 0
@@ -654,19 +650,19 @@ class IKRPGBaseSheet extends ActorSheet {
 
             // Cria o diálogo de confirmação
             new Dialog({
-                title: "Confirmar Exclusão",
-                content: `<p>Deseja realmente excluir <strong>${item.name}</strong>?</p>`,
+                title: game.i18n.localize("IKRPG.Dialog.DeleteItem.Title"),
+                content: `<p>${game.i18n.format("IKRPG.Dialog.DeleteItem.Content", {name: item.name})}</p>`,
                 buttons: {
                     yes: {
                         icon: "<i class='fas fa-trash'></i>",
-                        label: "Excluir",
+                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Confirm"),
                         callback: () => {
                             this.actor.deleteEmbeddedDocuments("Item", [itemId]);
                         }
                     },
                     no: {
                         icon: "<i class='fas fa-times'></i>",
-                        label: "Cancelar"
+                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Cancel")
                     }
                 },
                 default: "no"
@@ -753,7 +749,7 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
         html.find(".item-create").click(ev => {
             const type = ev.currentTarget.dataset.type || "equipment";
             const itemData = {
-                name: `Novo ${type}`,
+                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
                 type: type,
                 system: {}
             };
@@ -813,7 +809,7 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         html.find(".item-create").click(ev => {
             const type = ev.currentTarget.dataset.type || "equipment";
             const itemData = {
-                name: `Novo ${type}`,
+                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
                 type: type,
                 system: {}
             };
