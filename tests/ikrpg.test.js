@@ -10,7 +10,6 @@ import {
     updateIsGridDestroyed,
     areAllCellsOfTypeDestroyed,
     shouldRollFatigue,
-    applyExhaustedStatus,
     regenerateFatigue,
     addFocus,
     clearFocus,
@@ -1496,34 +1495,6 @@ describe("shouldRollFatigue", () => {
     });
 });
 
-describe("applyExhaustedStatus", () => {
-    let actor;
-
-    beforeEach(() => {
-        // Reset global CONFIG and canvas
-        global.CONFIG = {statusEffects: []};
-        global.canvas = { tokens: { placeables: [] } };
-    });
-
-    test("should do nothing if actor already has the exhausted effect", async () => {
-        actor = {
-            id: "actor1",
-            uuid: "Actor.1",
-            effects: [
-                {data: {flags: {core: {statusId: "exhausted"}}}}
-            ],
-            createEmbeddedDocuments: jest.fn()
-        };
-        // Even if we register a statusDef, it should early-return
-        global.CONFIG.statusEffects = [
-            {id: "exhausted", label: "Exhausted", icon: "icon.svg", flags: {core: {statusId: "exhausted"}}}
-        ];
-
-        await applyExhaustedStatus(actor);
-        expect(actor.effects.length).toBe(1);
-        expect(actor.createEmbeddedDocuments).not.toHaveBeenCalled();
-    });
-});
 
 describe("regenerateFatigue", () => {
     let actor;

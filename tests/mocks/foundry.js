@@ -189,6 +189,11 @@ function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character
         flags: {},
         getFlag: (scope, key) => actor.flags[`${scope}.${key}`],
         setFlag: jest.fn(async (scope, key, value) => { actor.flags[`${scope}.${key}`] = value; }),
+        statuses: new Set(),
+        toggleStatusEffect: jest.fn(async (statusId, {active} = {}) => {
+            if (active === false) actor.statuses.delete(statusId); else actor.statuses.add(statusId);
+            return true;
+        }),
         update: jest.fn(async changes => {
             // In Foundry the value only changes after the server responds.
             await Promise.resolve();

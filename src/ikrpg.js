@@ -33,9 +33,8 @@ Hooks.once("init", function () {
     // Status effects
     CONFIG.statusEffects.push({
         id: "exhausted",
-        label: "IKRPG.Status.Exhausted",    // translation key
-        icon: "systems/ikrpg/icons/exhausted.svg",
-        flags: {core: {statusId: "exhausted"}}
+        name: "IKRPG.Status.Exhausted",    // translation key
+        img: "systems/ikrpg/icons/exhausted.svg"
     });
 
     // Register a Handlebars helper for localization

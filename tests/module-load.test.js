@@ -61,4 +61,14 @@ describe("loading src/ikrpg.js", () => {
         ]);
         expect(env.sheets.item.map(s => s.sheetClass.name)).toEqual(["IKRPGItemSheet"]);
     });
+
+    test("init registers the exhausted status with the v13+ field names", () => {
+        load();
+        env.callHook("init");
+        expect(CONFIG.statusEffects).toEqual([{
+            id: "exhausted",
+            name: "IKRPG.Status.Exhausted",
+            img: "systems/ikrpg/icons/exhausted.svg"
+        }]);
+    });
 });
