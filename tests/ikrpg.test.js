@@ -30,8 +30,8 @@ afterEach(() => {
     jest.clearAllMocks();
 });
 
-const destroyedBlankCell = () => ({type: " Blank", destroyed: true});
-const blankCell = () => ({type: " Blank", destroyed: false});
+const destroyedBlankCell = () => ({type: "blank", destroyed: true});
+const blankCell = () => ({type: "blank", destroyed: false});
 const moveCell = () => ({type: "Move", destroyed: false});
 const destroyedMoveCell = () => ({type: "Move", destroyed: true});
 
@@ -834,7 +834,7 @@ describe("damageGrid management", () => {
                         "height": 3,
                         "cells": [
                             {type: "LEFT", destroyed: false, "number": 0},
-                            {type: " Blank", destroyed: false, "extra": ""},
+                            {type: "blank", destroyed: false, "extra": ""},
                         ]
                     }
                 ]
@@ -845,7 +845,7 @@ describe("damageGrid management", () => {
                         "height": 3,
                         "cells": [
                             {type: "LEFT", destroyed: false, "number": 0},
-                            {type: " Blank", destroyed: false, "extra": ""},
+                            {type: "blank", destroyed: false, "extra": ""},
                             blankCell(),
                         ]
                     },
@@ -1136,7 +1136,7 @@ describe("damageGrid management", () => {
                     {
                         "height": 3,
                         "cells": [destroyedBlankCell(), {
-                            type: " Blank",
+                            type: "blank",
                             destroyed: false
                         }, blankCell()]
                     },
@@ -1167,7 +1167,7 @@ describe("damageGrid management", () => {
                     {
                         "height": 3,
                         "cells": [destroyedBlankCell(), {
-                            type: " Blank",
+                            type: "blank",
                             destroyed: true
                         }, destroyedBlankCell()]
                     },

@@ -518,8 +518,12 @@ export async function handleSpellRoll(item, actor) {
 }
 
 // Damage grid operations
+
+/** Box types that belong to a system. Any other box is a plain (blank) box. */
+export const GRID_SYSTEMS = ["L", "R", "M", "C"];
+const BLANK_TYPE = "blank";
 const DEFAULT_HEIGHT = 1;
-const DEFAULT_CELL = {type: " Blank", destroyed: false};
+const DEFAULT_CELL = {type: "blank", destroyed: false};
 const REQUIRED_COLUMNS = 6;
 
 function ensureColumnsArray(damageGrid) {
@@ -807,4 +811,119 @@ export function promptBonus(defaultModifiers) {
             }
         }).render(true);
     });
+}
+
+// Damage grid editing and system status
+
+const cloneGrid = grid => JSON.parse(JSON.stringify(grid));
+
+function isBlankType(type) {
+    return typeof type !== "string" || ["", BLANK_TYPE].includes(type.trim().toLowerCase());
+}
+
+/**
+ * The next box type when editing: blank, then each system in GRID_SYSTEMS, then blank again.
+ * Legacy or unknown types are treated as blank.
+ *
+ * @param {string} type
+ * @returns {string}
+ */
+export function cycleCellType(type) {
+    const cycle = [BLANK_TYPE, ...GRID_SYSTEMS];
+    const current = isBlankType(type) ? 0 : Math.max(0, cycle.indexOf(String(type).trim().toUpperCase()));
+    return cycle[(current + 1) % cycle.length];
+}
+
+function withCell(grid, columnIndex, rowIndex, change) {
+    const copy = updateDamageGrid(cloneGrid(grid));
+    const cell = copy.columns[columnIndex]?.cells[rowIndex];
+    if (cell) change(cell);
+    return copy;
+}
+
+/** Returns a copy of the grid with the box destroyed or repaired. The given grid is not changed. */
+export function toggleCellDestroyed(grid, columnIndex, rowIndex) {
+    return withCell(grid, columnIndex, rowIndex, cell => { cell.destroyed = !cell.destroyed; });
+}
+
+/** Returns a copy of the grid with the box type changed to the next one. The given grid is not changed. */
+export function cycleCellTypeAt(grid, columnIndex, rowIndex) {
+    return withCell(grid, columnIndex, rowIndex, cell => { cell.type = cycleCellType(cell.type); });
+}
+
+/** Returns a copy of the grid with the column resized. Extra boxes are removed, new ones are blank. */
+export function setColumnHeight(grid, columnIndex, height) {
+    const copy = updateDamageGrid(cloneGrid(grid));
+    const column = copy.columns[columnIndex];
+    if (!column) return copy;
+    column.height = Number.isFinite(Number(height)) ? Math.max(0, Math.floor(Number(height))) : column.height;
+    return updateDamageGrid(copy);
+}
+
+/** @returns {number} How many boxes are destroyed. */
+export function countDestroyedCells(grid) {
+    return (grid?.columns ?? []).reduce((total, column) =>
+        total + (column.cells ?? []).filter(cell => cell.destroyed === true).length, 0);
+}
+
+/**
+ * Systems whose boxes are all destroyed. A system with no boxes in the grid is never crippled.
+ *
+ * @param {object} grid
+ * @returns {string[]} Codes from GRID_SYSTEMS.
+ */
+export function getCrippledSystems(grid) {
+    if (!Array.isArray(grid?.columns)) return [];
+    const normalized = updateDamageGrid(cloneGrid(grid));
+    return GRID_SYSTEMS.filter(system => areAllCellsOfTypeDestroyed(normalized, system));
+}
+
+/**
+ * Applies damage on a copy of the grid, starting at the given column and moving right when it fills up.
+ *
+ * @param {object} grid - The current grid. It is not changed.
+ * @param {number} damage - Boxes to destroy.
+ * @param {number} [startColumn] - Zero-based column. Random if omitted.
+ * @returns {{grid: object, boxesDestroyed: number, overflow: number, crippled: string[], newlyCrippled: string[]}}
+ */
+export function dealDamageToGrid(grid, damage, startColumn) {
+    const before = updateDamageGrid(cloneGrid(grid));
+    const crippledBefore = getCrippledSystems(before);
+    const after = applyDamageToGrid(cloneGrid(before), damage, startColumn);
+    const boxesDestroyed = countDestroyedCells(after) - countDestroyedCells(before);
+    const crippled = getCrippledSystems(after);
+
+    return {
+        grid: after,
+        boxesDestroyed,
+        overflow: Math.max(0, Math.floor(damage) - boxesDestroyed),
+        crippled,
+        newlyCrippled: crippled.filter(system => !crippledBefore.includes(system))
+    };
+}
+
+/**
+ * Prepares the grid for the sheet template.
+ *
+ * @param {object} grid
+ * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
+ *            systems: {code: string, crippled: boolean}[]}}
+ */
+export function getGridView(grid) {
+    const normalized = updateDamageGrid(cloneGrid(grid ?? {}));
+    const crippled = getCrippledSystems(normalized);
+    return {
+        columns: normalized.columns.map((column, index) => ({
+            index,
+            number: index + 1,
+            height: column.height,
+            cells: column.cells.map((cell, row) => ({
+                row,
+                type: cell.type,
+                letter: GRID_SYSTEMS.includes(String(cell.type).trim().toUpperCase()) ? String(cell.type).trim().toUpperCase() : "",
+                destroyed: cell.destroyed === true
+            }))
+        })),
+        systems: GRID_SYSTEMS.map(code => ({code, crippled: crippled.includes(code)}))
+    };
 }
