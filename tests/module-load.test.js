@@ -14,8 +14,8 @@ beforeEach(() => {
 const load = () => require("../src/ikrpg.js");
 
 describe("manifest", () => {
-    test("requires Foundry v13, the first version with the native token ruler", () => {
-        expect(manifest.compatibility.minimum).toBe("13");
+    test("requires Foundry v14, the version the system is verified on", () => {
+        expect(manifest.compatibility.minimum).toBe("14");
     });
 
     test("each grid square is worth 1", () => {

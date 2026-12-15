@@ -64,7 +64,7 @@ This system aims to provide a structured and automated experience for campaigns 
 - Elements can be used by the HUD instead of opening character sheet.
 
 ### Movement Ruler
-- Requires Foundry v13 or later
+- Requires Foundry v14 or later
 - The native token ruler colors movement: green up to MOVE, orange up to twice MOVE, red beyond that
 - Characters and NPCs have MOVE computed; on Steamjacks it is filled in manually
 - NPCs carry weapons, spells and armor. Their weapons have a fixed MAT or RAT value (set on the weapon) instead of using skills, and NPC spells need no focus or fatigue
@@ -115,7 +115,7 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ## ✅ Foundry compatibility
 
-- Minimum Foundry VTT v13, verified on v14.
+- Minimum and verified Foundry VTT version: v14.
 - The system avoids APIs that are deprecated for removal in v15: sheets are registered through `DocumentSheetConfig`, the sheet bases come from `foundry.appv1.sheets`, chat buttons use `renderChatMessageHTML`, dialogs use `DialogV2`, the exhausted status uses `toggleStatusEffect`, and `Roll#evaluate` is called without `async`.
 - The sheets are still ApplicationV1 (`foundry.appv1`), which Foundry removes in v16.
 
