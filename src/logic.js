@@ -795,49 +795,39 @@ export function areAllCellsOfTypeDestroyed(damageGrid, targetType) {
  * @param {string} defaultModifiers – e.g. "2+3"
  * @returns {Promise<string>} A formula like "2d6+2+3" or "3d6kh2+2+3"
  */
-export function promptBonus(defaultModifiers) {
-    return new Promise(resolve => {
-        new Dialog({
-            title: "Additional Bonus",
-            content: `
+export async function promptBonus(defaultModifiers) {
+    const t = key => game.i18n.localize(key);
+    const bonusOf = button => button.form.elements.bonus.value.trim() || 0;
+
+    const formula = await foundry.applications.api.DialogV2.wait({
+        window: {title: t("IKRPG.Dialog.Bonus.Title")},
+        content: `
         <div>
-          <label>Bonus
-            <input
-              type="text"
-              id="mod-input"
-              value=""
-              placeholder="0"
-              style="width:100%;"
-            />
+          <label>${t("IKRPG.Dialog.Bonus.Label")}
+            <input type="text" name="bonus" value="" placeholder="0" style="width:100%;" autofocus />
           </label>
         </div>
       `,
-            buttons: {
-                roll: {
-                    icon: "<i class='fas fa-dice'></i>",
-                    label: "Roll",
-                    callback: html => {
-                        // Read input or fallback to defaultModifiers
-                        const bonus = html.find("#mod-input").val().trim() || 0;
-                        resolve(`2d6+${defaultModifiers}+${bonus}`);
-                    }
-                },
-                boost: {
-                    icon: "<i class='fas fa-bolt'></i>",
-                    label: "Boost!",
-                    callback: html => {
-                        const bonus = html.find("#mod-input").val().trim() || 0;
-                        resolve(`3d6kh2+${defaultModifiers}+${bonus}`);
-                    }
-                }
+        buttons: [
+            {
+                action: "roll",
+                label: t("IKRPG.Dialog.Bonus.Roll"),
+                icon: "fa-solid fa-dice",
+                default: true,
+                callback: (event, button) => `2d6+${defaultModifiers}+${bonusOf(button)}`
             },
-            default: "roll",
-            close: () => {
-                // If dialog is closed, use normal roll + defaultModifiers
-                resolve(`2d6+${defaultModifiers}`);
+            {
+                action: "boost",
+                label: t("IKRPG.Dialog.Bonus.Boost"),
+                icon: "fa-solid fa-bolt",
+                callback: (event, button) => `3d6kh2+${defaultModifiers}+${bonusOf(button)}`
             }
-        }).render(true);
+        ],
+        rejectClose: false
     });
+
+    // If the dialog is closed, use a normal roll with the default modifiers
+    return formula ?? `2d6+${defaultModifiers}`;
 }
 
 // Damage grid editing and system status

@@ -1,4 +1,8 @@
 {
+  "IKRPG.Dialog.Bonus.Title": "Bônus adicional",
+  "IKRPG.Dialog.Bonus.Label": "Bônus",
+  "IKRPG.Dialog.Bonus.Roll": "Rolar",
+  "IKRPG.Dialog.Bonus.Boost": "Impulsionar!",
   "IKRPG.Sheet.Tab.Details": "Detalhes",
   "IKRPG.Sheet.Tab.Notes": "Notas",
   "IKRPG.Sheet.Derived.OverrideHint": "Deixe em branco para calcular; digite um valor para substituí-lo.",

@@ -120,25 +120,38 @@ describe("item info button", () => {
 });
 
 describe("item delete button", () => {
-    const setup = () => {
+    const setup = confirmed => {
         const actor = env.createActor();
         actor.deleteEmbeddedDocuments = jest.fn();
-        env.createItem(actor, {id: "i1", name: "Rifle", type: "rangedWeapon"});
-        env.dialogAnswer = null;
-        openSheet(actor)[".item-delete"](onItem("i1"));
-        return actor;
+        env.createItem(actor, {id: "i1", name: "Rifle <b>", type: "rangedWeapon"});
+        env.confirmAnswer = confirmed;
+        return {actor, handlers: openSheet(actor)};
     };
 
-    test("asks first, with no as the default, and deletes only when confirmed", () => {
-        const actor = setup();
-        const [dialog] = env.dialogs;
+    test("asks first, naming the item with its text escaped, and deletes when confirmed", async () => {
+        const {actor, handlers} = setup(true);
 
-        expect(dialog.config.default).toBe("no");
-        expect(dialog.config.content).toContain("Rifle");
-        expect(actor.deleteEmbeddedDocuments).not.toHaveBeenCalled();
+        await handlers[".item-delete"](onItem("i1"));
 
-        env.answer(dialog, "yes");
+        const [dialog] = env.confirmations;
+        expect(dialog.window.title).toBe("IKRPG.Dialog.DeleteItem.Title");
+        expect(dialog.content).toContain("Rifle &lt;b&gt;");
+        expect(dialog.content).not.toContain("<b>");
         expect(actor.deleteEmbeddedDocuments).toHaveBeenCalledWith("Item", ["i1"]);
+    });
+
+    test("keeps the item when the dialog is refused or dismissed", async () => {
+        for (const answer of [false, null]) {
+            const {actor, handlers} = setup(answer);
+            await handlers[".item-delete"](onItem("i1"));
+            expect(actor.deleteEmbeddedDocuments).not.toHaveBeenCalled();
+        }
+    });
+
+    test("an unknown item opens no dialog", async () => {
+        const {handlers} = setup(true);
+        await handlers[".item-delete"](onItem("zzz"));
+        expect(env.confirmations).toHaveLength(0);
     });
 });
 

@@ -65,10 +65,12 @@ function installFoundry() {
         scene: {grid: {type: 1}}
     };
     global.foundry = {
+        applications: {},
         utils: {
             getProperty: getPath,
             duplicate: value => JSON.parse(JSON.stringify(value)),
-            mergeObject: (a, b) => ({...a, ...b})
+            mergeObject: (a, b) => ({...a, ...b}),
+            escapeHTML: text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;")
         },
         canvas: {placeables: {tokens: {TokenRuler: class {
             constructor(token) { this.token = token; }
@@ -108,31 +110,22 @@ function installFoundry() {
         getSpeakerActor: speaker => env.actors.get(speaker.actor) ?? null
     };
 
-    global.Dialog = class {
-        constructor(config) {
-            this.config = config;
-            env.dialogs.push(this);
-        }
-
-        /** Resolves with `env.confirmAnswer`; the config is kept in `env.confirmations`. */
-        static async confirm(config) {
+    // DialogV2: confirm resolves with env.confirmAnswer; wait presses the button named in env.dialogAnswer
+    // (or is dismissed when it is null or names no button).
+    global.foundry.applications.api = {DialogV2: {
+        async confirm(config) {
             env.confirmations.push(config);
             return env.confirmAnswer;
+        },
+        async wait(config) {
+            env.dialogs.push(config);
+            if (!env.dialogAnswer) return null;
+            const button = config.buttons.find(candidate => candidate.action === env.dialogAnswer.button);
+            if (!button) return null;
+            const pressed = {form: {elements: {bonus: {value: env.dialogAnswer.bonus ?? ""}}}};
+            return (await button.callback?.({}, pressed, {})) ?? button.action;
         }
-
-        render() {
-            if (env.dialogAnswer) {
-                const {button, bonus} = env.dialogAnswer;
-                queueMicrotask(() => env.answer(this, button, bonus));
-            }
-            return this;
-        }
-    };
-    env.answer = (dialog, button, bonus = "") => {
-        if (button === "close") return dialog.config.close();
-        const html = {find: () => ({val: () => bonus})};
-        return dialog.config.buttons[button].callback(html);
-    };
+    }};
 
     global.Actor = class {
         prepareData() {}
@@ -151,11 +144,11 @@ function installFoundry() {
     // The deprecated globals ActorSheet, ItemSheet, Actors and Items are deliberately not defined:
     // using them would throw here instead of only logging a warning on Foundry.
     global.foundry.appv1 = {sheets: {ActorSheet, ItemSheet}};
-    global.foundry.applications = {apps: {DocumentSheetConfig: {
+    global.foundry.applications.apps = {DocumentSheetConfig: {
         unregisterSheet: jest.fn(),
         registerSheet: (documentClass, scope, sheetClass, options = {}) =>
             (documentClass === global.Actor ? env.sheets.actor : env.sheets.item).push({scope, sheetClass, options})
-    }}};
+    }};
 
     // Only what the hooks need; the HUD and the sheets are not covered here.
     global.$ = jest.fn(() => ({remove: jest.fn()}));

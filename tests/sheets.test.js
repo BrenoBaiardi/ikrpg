@@ -105,7 +105,7 @@ describe("steamjack damage grid", () => {
 
             expect(env.confirmations).toHaveLength(1);
             expect(env.confirmations[0].content).toContain("IKRPG.Sheet.DamageGrid.Repair.Confirm");
-            expect(env.confirmations[0].defaultYes).toBe(false);
+            expect(env.confirmations[0].window.title).toBe("IKRPG.Sheet.DamageGrid.Repair.Title");
             expect(lastGrid(actor).columns.flatMap(c => c.cells).some(c => c.destroyed)).toBe(false);
         });
 

@@ -19,6 +19,25 @@ describe("promptBonus", () => {
         env.dialogAnswer = {button, bonus};
         await expect(logic.promptBonus("5+2")).resolves.toBe(formula);
     });
+
+    test("a dismissed dialog gives a normal roll with the default modifiers", async () => {
+        env.dialogAnswer = null;
+        await expect(logic.promptBonus("5+2")).resolves.toBe("2d6+5+2");
+    });
+
+    test("the dialog offers a bonus field and the roll and boost buttons, all translated", async () => {
+        await logic.promptBonus("1");
+
+        const [dialog] = env.dialogs;
+        expect(dialog.window.title).toBe("IKRPG.Dialog.Bonus.Title");
+        expect(dialog.content).toContain('name="bonus"');
+        expect(dialog.content).toContain("IKRPG.Dialog.Bonus.Label");
+        expect(dialog.buttons.map(b => [b.action, b.label, b.default ?? false])).toEqual([
+            ["roll", "IKRPG.Dialog.Bonus.Roll", true],
+            ["boost", "IKRPG.Dialog.Bonus.Boost", false]
+        ]);
+        expect(dialog.rejectClose).toBe(false);
+    });
 });
 
 describe("handleAttackRoll", () => {

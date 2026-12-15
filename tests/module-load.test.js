@@ -69,7 +69,7 @@ describe("loading src/ikrpg.js", () => {
         const {unregisterSheet} = foundry.applications.apps.DocumentSheetConfig;
         expect(unregisterSheet).toHaveBeenCalledWith(Actor, "core", foundry.appv1.sheets.ActorSheet);
         expect(unregisterSheet).toHaveBeenCalledWith(Item, "core", foundry.appv1.sheets.ItemSheet);
-        for (const name of ["Actors", "Items", "ActorSheet", "ItemSheet"]) {
+        for (const name of ["Actors", "Items", "ActorSheet", "ItemSheet", "Dialog"]) {
             expect(global[name]).toBeUndefined();
         }
     });

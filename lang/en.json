@@ -1,4 +1,8 @@
 {
+  "IKRPG.Dialog.Bonus.Title": "Additional Bonus",
+  "IKRPG.Dialog.Bonus.Label": "Bonus",
+  "IKRPG.Dialog.Bonus.Roll": "Roll",
+  "IKRPG.Dialog.Bonus.Boost": "Boost!",
   "IKRPG.Sheet.Tab.Details": "Details",
   "IKRPG.Sheet.Tab.Notes": "Notes",
   "IKRPG.Sheet.Derived.OverrideHint": "Leave a field blank to calculate it; type a value to replace it.",

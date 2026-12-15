@@ -719,31 +719,22 @@ class IKRPGBaseSheet extends ActorSheet {
         });
 
 
-        html.find(".item-delete").click(ev => {
+        html.find(".item-delete").click(async ev => {
             ev.preventDefault();
             const li = ev.currentTarget.closest(".item");
             const itemId = li.dataset.itemId;
             const item = this.actor.items.get(itemId);
+            if (!item) return;
 
             // Confirmation dialog
-            new Dialog({
-                title: game.i18n.localize("IKRPG.Dialog.DeleteItem.Title"),
-                content: `<p>${game.i18n.format("IKRPG.Dialog.DeleteItem.Content", {name: item.name})}</p>`,
-                buttons: {
-                    yes: {
-                        icon: "<i class='fas fa-trash'></i>",
-                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Confirm"),
-                        callback: () => {
-                            this.actor.deleteEmbeddedDocuments("Item", [itemId]);
-                        }
-                    },
-                    no: {
-                        icon: "<i class='fas fa-times'></i>",
-                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Cancel")
-                    }
-                },
-                default: "no"
-            }).render(true);
+            const confirmed = await foundry.applications.api.DialogV2.confirm({
+                window: {title: game.i18n.localize("IKRPG.Dialog.DeleteItem.Title")},
+                content: `<p>${game.i18n.format("IKRPG.Dialog.DeleteItem.Content", {name: foundry.utils.escapeHTML(item.name)})}</p>`,
+                yes: {label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Confirm"), icon: "fa-solid fa-trash"},
+                no: {label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Cancel")},
+                rejectClose: false
+            });
+            if (confirmed) await this.actor.deleteEmbeddedDocuments("Item", [itemId]);
         });
     }
 }
@@ -901,10 +892,10 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         html.find(".grid-repair").click(async ev => {
             ev.preventDefault();
             if (this.isEditable === false) return;
-            const confirmed = await Dialog.confirm({
-                title: game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Title"),
+            const confirmed = await foundry.applications.api.DialogV2.confirm({
+                window: {title: game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Title")},
                 content: `<p>${game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Confirm")}</p>`,
-                defaultYes: false
+                rejectClose: false
             });
             if (confirmed) return this._updateGrid(repairAllCells);
         });
