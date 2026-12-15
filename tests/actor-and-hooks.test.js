@@ -31,10 +31,25 @@ describe("IKRPGActor", () => {
         expect(actor.getRollData().init).toBe(13);
     });
 
-    test.each(["npc", "steamjack"])("CURRENT BUG: %s gets no calculations", type => {
-        const actor = asActor(env.createActor({type}));
-        const before = JSON.stringify(actor.system);
+    test("npc gets the same derived attributes as a character, but keeps its HP", () => {
+        const data = env.createActor({type: "npc"});
+        env.createItem(data, {type: "armor", system: {isEquipped: true, armorBonus: 5, defPenalty: -2, spdPenalty: -1}});
+        const actor = asActor(data);
+        const hp = {...actor.system.hp};
+
         actor.prepareData();
+
+        expect(actor.system.derivedAttributes).toEqual({MOVE: 5, INIT: 13, DEF: 11, ARM: 11, WILL: 9});
+        expect(actor.system.movement.current).toBe(5);
+        expect(actor.system.hp).toEqual(hp);
+    });
+
+    test("steamjack derived attributes stay as filled in", () => {
+        const actor = asActor(env.createActor({type: "steamjack", system: {derivedAttributes: {MOVE: 4}}}));
+        const before = JSON.stringify(actor.system);
+
+        actor.prepareData();
+
         expect(JSON.stringify(actor.system)).toBe(before);
     });
 

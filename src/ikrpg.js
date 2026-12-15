@@ -363,9 +363,13 @@ class IKRPGActor extends Actor {
         super.prepareData();
         const data = this.system;
 
+        // Steamjack derived attributes are filled in manually, so they are not computed here.
+        if (this.type === "character" || this.type === "npc") {
+            this.updateArmorData(data);
+        }
+
         if (this.type === "character") {
             this.updateCharacterHp(data);
-            this.updateArmorData(data);
             this.prepareFatigue(data);
             this.prepareFocus(data)
         }
