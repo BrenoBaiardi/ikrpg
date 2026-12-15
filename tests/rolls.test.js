@@ -32,8 +32,8 @@ describe("handleAttackRoll", () => {
 
         expect(env.rolls.map(r => r.formula)).toEqual(["2d6+4 + 2 + 1+0"]);
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toContain("✅ Hit! </strong> Contra Target A: DEF 12");
-        expect(env.messages[1].content).toContain("❌ Miss! </strong> Contra Target B: DEF 14");
+        expect(env.messages[1].content).toContain("✅ Hit! </strong> vs Target A: DEF 12");
+        expect(env.messages[1].content).toContain("❌ Miss! </strong> vs Target B: DEF 14");
     });
 
     test("without targets posts only the roll", async () => {

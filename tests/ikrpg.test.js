@@ -229,7 +229,7 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result).toContain('✅ Hit!');
-        expect(result).toContain('Contra Goblin: DEF 10');
+        expect(result).toContain('vs Goblin: DEF 10');
     });
 
     it("should display ✅ Hit! When roll is equal DEF", () => {
@@ -250,7 +250,7 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result).toContain('✅ Hit!');
-        expect(result).toContain('Contra Goblin: DEF 12');
+        expect(result).toContain('vs Goblin: DEF 12');
     });
 
     it("should display ❌ Miss! When roll is bellow DEF", () => {
@@ -271,7 +271,7 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result).toContain('❌ Miss!');
-        expect(result).toContain('Contra Troll: DEF 15');
+        expect(result).toContain('vs Troll: DEF 15');
     });
 
     it("should assume DEF 0 if actor has no derivedAttributes", () => {
@@ -317,8 +317,8 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result.split("<br>").length).toBe(2);
-        expect(result).toContain("Contra Orc: DEF 12");
-        expect(result).toContain("Contra Elfo: DEF 14");
+        expect(result).toContain("vs Orc: DEF 12");
+        expect(result).toContain("vs Elfo: DEF 14");
     });
 });
 
@@ -347,7 +347,7 @@ describe("getAttackValues", () => {
             const item = {type: "tool"};
             const result = getAttackValues(steamjackActor, item);
             expect(result).toEqual({attr: 0, skill: 0});
-            expect(global.ui.notifications.warn).toHaveBeenCalledWith(expect.stringContaining("Erro: atributo para rolagem não encontrado (esperado MAT ou RAT)."));
+            expect(global.ui.notifications.warn).toHaveBeenCalledWith(expect.stringContaining("Error: attribute for the roll not found (expected MAT or RAT)."));
         });
     });
 
@@ -422,7 +422,7 @@ describe("getAttackValues", () => {
 
             // must warn
             expect(global.ui.notifications.warn).toHaveBeenCalledWith(
-                expect.stringMatching(/Erro: atributo para rolagem não encontrado/)
+                expect.stringMatching(/Error: attribute for the roll not found/)
             );
             // AND return zeroes
             expect(result).toEqual({attr: 0, skill: 0});

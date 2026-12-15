@@ -341,7 +341,7 @@ export function buildHitResult(targets, roll) {
         const hitMessage = success
             ? `style="color: green;"> ✅ Hit!`
             : `style="color: red;">❌ Miss!`;
-        return `<strong ${hitMessage} </strong> Contra ${t.name}: DEF ${targetDef}`; // do not localize without fixing tests localization
+        return `<strong ${hitMessage} </strong> vs ${t.name}: DEF ${targetDef}`; // do not localize without fixing tests localization
     }).join("<br>");
 }
 
@@ -364,7 +364,7 @@ export function getAttackValues(actor, item) {
         if (isMeleeWeapon) return {attr: derived.MAT ?? 0, skill: 0};
         if (isRangedWeapon) return {attr: derived.RAT ?? 0, skill: 0};
 
-        ui.notifications.warn("Erro: atributo para rolagem não encontrado (esperado MAT ou RAT).");
+        ui.notifications.warn("Error: attribute for the roll not found (expected MAT or RAT).");
         return {"attr": 0, "skill": 0};
     } else if (isCharacter && isWeapon) {
         const skill = findMilitarySkill(item, actor);

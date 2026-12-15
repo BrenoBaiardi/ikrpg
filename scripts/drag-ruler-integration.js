@@ -10,12 +10,12 @@ Hooks.once('dragRuler.ready', (SpeedProvider) => {
                 {
                     id: "penalty",
                     default: 0xFFB733,
-                    name: "Atenção (Base a 2x)"
+                    name: "Caution (Base to 2x)"
                 },
                 {
                     id: "prohibited",
                     default: 0xFF2222,
-                    name: "Perigoso (Acima de 2x)"
+                    name: "Dangerous (Above 2x)"
                 }
             ];
         }
@@ -41,7 +41,7 @@ Hooks.once('dragRuler.ready', (SpeedProvider) => {
                         color: "prohibited",
                     }];
             } catch (e) {
-                console.error("IKRPG - Erro no cálculo de movimento:", e);
+                console.error("IKRPG - Movement calculation error:", e);
                 return [];
             }
         }
@@ -50,8 +50,8 @@ Hooks.once('dragRuler.ready', (SpeedProvider) => {
     // Safe registration
     if (typeof dragRuler !== 'undefined') {
         dragRuler.registerSystem('ikrpg', IKRPGSpeedProvider);
-        console.log('IKRPG | Integração com Drag Ruler concluída');
+        console.log('IKRPG | Drag Ruler integration complete');
     } else {
-        console.warn('IKRPG | Drag Ruler não encontrado');
+        console.warn('IKRPG | Drag Ruler not found');
     }
 });
