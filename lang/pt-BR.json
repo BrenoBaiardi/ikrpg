@@ -1,7 +1,7 @@
 {
   "IKRPG.Sheet.DamageGrid.Help.Paint": "Escolha um tipo de caixa abaixo e clique nas caixas para pintá-las. Vazia apaga a caixa.",
-  "IKRPG.Sheet.DamageGrid.Help.Height": "Use o número acima da coluna para mudar a altura. As caixas são adicionadas ou removidas por cima, então as de baixo são mantidas.",
-  "IKRPG.Sheet.DamageGrid.Help.Done": "Clique em Concluir para voltar a marcar as caixas destruídas.",
+  "IKRPG.Sheet.DamageGrid.Help.Height": "Use o número acima da coluna para mudar a altura.",
+  "IKRPG.Sheet.DamageGrid.Help.Done": "Clique em Concluir para salvar.",
   "IKRPG.Sheet.DamageGrid.Painting": "Pintando com: {name}",
   "IKRPG.DamageGrid.System.H": "Cabeça",
   "IKRPG.DamageGrid.System.A": "Nó de Arco",
