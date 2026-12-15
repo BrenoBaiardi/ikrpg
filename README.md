@@ -113,6 +113,12 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ---
 
+## ✅ Foundry compatibility
+
+- Minimum Foundry VTT v13, verified on v14.
+- The system avoids APIs that are deprecated for removal in v15: sheets are registered through `DocumentSheetConfig`, the sheet bases come from `foundry.appv1.sheets`, chat buttons use `renderChatMessageHTML`, dialogs use `DialogV2`, the exhausted status uses `toggleStatusEffect`, and `Roll#evaluate` is called without `async`.
+- The sheets are still ApplicationV1 (`foundry.appv1`), which Foundry removes in v16.
+
 ## 🌐 Localization
 
 - **Supported languages:** pt-BR and en

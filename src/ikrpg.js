@@ -426,11 +426,6 @@ class IKRPGActor extends Actor {
         };
     }
 
-    getInitiativeRoll() {
-        const init = this.system.derivedAttributes?.INIT || 0;
-        return new Roll("2d6 + @init", {init}).evaluateSync();
-    }
-
     getRollData() {
         const data = super.getRollData();
         data.init = this.system.derivedAttributes?.INIT || 0;
