@@ -624,7 +624,7 @@ class IKRPGBaseSheet extends ActorSheet {
                 tags: game.i18n.format("IKRPG.Table.Header.Tags"),
                 effectiveRange: game.i18n.format("IKRPG.Table.Header.EffectiveRange"),
                 extremeRange: game.i18n.format("IKRPG.Table.Header.ExtremeRange"),
-                AOE: game.i18n.format("IKRPG.Table.Header.AOE"),
+                AOE: game.i18n.format("IKRPG.Table.Header.AoE"),
                 ammo: game.i18n.format("IKRPG.Table.Header.Ammo"),
                 upkeep: game.i18n.format("IKRPG.Table.Header.Upkeep"),
                 offensive: game.i18n.format("IKRPG.Table.Header.Offensive"),
