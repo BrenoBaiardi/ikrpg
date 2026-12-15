@@ -57,33 +57,6 @@ Hooks.once("init", function () {
     });
 });
 
-Hooks.once("ready", () => {
-
-    if (game.modules.get("drag-ruler")?.active) {
-        game.settings.register("drag-ruler", "speedProviders.ikrpg.color.normal", {
-            name: 'normal',
-            scope: 'world',
-            config: false,
-            type: Number,
-            default: 0x00FF00 // Green
-        });
-        game.settings.register('drag-ruler', 'speedProviders.ikrpg.color.penalty', {
-            name: 'penalty',
-            scope: 'world',
-            config: false,
-            type: Number,
-            default: 0xFFB733 // Orange
-        });
-        game.settings.register('drag-ruler', 'speedProviders.ikrpg.color.prohibited', {
-            name: 'prohibited',
-            scope: 'world',
-            config: false,
-            type: Number,
-            default: 0xFF2222 // Red
-        });
-    }
-});
-
 Hooks.on("updateToken", async (document, changes, options, userId) => {
     const token = canvas.tokens.get(document.id);
     if (token) {
