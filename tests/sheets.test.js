@@ -352,3 +352,63 @@ describe("NPC sheet and item templates", () => {
         expect(read("item-sheet.html").match(field)).toHaveLength(2);
     });
 });
+
+describe("NPC derived rows", () => {
+    test("each row shows the computed value, the typed one and whether it replaces the calculation", () => {
+        const data = env.createActor({type: "npc"});
+        data.system.derivedOverrides = {MOVE: null, INIT: "", DEF: 17, ARM: 0, WILL: null};
+        const actor = Object.assign(new CONFIG.Actor.documentClass(), data);
+        actor.prepareData();
+        const {sheetClass: Sheet} = env.sheets.actor.find(s => s.options.types.includes("npc"));
+        const sheet = new Sheet();
+        sheet.actor = actor;
+
+        const rows = Object.fromEntries(sheet.getData().derivedRows.map(row => [row.key, row]));
+
+        expect(rows.DEF).toEqual({key: "DEF", computed: 13, override: 17, overridden: true});
+        expect(rows.ARM).toEqual({key: "ARM", computed: 6, override: 0, overridden: true});
+        expect(rows.INIT).toEqual({key: "INIT", computed: 13, override: "", overridden: false});
+        expect(Object.keys(rows)).toEqual(["MOVE", "INIT", "DEF", "ARM", "WILL"]);
+    });
+});
+
+describe("notes and manual fields in the templates", () => {
+    const read = file => fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", file), "utf8");
+    const template = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "template.json"), "utf8"));
+
+    test("the data model has the new fields", () => {
+        expect(template.Actor.npc.derivedOverrides).toEqual({MOVE: null, INIT: null, DEF: null, ARM: null, WILL: null});
+        expect(template.Actor.character.notes).toBe("");
+        expect(template.Actor.steamjack.notes).toBe("");
+    });
+
+    test("the NPC derived values are typed into the override fields, which show the computed value as a hint", () => {
+        const html = read("npc-sheet.html");
+        expect(html).toContain('name="system.derivedOverrides.{{key}}"');
+        expect(html).toContain('placeholder="{{computed}}"');
+        expect(html).not.toContain('name="system.derivedAttributes');
+    });
+
+    test("the character header has a details tab and a notes tab in the same space", () => {
+        const html = read("actor-sheet.html");
+        const body = html.slice(html.indexOf('class="info-tabs-body"'), html.indexOf('class="flexrow header-flex"'));
+
+        const details = body.slice(body.indexOf('data-tab="details"'), body.indexOf('data-tab="notes"'));
+        for (const field of ["player", "archetype", "race", "careers", "height", "weight", "sex", "faith"]) {
+            expect(details).toContain(`name="system.${field}"`);
+        }
+        expect(body.slice(body.indexOf('data-tab="notes"'))).toContain('name="system.notes"');
+        expect(html.indexOf('class="character-name"')).toBeLessThan(html.indexOf('class="sheet-info-tabs'));
+    });
+
+    test("the character sheet registers the header tab group", () => {
+        const {sheetClass} = env.sheets.actor.find(s => s.options.types.includes("character"));
+        const tabs = sheetClass.defaultOptions.tabs;
+        expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
+    });
+
+    test("the steamjack sheet ends with a notes card", () => {
+        const html = read("steamjack-sheet.html");
+        expect(html).toMatch(/steamjack-notes[\s\S]*name="system\.notes"[\s\S]*<\/form>/);
+    });
+});

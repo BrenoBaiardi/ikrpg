@@ -9,6 +9,8 @@ import {
     getGridPalette,
     setColumnHeight,
     calculateDerivedAttributes,
+    applyDerivedOverrides,
+    isOverrideSet,
     getSnappedRotation,
     handleDamageRoll,
     handleAttackRoll,
@@ -373,6 +375,13 @@ class IKRPGActor extends Actor {
         // Steamjack derived attributes are filled in manually, so they are not computed here.
         if (this.type === "character" || this.type === "npc") {
             this.updateArmorData(data);
+        }
+
+        // NPC values typed in by the GM replace the computed ones; blank fields keep the calculation
+        if (this.type === "npc") {
+            this.computedDerived = {...data.derivedAttributes};
+            data.derivedAttributes = applyDerivedOverrides(data.derivedAttributes, data.derivedOverrides);
+            data.movement.current = data.derivedAttributes.MOVE;
         }
 
         if (this.type === "character") {
@@ -788,6 +797,11 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
                     navSelector: ".sheet-item-tabs",
                     contentSelector: ".sheet-items",
                     initial: "melee"
+                },
+                {
+                    navSelector: ".sheet-info-tabs",
+                    contentSelector: ".info-tabs-body",
+                    initial: "details"
                 }
             ]
         });
@@ -965,6 +979,14 @@ class IKRPGBasicNPCSheet extends IKRPGBaseSheet {
         data.isNPC = this.actor.type === "npc";
 
         const ofTypes = (...types) => this.actor.items.filter(item => types.includes(item.type));
+        const overrides = this.actor.system.derivedOverrides ?? {};
+        const computed = this.actor.computedDerived ?? this.actor.system.derivedAttributes ?? {};
+        data.derivedRows = Object.keys(this.actor.system.derivedAttributes ?? {}).map(key => ({
+            key,
+            computed: computed[key],
+            override: isOverrideSet(overrides[key]) ? overrides[key] : "",
+            overridden: isOverrideSet(overrides[key])
+        }));
         data.weapons = ofTypes("meleeWeapon", "rangedWeapon");
         data.spells = ofTypes("spell");
         data.armors = ofTypes("armor");

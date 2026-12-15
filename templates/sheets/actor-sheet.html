@@ -4,7 +4,12 @@
         <header class="sheet-header card">
             <div class="info-block">
                 <input name="name" type="text" value="{{actor.name}}" placeholder='{{t "IKRPG.Sheet.Placeholder.Name"}}' class="character-name" />
-                <!--                <h2>{{t "IKRPG.Sheet.Header.Information"}}</h2>-->
+                <nav aria-label="info-menu" class="sheet-info-tabs tabs" data-group="info">
+                    <a class="nav-item" data-tab="details">{{t "IKRPG.Sheet.Tab.Details"}}</a>
+                    <a class="nav-item" data-tab="notes">{{t "IKRPG.Sheet.Tab.Notes"}}</a>
+                </nav>
+                <div class="info-tabs-body">
+                    <div class="tab" data-group="info" data-tab="details">
                 <div class="flexrow">
                     <div><label>{{t "IKRPG.Sheet.Labels.Player"}}:<input type="text" name="system.player" value="{{system.player}}" /></label>
                     </div>
@@ -19,6 +24,11 @@
                     <div><label>{{t "IKRPG.Sheet.Labels.Weight"}}:<input type="text" name="system.weight" value="{{system.weight}}" /></label></div>
                     <div><label>{{t "IKRPG.Sheet.Labels.Gender"}}:<input type="text" name="system.sex" value="{{system.sex}}" /></label></div>
                     <div><label>{{t "IKRPG.Sheet.Labels.Faith"}}:<input type="text" name="system.faith" value="{{system.faith}}" /></label></div>
+                </div>
+                    </div>
+                    <div class="tab" data-group="info" data-tab="notes">
+                        <textarea name="system.notes" class="character-notes" rows="4">{{system.notes}}</textarea>
+                    </div>
                 </div>
             </div>
 

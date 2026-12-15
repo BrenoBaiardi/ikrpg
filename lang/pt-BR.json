@@ -1,4 +1,7 @@
 {
+  "IKRPG.Sheet.Tab.Details": "Detalhes",
+  "IKRPG.Sheet.Tab.Notes": "Notas",
+  "IKRPG.Sheet.Derived.OverrideHint": "Deixe em branco para calcular; digite um valor para substituí-lo.",
   "IKRPG.Sheet.Item.AttackMAT": "MAT (ataque fixo)",
   "IKRPG.Sheet.Item.AttackRAT": "RAT (ataque fixo)",
   "IKRPG.Sheet.Item.AttackValueHint": "Usado quando um NPC ataca com esta arma. Personagens usam suas perícias.",

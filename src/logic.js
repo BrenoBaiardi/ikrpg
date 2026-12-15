@@ -26,6 +26,27 @@ export function calculateDerivedAttributes(data, armorBonuses) {
     };
 }
 
+/** True when an override field was filled in. Zero counts as filled in; blank, null and NaN do not. */
+export function isOverrideSet(value) {
+    if (value === null || value === undefined || value === "") return false;
+    return Number.isFinite(Number(value));
+}
+
+/**
+ * Replaces computed derived attributes with the values that were typed in.
+ *
+ * @param {object} derived - The computed derived attributes.
+ * @param {object} [overrides] - Typed values by attribute; blank ones are ignored.
+ * @returns {object} A new object. The given ones are not changed.
+ */
+export function applyDerivedOverrides(derived, overrides) {
+    const result = {...derived};
+    for (const [key, value] of Object.entries(overrides ?? {})) {
+        if (isOverrideSet(value)) result[key] = Number(value);
+    }
+    return result;
+}
+
 export const MOVEMENT_COLORS = {
     normal: 0x00FF00,
     caution: 0xFFB733,

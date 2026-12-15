@@ -68,6 +68,8 @@ This system aims to provide a structured and automated experience for campaigns 
 - The native token ruler colors movement: green up to MOVE, orange up to twice MOVE, red beyond that
 - Characters and NPCs have MOVE computed; on Steamjacks it is filled in manually
 - NPCs carry weapons, spells and armor. Their weapons have a fixed MAT or RAT value (set on the weapon) instead of using skills, and NPC spells need no focus or fatigue
+- NPC derived values (MOVE, INIT, DEF, ARM, WILL) are calculated; type a value in a field to replace it, or leave it blank to calculate
+- Characters have a Details/Notes tab pair in the header; steamjacks have a Notes card at the bottom
 - In a started combat, the movement made during the turn adds up
 - Assumes a grid distance of 1 per square
 

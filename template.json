@@ -333,7 +333,8 @@
         },
         "displayName": 20,
         "displayBars": 40
-      }
+      },
+      "notes": ""
     },
     "npc": {
       "hp": {
@@ -364,6 +365,13 @@
         "bar1": {
           "attribute": "system.hp"
         }
+      },
+      "derivedOverrides": {
+        "MOVE": null,
+        "INIT": null,
+        "DEF": null,
+        "ARM": null,
+        "WILL": null
       }
     },
     "steamjack": {

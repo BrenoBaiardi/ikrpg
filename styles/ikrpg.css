@@ -739,3 +739,19 @@ button.item-create {
     display: flex;
     gap: 0.3rem;
 }
+
+/* Notes and manual overrides */
+.character-notes,
+.steamjack-notes textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.derived-override.overridden {
+    font-weight: bold;
+    border-color: #b8860b;
+}
+
+.sheet-info-tabs {
+    margin: 0.25rem 0;
+}
