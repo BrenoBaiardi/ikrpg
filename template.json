@@ -333,7 +333,8 @@
         },
         "displayName": 20,
         "displayBars": 40
-      }
+      },
+      "notes": ""
     },
     "npc": {
       "hp": {
@@ -364,6 +365,13 @@
         "bar1": {
           "attribute": "system.hp"
         }
+      },
+      "derivedOverrides": {
+        "MOVE": null,
+        "INIT": null,
+        "DEF": null,
+        "ARM": null,
+        "WILL": null
       }
     },
     "steamjack": {
@@ -477,6 +485,7 @@
         "system": {
           "skill": "",
           "attackMod": 0,
+          "attackValue": 0,
           "pow": 0,
           "tags": [],
           "description": ""
@@ -486,6 +495,7 @@
         "system": {
           "skill": "",
           "attackMod": 0,
+          "attackValue": 0,
           "pow": 0,
           "tags": [],
           "ammo": "",

@@ -9,6 +9,8 @@ import {
     getGridPalette,
     setColumnHeight,
     calculateDerivedAttributes,
+    applyDerivedOverrides,
+    isOverrideSet,
     getSnappedRotation,
     handleDamageRoll,
     handleAttackRoll,
@@ -375,6 +377,13 @@ class IKRPGActor extends Actor {
             this.updateArmorData(data);
         }
 
+        // NPC values typed in by the GM replace the computed ones; blank fields keep the calculation
+        if (this.type === "npc") {
+            this.computedDerived = {...data.derivedAttributes};
+            data.derivedAttributes = applyDerivedOverrides(data.derivedAttributes, data.derivedOverrides);
+            data.movement.current = data.derivedAttributes.MOVE;
+        }
+
         if (this.type === "character") {
             this.updateCharacterHp(data);
             this.prepareFatigue(data);
@@ -526,6 +535,23 @@ class IKRPGActor extends Actor {
 class IKRPGBaseSheet extends ActorSheet {
     activateListeners(html) {
         super.activateListeners(html);
+
+        // Edit and create items
+        html.find(".item-edit").click(ev => {
+            const li = ev.currentTarget.closest(".item");
+            const item = this.actor.items.get(li.dataset.itemId);
+            item.sheet.render(true);
+        });
+
+        html.find(".item-create").click(ev => {
+            const type = ev.currentTarget.dataset.type || "equipment";
+            const itemData = {
+                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
+                type: type,
+                system: {}
+            };
+            this.actor.createEmbeddedDocuments("Item", [itemData]);
+        });
 
         // HP Buttons
         html.find(".hp-plus").click(ev => {
@@ -739,6 +765,12 @@ class IKRPGItemSheet extends ItemSheet {
     getData() {
         const data = super.getData();
         data.system = this.item.system;
+
+        // A weapon of an NPC (or one not owned yet) has a fixed attack value instead of skills
+        const owner = this.item.parent;
+        data.showAttackValue = !owner || owner.type === "npc";
+        data.attackValueLabel = game.i18n.localize(
+            this.item.type === "rangedWeapon" ? "IKRPG.Sheet.Item.AttackRAT" : "IKRPG.Sheet.Item.AttackMAT");
         return data;
     }
 }
@@ -765,6 +797,11 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
                     navSelector: ".sheet-item-tabs",
                     contentSelector: ".sheet-items",
                     initial: "melee"
+                },
+                {
+                    navSelector: ".sheet-info-tabs",
+                    contentSelector: ".info-tabs-body",
+                    initial: "details"
                 }
             ]
         });
@@ -783,23 +820,6 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
         const showAll = this.actor.getFlag("ikrpg", "showAllSkills") || false;
         html.find(".skills-wrapper").toggleClass("skill-show-all", showAll);
         html.find(".toggle-zero-skills").text(showAll ? game.i18n.localize("IKRPG.Table.Header.HideSkills") : game.i18n.localize("IKRPG.Table.Header.ShowSkills"));
-
-        // Edit item
-        html.find(".item-edit").click(ev => {
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            item.sheet.render(true);
-        });
-
-        html.find(".item-create").click(ev => {
-            const type = ev.currentTarget.dataset.type || "equipment";
-            const itemData = {
-                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
-                type: type,
-                system: {}
-            };
-            this.actor.createEmbeddedDocuments("Item", [itemData]);
-        });
 
         html.find(".item-roll").click(async ev => {
             ev.preventDefault();
@@ -901,24 +921,6 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
             return this._updateGrid(setColumnHeight, Number(col), ev.currentTarget.value);
         });
 
-        // Edit item
-        html.find(".item-edit").click(ev => {
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            item.sheet.render(true);
-        });
-
-
-        html.find(".item-create").click(ev => {
-            const type = ev.currentTarget.dataset.type || "equipment";
-            const itemData = {
-                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
-                type: type,
-                system: {}
-            };
-            this.actor.createEmbeddedDocuments("Item", [itemData]);
-        });
-
         html.find(".item-roll").click(async ev => {
             ev.preventDefault();
 
@@ -961,12 +963,13 @@ class IKRPGBasicNPCSheet extends IKRPGBaseSheet {
         return foundry.utils.mergeObject(super.defaultOptions, {
             classes: ["ikrpg", "sheet", "npc"],
             template: "systems/ikrpg/templates/sheets/npc-sheet.html",
-            width: 500,
-            height: 650,
+            width: 700,
+            height: 750,
             dragDrop: [],
             resizable: true,
-            minWidth: 500,
-            minHeight: 500
+            minWidth: 600,
+            minHeight: 500,
+            scrollY: [".sheet-body"]
         });
     }
 
@@ -974,10 +977,39 @@ class IKRPGBasicNPCSheet extends IKRPGBaseSheet {
         const data = super.getData();
         data.system = this.actor.system;
         data.isNPC = this.actor.type === "npc";
+
+        const ofTypes = (...types) => this.actor.items.filter(item => types.includes(item.type));
+        const overrides = this.actor.system.derivedOverrides ?? {};
+        const computed = this.actor.computedDerived ?? this.actor.system.derivedAttributes ?? {};
+        data.derivedRows = Object.keys(this.actor.system.derivedAttributes ?? {}).map(key => ({
+            key,
+            computed: computed[key],
+            override: isOverrideSet(overrides[key]) ? overrides[key] : "",
+            overridden: isOverrideSet(overrides[key])
+        }));
+        data.weapons = ofTypes("meleeWeapon", "rangedWeapon");
+        data.spells = ofTypes("spell");
+        data.armors = ofTypes("armor");
         return data;
     }
 
     activateListeners(html) {
         super.activateListeners(html);
+
+        html.find(".item-roll").click(ev => {
+            ev.preventDefault();
+            const li = ev.currentTarget.closest(".item");
+            const item = this.actor.items.get(li.dataset.itemId);
+            if (!item) return;
+            handleItemRoll(item, this.actor);
+        });
+
+        html.find(".spell-roll").click(ev => {
+            ev.preventDefault();
+            const li = ev.currentTarget.closest(".item");
+            const item = this.actor.items.get(li.dataset.itemId);
+            if (!item) return;
+            handleSpellRoll(item, this.actor);
+        });
     }
 }

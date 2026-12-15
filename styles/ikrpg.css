@@ -739,3 +739,65 @@ button.item-create {
     display: flex;
     gap: 0.3rem;
 }
+
+/* Notes and manual overrides */
+.character-notes,
+.steamjack-notes textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.derived-override.overridden {
+    font-weight: bold;
+    border-color: #b8860b;
+}
+
+.sheet-info-tabs {
+    margin: 0.25rem 0;
+}
+
+/* Steamjack: attributes take only the room they need and the notes fill the rest */
+.steamjack-sheet .steamjack-bottom {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+}
+
+.steamjack-sheet .steamjack-bottom > .tabbed-area {
+    flex: 1 1 0;
+    min-width: 0;
+    max-height: none;
+}
+
+/* The three attribute blocks wrap when the card gets narrow */
+.steamjack-sheet .steamjack-bottom .attribute-section .flexrow {
+    flex-wrap: wrap;
+}
+
+.steamjack-sheet .steamjack-bottom .attribute-section {
+    max-width: none;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+}
+
+.steamjack-sheet .steamjack-bottom .attribute-block {
+    margin: 0.3rem 0.6rem;
+}
+
+.steamjack-sheet .steamjack-bottom .attribute input[type="number"] {
+    width: 3.2rem;
+    text-align: center;
+}
+
+.steamjack-sheet .steamjack-notes {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.steamjack-sheet .steamjack-notes textarea {
+    flex: 1;
+    min-height: 8rem;
+}

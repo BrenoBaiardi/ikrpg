@@ -58,15 +58,127 @@
             <div class="attribute-block" style="flex: 1;">
                 <h3>{{t "IKRPG.Sheet.Attributes.Derived"}}</h3>
                 <div class="grid attributes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
-                    {{#each system.derivedAttributes as |value key|}}
+                    {{#each derivedRows}}
                     <div class="attribute">
                         <label class="roll-attr" data-attr="{{key}}" style="cursor:pointer;">{{key}}</label>
-                        <input type="number" name="system.derivedAttributes.{{key}}" value="{{value}}" disabled />
+                        <input type="number" name="system.derivedOverrides.{{key}}" value="{{override}}" placeholder="{{computed}}" class="derived-override {{#if overridden}}overridden{{/if}}" />
                     </div>
                     {{/each}}
                 </div>
+                <p class="hint">{{t "IKRPG.Sheet.Derived.OverrideHint"}}</p>
             </div>
 
+        </div>
+
+        <h2>{{t "IKRPG.Sheet.Tab.Weapons"}}</h2>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>{{t "IKRPG.Table.Header.Name"}}</th>
+                    <th>{{t "IKRPG.Table.Header.Attack"}}</th>
+                    <th>{{t "IKRPG.Table.Header.Mod"}}</th>
+                    <th>{{t "IKRPG.Table.Header.POW"}}</th>
+                    <th class="col-item-info">🔎</th>
+                    <th>🎲</th>
+                    <th>⚙️</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each weapons as |item|}}
+                <tr class="item text-center" data-item-id="{{item._id}}">
+                    <td>{{item.name}}</td>
+                    <td>{{#if (eq item.type "meleeWeapon")}}{{t "IKRPG.Sheet.Labels.MAT"}}{{else}}{{t "IKRPG.Sheet.Labels.RAT"}}{{/if}} {{item.system.attackValue}}</td>
+                    <td>{{item.system.attackMod}}</td>
+                    <td>{{item.system.pow}}</td>
+                    <td><button type="button" class="item-info info-button">🔎</button></td>
+                    <td><button type="button" class="item-roll dice-button">🎲</button></td>
+                    <td class="action-buttons">
+                        <div class="button-group">
+                            <button type="button" class="item-edit edit-button">✎</button>
+                            <button type="button" class="item-delete trash-button">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <div class="add-item">
+            <button type="button" class="item-create" data-type="meleeWeapon" title='{{t "IKRPG.Button.Add.MeleeWeapon"}}'>➕🗡️</button>
+            <button type="button" class="item-create" data-type="rangedWeapon" title='{{t "IKRPG.Button.Add.RangedWeapon"}}'>➕🏹</button>
+        </div>
+
+        <h2>{{t "IKRPG.Sheet.Tab.Spells"}}</h2>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>{{t "IKRPG.Table.Header.Name"}}</th>
+                    <th>{{t "IKRPG.Table.Header.Range"}}</th>
+                    <th>{{t "IKRPG.Table.Header.POW"}}</th>
+                    <th>{{t "IKRPG.Table.Header.Offensive"}}</th>
+                    <th>{{t "IKRPG.Table.Header.AoE"}}</th>
+                    <th class="col-item-info">🔎</th>
+                    <th>🎲</th>
+                    <th>⚙️</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each spells as |item|}}
+                <tr class="item text-center" data-item-id="{{item._id}}">
+                    <td>{{item.name}}</td>
+                    <td>{{item.system.rng}}</td>
+                    <td>{{item.system.pow}}</td>
+                    <td>{{#if item.system.offensive}}✔️{{/if}}</td>
+                    <td>{{item.system.AOE}}</td>
+                    <td><button type="button" class="item-info info-button">🔎</button></td>
+                    <td><button type="button" class="spell-roll dice-button">🎲</button></td>
+                    <td class="action-buttons">
+                        <div class="button-group">
+                            <button type="button" class="item-edit edit-button">✎</button>
+                            <button type="button" class="item-delete trash-button">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <div class="add-item">
+            <button type="button" class="item-create" data-type="spell" title='{{t "IKRPG.Button.Add.Spell"}}'>➕✨</button>
+        </div>
+
+        <h2>{{t "IKRPG.Sheet.Tab.Equipment"}}</h2>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>{{t "IKRPG.Table.Header.Name"}}</th>
+                    <th>{{t "IKRPG.Table.Header.Equipped"}}</th>
+                    <th>{{t "IKRPG.Table.Header.ARM"}}</th>
+                    <th>{{t "IKRPG.Table.Header.DEF"}}</th>
+                    <th>{{t "IKRPG.Table.Header.SPD"}}</th>
+                    <th class="col-item-info">🔎</th>
+                    <th>⚙️</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each armors as |item|}}
+                <tr class="item text-center" data-item-id="{{item._id}}">
+                    <td>{{item.name}}</td>
+                    <td>{{#if item.system.isEquipped}}✔️{{else}}⚪{{/if}}</td>
+                    <td>{{item.system.armorBonus}}</td>
+                    <td>{{item.system.defPenalty}}</td>
+                    <td>{{item.system.spdPenalty}}</td>
+                    <td><button type="button" class="item-info info-button">🔎</button></td>
+                    <td class="action-buttons">
+                        <div class="button-group">
+                            <button type="button" class="item-edit edit-button">✎</button>
+                            <button type="button" class="item-delete trash-button">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <div class="add-item">
+            <button type="button" class="item-create" data-type="armor" title='{{t "IKRPG.Button.Add.Armor"}}'>➕🛡️</button>
         </div>
     </section>
 </form>

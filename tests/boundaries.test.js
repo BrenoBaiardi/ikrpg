@@ -109,3 +109,28 @@ describe("dealDamageToGrid counts", () => {
         expect(result.grid.columns[0].cells.map(c => c.destroyed)).toEqual([true, true, true]);
     });
 });
+
+describe("derived overrides", () => {
+    test.each([[5, true], [0, true], ["7", true], [-2, true], [null, false], [undefined, false], ["", false], ["abc", false], [NaN, false]])(
+        "isOverrideSet(%p) is %s", (value, expected) => {
+            expect(logic.isOverrideSet(value)).toBe(expected);
+        });
+
+    test("typed values replace the computed ones and blank ones keep them", () => {
+        const derived = {MOVE: 5, INIT: 13, DEF: 11, ARM: 9, WILL: 9};
+        const result = logic.applyDerivedOverrides(derived, {MOVE: null, INIT: "", DEF: 15, ARM: 0, WILL: "abc"});
+
+        expect(result).toEqual({MOVE: 5, INIT: 13, DEF: 15, ARM: 0, WILL: 9});
+        expect(derived.DEF).toBe(11);
+    });
+
+    test("without overrides the values are copied unchanged", () => {
+        const derived = {DEF: 11};
+        expect(logic.applyDerivedOverrides(derived, undefined)).toEqual({DEF: 11});
+        expect(logic.applyDerivedOverrides(derived, undefined)).not.toBe(derived);
+    });
+
+    test("an override for an unknown attribute is added as typed", () => {
+        expect(logic.applyDerivedOverrides({DEF: 1}, {EXTRA: "4"})).toEqual({DEF: 1, EXTRA: 4});
+    });
+});

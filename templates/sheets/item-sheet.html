@@ -37,6 +37,13 @@
             <label>{{t "IKRPG.Table.Header.AttackMod"}}</label>
             <input type="number" name="system.attackMod" value="{{system.attackMod}}" />
         </div>
+        {{#if showAttackValue}}
+        <div class="form-group">
+            <label>{{attackValueLabel}}</label>
+            <input type="number" name="system.attackValue" value="{{system.attackValue}}" />
+            <p class="hint">{{t "IKRPG.Sheet.Item.AttackValueHint"}}</p>
+        </div>
+        {{/if}}
         <div class="form-group">
             <label>{{t "IKRPG.Table.Header.POW"}}</label>
             <input type="number" name="system.pow" value="{{system.pow}}" />
@@ -77,6 +84,13 @@
             <label>{{t "IKRPG.Table.Header.AttackMod"}}</label>
             <input type="number" name="system.attackMod" value="{{system.attackMod}}" />
         </div>
+        {{#if showAttackValue}}
+        <div class="form-group">
+            <label>{{attackValueLabel}}</label>
+            <input type="number" name="system.attackValue" value="{{system.attackValue}}" />
+            <p class="hint">{{t "IKRPG.Sheet.Item.AttackValueHint"}}</p>
+        </div>
+        {{/if}}
         <div class="form-group">
             <label>{{t "IKRPG.Table.Header.POW"}}</label>
             <input type="number" name="system.pow" value="{{system.pow}}" />

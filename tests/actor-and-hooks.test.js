@@ -330,3 +330,61 @@ describe("updateActor chassis sizes", () => {
         expect(npc.update).not.toHaveBeenCalled();
     });
 });
+
+describe("NPC derived overrides", () => {
+    const npc = (overrides, type = "npc") => {
+        const data = env.createActor({type});
+        data.system.derivedOverrides = overrides;
+        return asActor(data);
+    };
+    // The default test actor computes {MOVE: 6, INIT: 13, DEF: 13, ARM: 6, WILL: 9}
+    const computed = {MOVE: 6, INIT: 13, DEF: 13, ARM: 6, WILL: 9};
+
+    test("blank fields keep the calculation", () => {
+        const actor = npc({MOVE: null, INIT: null, DEF: "", ARM: null, WILL: null});
+        actor.prepareData();
+        expect(actor.system.derivedAttributes).toEqual(computed);
+    });
+
+    test("typed fields replace only their own value", () => {
+        const actor = npc({DEF: 17, ARM: null});
+        actor.prepareData();
+        expect(actor.system.derivedAttributes).toEqual({...computed, DEF: 17});
+    });
+
+    test("zero is a valid override", () => {
+        const actor = npc({ARM: 0});
+        actor.prepareData();
+        expect(actor.system.derivedAttributes.ARM).toBe(0);
+    });
+
+    test("a MOVE override also sets the current movement used by the ruler", () => {
+        const actor = npc({MOVE: 9});
+        actor.prepareData();
+        expect(actor.system.derivedAttributes.MOVE).toBe(9);
+        expect(actor.system.movement.current).toBe(9);
+    });
+
+    test("the overrides do not change the stored HP or the computed values kept for the sheet", () => {
+        const actor = npc({DEF: 17});
+        const hp = {...actor.system.hp};
+        actor.prepareData();
+        expect(actor.system.hp).toEqual(hp);
+        expect(actor.computedDerived.DEF).toBe(13);
+        expect(actor.system.derivedOverrides.DEF).toBe(17);
+    });
+
+    test("preparing twice gives the same result", () => {
+        const actor = npc({DEF: 17});
+        actor.prepareData();
+        actor.prepareData();
+        expect(actor.system.derivedAttributes.DEF).toBe(17);
+    });
+
+    test.each(["character", "steamjack"])("a %s ignores overrides", type => {
+        const actor = npc({DEF: 99}, type);
+        actor.system.derivedAttributes = {DEF: 5};
+        actor.prepareData();
+        expect(actor.system.derivedAttributes.DEF).toBe(type === "character" ? 13 : 5);
+    });
+});

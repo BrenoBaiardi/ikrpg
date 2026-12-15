@@ -139,6 +139,8 @@ function installFoundry() {
     };
     global.ItemSheet = class {
         activateListeners() {}
+        getData() { return {}; }
+        async _updateObject(event, formData) { this.saved = formData; }
     };
     const sheetRegistry = list => ({
         unregisterSheet: jest.fn(),

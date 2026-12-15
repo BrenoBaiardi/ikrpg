@@ -324,3 +324,109 @@ describe("show all skills toggle", () => {
         expect(actor.setFlag).toHaveBeenCalledTimes(2);
     });
 });
+
+describe("NPC sheet and item templates", () => {
+    const read = file => fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", file), "utf8");
+    const template = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "template.json"), "utf8"));
+
+    test("the NPC sheet lists weapons, spells and armor with buttons to add each kind", () => {
+        const html = read("npc-sheet.html");
+        for (const list of ["weapons", "spells", "armors"]) expect(html).toContain(`{{#each ${list} as |item|}}`);
+        for (const type of ["meleeWeapon", "rangedWeapon", "spell", "armor"]) {
+            expect(html).toContain(`class="item-create" data-type="${type}"`);
+        }
+        for (const button of ["item-roll", "spell-roll", "item-info", "item-edit", "item-delete"]) {
+            expect(html).toContain(button);
+        }
+    });
+
+    test("the NPC weapon row shows MAT for melee and RAT for ranged weapons", () => {
+        expect(read("npc-sheet.html")).toMatch(/eq item\.type "meleeWeapon"\)\}\}\{\{t "IKRPG\.Sheet\.Labels\.MAT"\}\}\{\{else\}\}\{\{t "IKRPG\.Sheet\.Labels\.RAT"/);
+    });
+
+    test("both weapon types store a fixed attack value, edited only when the sheet allows it", () => {
+        expect(template.Item.templates.meleeWeapon.system.attackValue).toBe(0);
+        expect(template.Item.templates.rangedWeapon.system.attackValue).toBe(0);
+
+        const field = /\{\{#if showAttackValue\}\}[\s\S]*?name="system\.attackValue"[\s\S]*?\{\{\/if\}\}/g;
+        expect(read("item-sheet.html").match(field)).toHaveLength(2);
+    });
+});
+
+describe("NPC derived rows", () => {
+    test("each row shows the computed value, the typed one and whether it replaces the calculation", () => {
+        const data = env.createActor({type: "npc"});
+        data.system.derivedOverrides = {MOVE: null, INIT: "", DEF: 17, ARM: 0, WILL: null};
+        const actor = Object.assign(new CONFIG.Actor.documentClass(), data);
+        actor.prepareData();
+        const {sheetClass: Sheet} = env.sheets.actor.find(s => s.options.types.includes("npc"));
+        const sheet = new Sheet();
+        sheet.actor = actor;
+
+        const rows = Object.fromEntries(sheet.getData().derivedRows.map(row => [row.key, row]));
+
+        expect(rows.DEF).toEqual({key: "DEF", computed: 13, override: 17, overridden: true});
+        expect(rows.ARM).toEqual({key: "ARM", computed: 6, override: 0, overridden: true});
+        expect(rows.INIT).toEqual({key: "INIT", computed: 13, override: "", overridden: false});
+        expect(Object.keys(rows)).toEqual(["MOVE", "INIT", "DEF", "ARM", "WILL"]);
+    });
+});
+
+describe("notes and manual fields in the templates", () => {
+    const read = file => fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", file), "utf8");
+    const template = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "template.json"), "utf8"));
+
+    test("the data model has the new fields", () => {
+        expect(template.Actor.npc.derivedOverrides).toEqual({MOVE: null, INIT: null, DEF: null, ARM: null, WILL: null});
+        expect(template.Actor.character.notes).toBe("");
+        expect(template.Actor.steamjack.notes).toBe("");
+    });
+
+    test("the NPC derived values are typed into the override fields, which show the computed value as a hint", () => {
+        const html = read("npc-sheet.html");
+        expect(html).toContain('name="system.derivedOverrides.{{key}}"');
+        expect(html).toContain('placeholder="{{computed}}"');
+        expect(html).not.toContain('name="system.derivedAttributes');
+    });
+
+    test("the character header has a details tab and a notes tab in the same space", () => {
+        const html = read("actor-sheet.html");
+        const body = html.slice(html.indexOf('class="info-tabs-body"'), html.indexOf('class="flexrow header-flex"'));
+
+        const details = body.slice(body.indexOf('data-tab="details"'), body.indexOf('data-tab="notes"'));
+        for (const field of ["player", "archetype", "race", "careers", "height", "weight", "sex", "faith"]) {
+            expect(details).toContain(`name="system.${field}"`);
+        }
+        expect(body.slice(body.indexOf('data-tab="notes"'))).toContain('name="system.notes"');
+        expect(html.indexOf('class="character-name"')).toBeLessThan(html.indexOf('class="sheet-info-tabs'));
+    });
+
+    test("the character sheet registers the header tab group", () => {
+        const {sheetClass} = env.sheets.actor.find(s => s.options.types.includes("character"));
+        const tabs = sheetClass.defaultOptions.tabs;
+        expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
+    });
+
+    test("the steamjack attributes and notes cards each take half of the row and resize together", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+
+        for (const selector of [".steamjack-sheet .steamjack-bottom > .tabbed-area", ".steamjack-sheet .steamjack-notes"]) {
+            expect(rule(selector)).toMatch(/flex:\s*1 1 0;/);
+            expect(rule(selector)).toMatch(/min-width:\s*0;/);
+        }
+    });
+
+    test("the steamjack attributes and notes cards share one row", () => {
+        const html = read("steamjack-sheet.html");
+        const row = html.slice(html.indexOf('class="steamjack-bottom"'), html.indexOf("</form>"));
+        expect(row.indexOf('class="sheet-body tabbed-area card"')).toBeGreaterThan(-1);
+        expect(row.indexOf('class="sheet-body tabbed-area card"')).toBeLessThan(row.indexOf('class="card steamjack-notes"'));
+        expect(row).toMatch(/steamjack-notes[\s\S]*<\/section>\s*<\/div>\s*<\/div>\s*$/);
+    });
+
+    test("the steamjack sheet ends with a notes card", () => {
+        const html = read("steamjack-sheet.html");
+        expect(html).toMatch(/steamjack-notes[\s\S]*name="system\.notes"[\s\S]*<\/form>/);
+    });
+});

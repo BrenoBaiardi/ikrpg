@@ -26,6 +26,27 @@ export function calculateDerivedAttributes(data, armorBonuses) {
     };
 }
 
+/** True when an override field was filled in. Zero counts as filled in; blank, null and NaN do not. */
+export function isOverrideSet(value) {
+    if (value === null || value === undefined || value === "") return false;
+    return Number.isFinite(Number(value));
+}
+
+/**
+ * Replaces computed derived attributes with the values that were typed in.
+ *
+ * @param {object} derived - The computed derived attributes.
+ * @param {object} [overrides] - Typed values by attribute; blank ones are ignored.
+ * @returns {object} A new object. The given ones are not changed.
+ */
+export function applyDerivedOverrides(derived, overrides) {
+    const result = {...derived};
+    for (const [key, value] of Object.entries(overrides ?? {})) {
+        if (isOverrideSet(value)) result[key] = Number(value);
+    }
+    return result;
+}
+
 export const MOVEMENT_COLORS = {
     normal: 0x00FF00,
     caution: 0xFFB733,
@@ -372,6 +393,7 @@ export function buildHitResult(targets, roll) {
 export function getAttackValues(actor, item) {
     const isSteamjack = actor.type === "steamjack";
     const isCharacter = actor.type === "character";
+    const isNpc = actor.type === "npc";
     const isMeleeWeapon = item.type === "meleeWeapon";
     const isRangedWeapon = item.type === "rangedWeapon";
     const isSpell = item.type === "spell";
@@ -385,6 +407,9 @@ export function getAttackValues(actor, item) {
 
         ui.notifications.warn("Error: attribute for the roll not found (expected MAT or RAT).");
         return {"attr": 0, "skill": 0};
+    } else if (isNpc && isWeapon) {
+        // NPCs have no skills: each weapon carries its own fixed MAT or RAT
+        return {attr: item.system?.attackValue ?? 0, skill: 0};
     } else if (isCharacter && isWeapon) {
         const skill = findMilitarySkill(item, actor);
         const attrValue = actor.system.mainAttributes?.[skill.attr]
@@ -474,7 +499,8 @@ export async function handleItemRoll(item, actor) {
 export async function handleSpellRoll(item, actor) {
     const targets = Array.from(game.user.targets);
 
-    if (checkFocus(actor, item.system.cost) || actor.system.fatigue.enabled){
+    // NPCs have no focus or fatigue to spend, so they can always cast
+    if (actor.type === "npc" || checkFocus(actor, item.system.cost) || actor.system.fatigue.enabled){
         if (item.system.offensive) {
             const formattedTargets = targets.map(t => `<strong>${t.name}</strong>`).join(", ");
             let targetInfo = targets.length > 0
