@@ -764,8 +764,14 @@ button.item-create {
 }
 
 .steamjack-sheet .steamjack-bottom > .tabbed-area {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
     max-height: none;
+}
+
+/* The three attribute blocks wrap when the card gets narrow */
+.steamjack-sheet .steamjack-bottom .attribute-section .flexrow {
+    flex-wrap: wrap;
 }
 
 .steamjack-sheet .steamjack-bottom .attribute-section {
@@ -786,7 +792,7 @@ button.item-create {
 
 .steamjack-sheet .steamjack-notes {
     flex: 1 1 0;
-    min-width: 12rem;
+    min-width: 0;
     display: flex;
     flex-direction: column;
 }
