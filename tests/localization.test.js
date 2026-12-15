@@ -21,6 +21,13 @@ describe("localization", () => {
         expect(Object.keys(ptBR).sort()).toEqual(Object.keys(en).sort());
     });
 
+    // Foundry expands dotted keys into nested objects, so a key that is also the start of another
+    // one cannot be expanded; the whole file then fails to load and every text shows its key.
+    test.each([["en", en], ["pt-BR", ptBR]])("%s has no key that is the start of another key", (_, lang) => {
+        const keys = Object.keys(lang);
+        expect(keys.filter(key => keys.some(other => other.startsWith(`${key}.`)))).toEqual([]);
+    });
+
     test.each([["en", en], ["pt-BR", ptBR]])("%s translates every key used in the code and every type", (_, lang) => {
         expect([...usedKeys, ...typeKeys, ...gridKeys].filter(key => !(key in lang))).toEqual([]);
     });

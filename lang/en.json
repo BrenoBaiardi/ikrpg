@@ -1,4 +1,7 @@
 {
+  "IKRPG.Sheet.DamageGrid.Repair.Button": "Full repair",
+  "IKRPG.Sheet.DamageGrid.Repair.Title": "Full repair",
+  "IKRPG.Sheet.DamageGrid.Repair.Confirm": "Repair every destroyed box of this steamjack?",
   "IKRPG.Sheet.DamageGrid.Help.Paint": "Pick a box type below, then click boxes to paint them. Blank erases a box.",
   "IKRPG.Sheet.DamageGrid.Help.Height": "Use the number above a column to change its height.",
   "IKRPG.Sheet.DamageGrid.Help.Done": "Press Done to save.",

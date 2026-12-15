@@ -163,6 +163,26 @@ describe("dealDamageToGrid", () => {
     });
 });
 
+describe("repairAllCells", () => {
+    test("repairs every box on a copy and keeps types and heights", () => {
+        const grid = sample();
+        grid.columns[0].cells[1].destroyed = true;
+        grid.columns[5].cells[2].destroyed = true;
+        const result = logic.repairAllCells(grid);
+
+        expect(logic.countDestroyedCells(result)).toBe(0);
+        expect(result.columns.map(c => c.cells.map(x => x.type))).toEqual(sample().columns.map(c => c.cells.map(x => x.type)));
+        expect(result.columns.map(c => c.height)).toEqual([3, 3, 3, 3, 3, 3]);
+        expect(logic.countDestroyedCells(grid)).toBe(2);
+    });
+
+    test("also repairs the crippled systems", () => {
+        const grid = sample();
+        grid.columns[5].cells[2].destroyed = true;
+        expect(logic.getCrippledSystems(logic.repairAllCells(grid))).toEqual([]);
+    });
+});
+
 describe("getGridView", () => {
     test("describes the columns, letters and systems for the sheet", () => {
         const grid = sample();

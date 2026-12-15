@@ -1,4 +1,7 @@
 {
+  "IKRPG.Sheet.DamageGrid.Repair.Button": "Reparo total",
+  "IKRPG.Sheet.DamageGrid.Repair.Title": "Reparo total",
+  "IKRPG.Sheet.DamageGrid.Repair.Confirm": "Reparar todas as caixas destruídas deste steamjack?",
   "IKRPG.Sheet.DamageGrid.Help.Paint": "Escolha um tipo de caixa abaixo e clique nas caixas para pintá-las. Vazia apaga a caixa.",
   "IKRPG.Sheet.DamageGrid.Help.Height": "Use o número acima da coluna para mudar a altura.",
   "IKRPG.Sheet.DamageGrid.Help.Done": "Clique em Concluir para salvar.",

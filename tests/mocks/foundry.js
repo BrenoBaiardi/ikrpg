@@ -34,6 +34,8 @@ function installFoundry() {
         rolls: [],         // every roll created
         rollTotals: [],    // totals the next rolls will return
         dialogs: [],
+        confirmations: [],
+        confirmAnswer: false,
         dialogAnswer: {button: "roll", bonus: ""}, // null leaves the dialog open
         sheets: {actor: [], item: []},
         actors: new Map(),
@@ -107,6 +109,12 @@ function installFoundry() {
             env.dialogs.push(this);
         }
 
+        /** Resolves with `env.confirmAnswer`; the config is kept in `env.confirmations`. */
+        static async confirm(config) {
+            env.confirmations.push(config);
+            return env.confirmAnswer;
+        }
+
         render() {
             if (env.dialogAnswer) {
                 const {button, bonus} = env.dialogAnswer;
@@ -176,6 +184,9 @@ function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character
         },
         items: new Collection(),
         effects: new Collection(),
+        flags: {},
+        getFlag: (scope, key) => actor.flags[`${scope}.${key}`],
+        setFlag: jest.fn(async (scope, key, value) => { actor.flags[`${scope}.${key}`] = value; }),
         update: jest.fn(async changes => {
             // In Foundry the value only changes after the server responds.
             await Promise.resolve();

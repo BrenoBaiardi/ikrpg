@@ -79,6 +79,7 @@ This system aims to provide a structured and automated experience for campaigns 
   - Special systems, for some chassis: S (Special), G (Field Generator), I (Interface Node), B (Brain)
   - Click a box to destroy or repair it; "Edit grid" opens a palette to paint box types and sets column heights
   - The sheet lists only the systems the steamjack has
+  - "Full repair" repairs every destroyed box after a confirmation
   - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right
   - A system is crippled when all of its boxes are destroyed. Crippled systems are shown on the sheet and in chat,
     and trigger the `ikrpg.systemsCrippled` hook (no further effects yet)

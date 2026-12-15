@@ -4,6 +4,7 @@ import {
     getCrippledSystems,
     getGridView,
     toggleCellDestroyed,
+    repairAllCells,
     setCellTypeAt,
     getGridPalette,
     setColumnHeight,
@@ -869,6 +870,17 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
             ev.preventDefault();
             this._editGrid = !this._editGrid;
             this.render();
+        });
+
+        html.find(".grid-repair").click(async ev => {
+            ev.preventDefault();
+            if (this.isEditable === false) return;
+            const confirmed = await Dialog.confirm({
+                title: game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Title"),
+                content: `<p>${game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Confirm")}</p>`,
+                defaultYes: false
+            });
+            if (confirmed) return this._updateGrid(repairAllCells);
         });
 
         html.find(".grid-brush").click(ev => {
