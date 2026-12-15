@@ -47,7 +47,7 @@ Hooks.once('dragRuler.ready', (SpeedProvider) => {
         }
     }
 
-    // Registro seguro
+    // Safe registration
     if (typeof dragRuler !== 'undefined') {
         dragRuler.registerSystem('ikrpg', IKRPGSpeedProvider);
         console.log('IKRPG | Integração com Drag Ruler concluída');

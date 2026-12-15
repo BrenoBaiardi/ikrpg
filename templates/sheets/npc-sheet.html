@@ -1,11 +1,11 @@
 <form class="ikrpg sheet npc" autocomplete="off">
     <header class="sheet-header" style="padding: 0.5rem;">
         <div class="flexrow" style="align-items: center; gap: 1rem;">
-            <!-- Imagem do NPC -->
+            <!-- NPC image -->
             <div class="profile-img">
                 <img src="{{actor.img}}" data-edit="img" style="width: 128px; height: 128px; object-fit: cover; border-radius: 8px;" />
             </div>
-            <!-- Nome e HP -->
+            <!-- Name and HP -->
             <div class="name-hp" style="width: fit-content;">
                 <input name="name" type="text" value="{{actor.name}}" placeholder='{{t "IKRPG.Sheet.Placeholder.Name"}}' style="text-align:center; font-size:1.5rem; width:100%; margin-bottom: 0.5rem;" />
                 <div class="hp-bar">
@@ -28,7 +28,7 @@
         <h2>{{t "IKRPG.Sheet.Tab.Attributes"}}</h2>
         <div class="flexrow" style="gap: 2rem; align-items: flex-start;">
 
-            <!-- Atributos principais -->
+            <!-- Main attributes -->
             <div class="attribute-block" style="flex: 1;">
                 <h3>{{t "IKRPG.Sheet.Attributes.Main"}}</h3>
                 <div class="grid attributes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
@@ -41,7 +41,7 @@
                 </div>
             </div>
 
-            <!-- Atributos secundários -->
+            <!-- Secondary attributes -->
             <div class="attribute-block" style="flex: 1;">
                 <h3>{{t "IKRPG.Sheet.Attributes.Secondary"}}</h3>
                 <div class="grid attributes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
@@ -54,7 +54,7 @@
                 </div>
             </div>
 
-            <!-- Atributos derivados -->
+            <!-- Derived attributes -->
             <div class="attribute-block" style="flex: 1;">
                 <h3>{{t "IKRPG.Sheet.Attributes.Derived"}}</h3>
                 <div class="grid attributes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">

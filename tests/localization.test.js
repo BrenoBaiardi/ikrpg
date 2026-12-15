@@ -14,12 +14,12 @@ const sources = [
 const usedKeys = new Set(sources.flatMap(f => [...read(f).matchAll(/["'](IKRPG\.[\w.]*\w)["']/g)].map(m => m[1])));
 const typeKeys = ["Actor", "Item"].flatMap(doc => template[doc].types.map(type => `TYPES.${doc}.${type}`));
 
-describe("localização", () => {
-    test("en e pt-BR têm as mesmas chaves", () => {
+describe("localization", () => {
+    test("en and pt-BR have the same keys", () => {
         expect(Object.keys(ptBR).sort()).toEqual(Object.keys(en).sort());
     });
 
-    test.each([["en", en], ["pt-BR", ptBR]])("%s traduz toda chave usada no código e todo tipo", (_, lang) => {
+    test.each([["en", en], ["pt-BR", ptBR]])("%s translates every key used in the code and every type", (_, lang) => {
         expect([...usedKeys, ...typeKeys].filter(key => !(key in lang))).toEqual([]);
     });
 });

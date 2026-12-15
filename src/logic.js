@@ -27,11 +27,11 @@ export function calculateDerivedAttributes(data, armorBonuses) {
 }
 
 /**
- * Retorna a rotação ajustada para o grid.
+ * Returns the rotation snapped to the grid.
  *
- * @param {number} rotation - A rotação original (em graus).
- * @param {number} gridType - O tipo de grid da cena.
- * @returns {number} - A rotação "snapped", arredondada ao passo correto.
+ * @param {number} rotation - The original rotation (in degrees).
+ * @param {number} gridType - The grid type of the scene.
+ * @returns {number} - The snapped rotation, rounded to the grid step.
  */
 export function getSnappedRotation(rotation, gridType) {
     let step = 45;
@@ -139,7 +139,7 @@ export async function increaseFatigue(actor, cost) {
 }
 
 /**
- * Verifica se é necessário fazer o fatigue roll.
+ * Checks whether a fatigue roll is required.
  * @param {Actor} actor
  * @returns {boolean}
  */
@@ -149,7 +149,7 @@ export function shouldRollFatigue(actor) {
 }
 
 /**
- * Cria e avalia um roll de 2d6.
+ * Creates and evaluates a 2d6 roll.
  * @returns {Promise<Roll>}
  */
 export async function performFatigueRoll() {
@@ -159,19 +159,19 @@ export async function performFatigueRoll() {
 }
 
 /**
- * Envia o resultado do roll para o chat.
+ * Sends the roll result to the chat.
  * @param {Roll} roll
  * @param {number} fatigue
  */
 export function sendFatigueRollToChat(roll, fatigue) {
     roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor: roll.data._actor }), // actor atrelado ao Roll
+        speaker: ChatMessage.getSpeaker({ actor: roll.data._actor }), // actor attached to the roll
         flavor: game.i18n.format("IKRPG.Chat.Fatigue.Roll", { fatigue })
     });
 }
 
 /**
- * Determina se o roll falhou (exhaustion).
+ * Determines whether the roll failed (exhaustion).
  * @param {number} total
  * @param {number} fatigue
  * @returns {boolean}
@@ -181,7 +181,7 @@ export function isExhausted(total, fatigue) {
 }
 
 /**
- * Aplica efeitos e mensagens de falha.
+ * Applies the failure effects and messages.
  * @param {Actor} actor
  * @param {number} total
  */
@@ -198,7 +198,7 @@ export async function handleFatigueFailure(actor, total) {
 }
 
 /**
- * Envia mensagem de sucesso (resistiu).
+ * Sends the success message (resisted).
  * @param {Actor} actor
  * @param {number} total
  */
@@ -516,8 +516,8 @@ function ensureColumnsArray(damageGrid) {
  */
 function ensureColumnCount(columns) {
     if (columns.length < REQUIRED_COLUMNS) {
-        const faltam = REQUIRED_COLUMNS - columns.length;
-        for (let i = 0; i < faltam; i++) {
+        const missing = REQUIRED_COLUMNS - columns.length;
+        for (let i = 0; i < missing; i++) {
             columns.push({height: DEFAULT_HEIGHT, cells: [{...DEFAULT_CELL}]});
         }
     } else if (columns.length > REQUIRED_COLUMNS) {
@@ -547,8 +547,8 @@ function ensureCellsArray(column) {
 
 function fillCells(column) {
     const {height, cells} = column;
-    const faltam = height - cells.length;
-    for (let i = 0; i < faltam; i++) {
+    const missing = height - cells.length;
+    for (let i = 0; i < missing; i++) {
         cells.push({...DEFAULT_CELL});
     }
 }

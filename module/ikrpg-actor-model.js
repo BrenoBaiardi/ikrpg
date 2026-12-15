@@ -26,7 +26,7 @@ export class IKRPGActorModel extends foundry.abstract.DataModel {
           attr: new foundry.data.fields.StringField({ initial: "STR" }),
           level: new foundry.data.fields.NumberField({ initial: 0 })
         }),
-        { initial: [] } // <- ESSENCIAL!!!
+        { initial: [] } // required
       )
     };
   }

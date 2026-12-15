@@ -13,21 +13,21 @@ beforeEach(() => {
 
 const load = () => require("../src/ikrpg.js");
 
-describe("manifesto", () => {
-    test("cada quadrado do grid vale 1", () => {
+describe("manifest", () => {
+    test("each grid square is worth 1", () => {
         expect(manifest.grid).toEqual({distance: 1, units: ""});
     });
 
     test.each([...manifest.esmodules, ...manifest.scripts, ...manifest.styles, ...manifest.languages.map(l => l.path)])(
-        "arquivo declarado existe: %s", file => {
+        "declared file exists: %s", file => {
             expect(fs.existsSync(path.join(root, file))).toBe(true);
         });
 
-    test("imports relativos de src/ apontam para arquivos existentes e têm extensão", () => {
+    test("relative imports in src/ point to existing files and have an extension", () => {
         for (const file of fs.readdirSync(path.join(root, "src"))) {
             const source = fs.readFileSync(path.join(root, "src", file), "utf8");
             for (const [, target] of source.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
-                // O navegador não completa a extensão como o Jest faz.
+                // The browser does not add the extension the way Jest does.
                 expect(target).toMatch(/\.js$/);
                 expect(fs.existsSync(path.join(root, "src", target))).toBe(true);
             }
@@ -35,8 +35,8 @@ describe("manifesto", () => {
     });
 });
 
-describe("carga de src/ikrpg.js", () => {
-    test("carrega e registra os hooks", () => {
+describe("loading src/ikrpg.js", () => {
+    test("loads and registers the hooks", () => {
         load();
         expect(Object.keys(env.hooks).sort()).toEqual([
             "controlToken", "init", "preCreateActor", "ready", "refreshToken",
@@ -44,7 +44,7 @@ describe("carga de src/ikrpg.js", () => {
         ]);
     });
 
-    test("init registra o ator, a iniciativa e as fichas sem erros", () => {
+    test("init registers the actor, initiative and sheets without errors", () => {
         load();
         expect(() => env.callHook("init")).not.toThrow();
 
@@ -58,7 +58,7 @@ describe("carga de src/ikrpg.js", () => {
         expect(env.sheets.item.map(s => s.sheetClass.name)).toEqual(["IKRPGItemSheet"]);
     });
 
-    test("ready roda sem erros", () => {
+    test("ready runs without errors", () => {
         load();
         expect(() => env.callHook("ready")).not.toThrow();
     });
