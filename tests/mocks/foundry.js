@@ -41,8 +41,8 @@ function installFoundry() {
     };
 
     const register = (name, fn) => (env.hooks[name] ??= []).push(fn);
-    global.Hooks = {on: register, once: register};
     env.callHook = (name, ...args) => (env.hooks[name] ?? []).map(fn => fn(...args));
+    global.Hooks = {on: register, once: register, callAll: env.callHook};
 
     global.CONFIG = {Actor: {}, Combat: {}, Token: {}, statusEffects: []};
     global.CONST = {TOKEN_DISPLAY_MODES: {NONE: 0, OWNER: 40, HOVER: 30}};
@@ -127,6 +127,7 @@ function installFoundry() {
     };
     global.ActorSheet = class {
         activateListeners() {}
+        getData() { return {}; }
     };
     global.ItemSheet = class {
         activateListeners() {}

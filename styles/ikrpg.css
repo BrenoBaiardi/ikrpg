@@ -581,3 +581,156 @@ button.item-create {
 }
 
 
+
+/* Steamjack header: basic info with the damage grid beside it */
+.steamjack-sheet .steamjack-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.steamjack-sheet .steamjack-top .header-flex {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.steamjack-sheet .damage-grid {
+    flex: 0 0 auto;
+}
+
+/* Steamjack damage grid */
+.steamjack-sheet .damage-grid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.steamjack-sheet .damage-grid-header h3 {
+    margin: 0;
+}
+
+.steamjack-sheet .grid-systems {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+}
+
+.steamjack-sheet .grid-system {
+    min-width: 1.6rem;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid #888;
+    border-radius: 4px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.steamjack-sheet .grid-system.crippled {
+    background: #b22;
+    border-color: #b22;
+    color: #fff;
+}
+
+/* Columns are as tall as the tallest one and their boxes sit on the bottom row */
+.steamjack-sheet .grid-columns {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+}
+
+.steamjack-sheet .grid-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 3px;
+    min-width: 2rem;
+}
+
+.steamjack-sheet .grid-column-head {
+    margin-bottom: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.steamjack-sheet .grid-column-number {
+    font-weight: bold;
+}
+
+.steamjack-sheet .grid-height {
+    width: 3.2rem;
+    text-align: center;
+}
+
+.steamjack-sheet .grid-cell {
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 2px solid #444;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.steamjack-sheet .grid-cell.destroyed {
+    background: #333;
+    color: #eee;
+    text-decoration: line-through;
+}
+
+.steamjack-sheet .grid-columns.edit-mode .grid-cell {
+    border-style: dashed;
+}
+
+/* Box types to paint with while editing; special systems are set apart */
+.steamjack-sheet .grid-palette {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 0.4rem;
+}
+
+.steamjack-sheet .grid-brush {
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    font-weight: bold;
+}
+
+.steamjack-sheet .grid-brush.special {
+    border-style: dashed;
+}
+
+.steamjack-sheet .grid-brush.selected {
+    background: #333;
+    color: #fff;
+}
+
+/* Instructions shown while editing the damage grid */
+.steamjack-sheet .grid-help {
+    max-width: 17rem;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    opacity: 0.85;
+}
+
+.steamjack-sheet .grid-help p {
+    margin: 0 0 0.25rem;
+}
+
+.steamjack-sheet .grid-painting {
+    margin-top: 0.4rem;
+    text-align: center;
+    font-weight: bold;
+}

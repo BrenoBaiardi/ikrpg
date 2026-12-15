@@ -518,8 +518,18 @@ export async function handleSpellRoll(item, actor) {
 }
 
 // Damage grid operations
+
+/** Core system box types. Any other box is a plain (blank) box. */
+export const GRID_CORE_SYSTEMS = ["L", "R", "H", "M", "C", "A"];
+
+/** Box types that only some chassis, factions or upgrades have. */
+export const GRID_SPECIAL_SYSTEMS = ["S", "G", "I", "B"];
+
+/** Every system box type, core ones first. */
+export const GRID_SYSTEMS = [...GRID_CORE_SYSTEMS, ...GRID_SPECIAL_SYSTEMS];
+const BLANK_TYPE = "blank";
 const DEFAULT_HEIGHT = 1;
-const DEFAULT_CELL = {type: " Blank", destroyed: false};
+const DEFAULT_CELL = {type: "blank", destroyed: false};
 const REQUIRED_COLUMNS = 6;
 
 function ensureColumnsArray(damageGrid) {
@@ -807,4 +817,136 @@ export function promptBonus(defaultModifiers) {
             }
         }).render(true);
     });
+}
+
+// Damage grid editing and system status
+
+const cloneGrid = grid => JSON.parse(JSON.stringify(grid));
+
+function isBlankType(type) {
+    return typeof type !== "string" || ["", BLANK_TYPE].includes(type.trim().toLowerCase());
+}
+
+function withCell(grid, columnIndex, rowIndex, change) {
+    const copy = updateDamageGrid(cloneGrid(grid));
+    const cell = copy.columns[columnIndex]?.cells[rowIndex];
+    if (cell) change(cell);
+    return copy;
+}
+
+/** Returns a copy of the grid with the box destroyed or repaired. The given grid is not changed. */
+export function toggleCellDestroyed(grid, columnIndex, rowIndex) {
+    return withCell(grid, columnIndex, rowIndex, cell => { cell.destroyed = !cell.destroyed; });
+}
+
+/**
+ * Returns a copy of the grid with the box set to the given type ("blank" or a code from GRID_SYSTEMS).
+ * The given grid is not changed. An unknown type changes nothing.
+ */
+export function setCellTypeAt(grid, columnIndex, rowIndex, type) {
+    const valid = type === BLANK_TYPE || GRID_SYSTEMS.includes(type);
+    return withCell(grid, columnIndex, rowIndex, cell => { if (valid) cell.type = type; });
+}
+
+/**
+ * Returns a copy of the grid with the column resized from the top: new blank boxes are added above and
+ * removed boxes are taken from the top, so the bottom boxes (usually systems) are kept.
+ * Damage also fills a column from the top.
+ */
+export function setColumnHeight(grid, columnIndex, height) {
+    const copy = updateDamageGrid(cloneGrid(grid));
+    const column = copy.columns[columnIndex];
+    if (!column || !Number.isFinite(Number(height))) return copy;
+
+    const newHeight = Math.max(0, Math.floor(Number(height)));
+    if (newHeight > column.cells.length) {
+        column.cells.unshift(...Array.from({length: newHeight - column.cells.length}, () => ({...DEFAULT_CELL})));
+    } else {
+        column.cells.splice(0, column.cells.length - newHeight);
+    }
+    column.height = newHeight;
+    return copy;
+}
+
+/** @returns {number} How many boxes are destroyed. */
+export function countDestroyedCells(grid) {
+    return (grid?.columns ?? []).reduce((total, column) =>
+        total + (column.cells ?? []).filter(cell => cell.destroyed === true).length, 0);
+}
+
+/**
+ * Systems whose boxes are all destroyed. A system with no boxes in the grid is never crippled.
+ *
+ * @param {object} grid
+ * @returns {string[]} Codes from GRID_SYSTEMS.
+ */
+export function getCrippledSystems(grid) {
+    if (!Array.isArray(grid?.columns)) return [];
+    const normalized = updateDamageGrid(cloneGrid(grid));
+    return GRID_SYSTEMS.filter(system => areAllCellsOfTypeDestroyed(normalized, system));
+}
+
+/**
+ * Applies damage on a copy of the grid, starting at the given column and moving right when it fills up.
+ *
+ * @param {object} grid - The current grid. It is not changed.
+ * @param {number} damage - Boxes to destroy.
+ * @param {number} [startColumn] - Zero-based column. Random if omitted.
+ * @returns {{grid: object, boxesDestroyed: number, overflow: number, crippled: string[], newlyCrippled: string[]}}
+ */
+export function dealDamageToGrid(grid, damage, startColumn) {
+    const before = updateDamageGrid(cloneGrid(grid));
+    const crippledBefore = getCrippledSystems(before);
+    const after = applyDamageToGrid(cloneGrid(before), damage, startColumn);
+    const boxesDestroyed = countDestroyedCells(after) - countDestroyedCells(before);
+    const crippled = getCrippledSystems(after);
+
+    return {
+        grid: after,
+        boxesDestroyed,
+        overflow: Math.max(0, Math.floor(damage) - boxesDestroyed),
+        crippled,
+        newlyCrippled: crippled.filter(system => !crippledBefore.includes(system))
+    };
+}
+
+/**
+ * The box types to choose from when editing: blank first, then the core systems, then the special ones.
+ *
+ * @returns {{code: string, special: boolean}[]}
+ */
+export function getGridPalette() {
+    return [
+        {code: BLANK_TYPE, special: false},
+        ...GRID_CORE_SYSTEMS.map(code => ({code, special: false})),
+        ...GRID_SPECIAL_SYSTEMS.map(code => ({code, special: true}))
+    ];
+}
+
+/**
+ * Prepares the grid for the sheet template. `systems` lists only the systems this grid has boxes for.
+ *
+ * @param {object} grid
+ * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
+ *            systems: {code: string, crippled: boolean}[]}}
+ */
+export function getGridView(grid) {
+    const normalized = updateDamageGrid(cloneGrid(grid ?? {}));
+    const crippled = getCrippledSystems(normalized);
+    return {
+        columns: normalized.columns.map((column, index) => ({
+            index,
+            number: index + 1,
+            height: column.height,
+            cells: column.cells.map((cell, row) => ({
+                row,
+                type: cell.type,
+                letter: GRID_SYSTEMS.includes(String(cell.type).trim().toUpperCase()) ? String(cell.type).trim().toUpperCase() : "",
+                destroyed: cell.destroyed === true
+            }))
+        })),
+        systems: GRID_SYSTEMS
+            .filter(code => normalized.columns.some(column => column.cells.some(cell => String(cell.type).trim().toUpperCase() === code)))
+            .map(code => ({code, crippled: crippled.includes(code)}))
+    };
 }

@@ -367,17 +367,13 @@
       }
     },
     "steamjack": {
-      "hp": {
-        "value": 0,
-        "max": 0
-      },
       "damageGrid": {
         "columns": [
           {
             "height": 8,
             "cells": [
               {
-                "type": " Blank",
+                "type": "blank",
                 "destroyed": false
               }
             ]
@@ -386,7 +382,7 @@
             "height": 8,
             "cells": [
               {
-                "type": " Blank",
+                "type": "blank",
                 "destroyed": false
               }
             ]
@@ -395,7 +391,7 @@
             "height": 8,
             "cells": [
               {
-                "type": " Blank",
+                "type": "blank",
                 "destroyed": false
               }
             ]
@@ -404,7 +400,7 @@
             "height": 8,
             "cells": [
               {
-                "type": " Blank",
+                "type": "blank",
                 "destroyed": false
               }
             ]
@@ -413,7 +409,7 @@
             "height": 8,
             "cells": [
               {
-                "type": " Blank",
+                "type": "blank",
                 "destroyed": false
               }
             ]
@@ -422,7 +418,7 @@
             "height": 8,
             "cells": [
               {
-                "type": " Blank",
+                "type": "blank",
                 "destroyed": false
               }
             ]
@@ -463,9 +459,6 @@
       "notes": "",
       "prototypeToken": {
         "actorLink": true,
-        "bar1": {
-          "attribute": "system.hp"
-        },
         "displayName": 20,
         "displayBars": 40
       }

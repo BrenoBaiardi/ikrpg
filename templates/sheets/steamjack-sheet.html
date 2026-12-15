@@ -3,24 +3,11 @@
 
 
 
+        <div class="steamjack-top">
         <div class="flexrow header-flex card">
             <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="steamjack portrait"/>
 
                 <div class="chassis-radial">
-                    <div class="hp-bar">
-                        <label class="editable-group">
-                            <button type="button" class="hp-minus control-button">-</button>
-                            <label class="hp-label v-align">
-                                {{t "IKRPG.Sheet.Labels.HP"}}
-                                <input type="number" name="system.hp.value" value="{{system.hp.value}}"/>
-                            </label>
-                            <button type="button" class="hp-plus control-button">+</button>
-                        </label>
-                        <label class="hp-label v-align">
-                            {{t "IKRPG.Sheet.Labels.Max"}}
-                            <input type="number" name="system.hp.max" value="{{system.hp.max}}"/>
-                        </label>
-                    </div>
                     <div class="chassis-radial">
                         <label>
                             <strong>{{t "IKRPG.Sheet.Labels.ChassisType"}}:</strong><br/>
@@ -51,6 +38,48 @@
                         </div>
                     </div>
                 </div>
+        </div>
+        <div class="damage-grid card">
+            <div class="damage-grid-header">
+                <h3>{{t "IKRPG.Sheet.DamageGrid.Title"}}</h3>
+                <button type="button" class="grid-edit-toggle">
+                    {{#if editGrid}}{{t "IKRPG.Sheet.DamageGrid.Done"}}{{else}}{{t "IKRPG.Sheet.DamageGrid.Edit"}}{{/if}}
+                </button>
+            </div>
+            {{#if editGrid}}
+            <div class="grid-help">
+                <p>{{t "IKRPG.Sheet.DamageGrid.Help.Paint"}}</p>
+                <p>{{t "IKRPG.Sheet.DamageGrid.Help.Height"}}</p>
+                <p>{{t "IKRPG.Sheet.DamageGrid.Help.Done"}}</p>
+            </div>
+            <div class="grid-painting">{{paintingWith}}</div>
+            <div class="grid-palette">
+                {{#each palette}}
+                <button type="button" class="grid-brush {{#if selected}}selected{{/if}} {{#if special}}special{{/if}}" data-type="{{code}}" title="{{name}}">{{#if (eq code "blank")}}&#9633;{{else}}{{code}}{{/if}}</button>
+                {{/each}}
+            </div>
+            {{/if}}
+            <div class="grid-systems">
+                {{#each gridView.systems}}
+                <span class="grid-system {{#if crippled}}crippled{{/if}}" title="{{name}}">{{code}}</span>
+                {{/each}}
+            </div>
+            <div class="grid-columns {{#if editGrid}}edit-mode{{/if}}">
+                {{#each gridView.columns}}
+                <div class="grid-column">
+                    <div class="grid-column-head">
+                        <div class="grid-column-number">{{number}}</div>
+                        {{#if ../editGrid}}
+                        <input type="number" min="0" class="grid-height" data-col="{{index}}" value="{{height}}"/>
+                        {{/if}}
+                    </div>
+                    {{#each cells}}
+                    <div class="grid-cell {{#if destroyed}}destroyed{{/if}}" data-col="{{../index}}" data-row="{{row}}">{{letter}}</div>
+                    {{/each}}
+                </div>
+                {{/each}}
+            </div>
+        </div>
         </div>
         <div class="tab card">
             <table class="item-table">
