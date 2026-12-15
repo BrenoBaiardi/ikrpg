@@ -65,7 +65,8 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### Movement Ruler
 - Requires Foundry v13 or later
-- The native token ruler colors a character's movement: green up to MOVE, orange up to twice MOVE, red beyond that
+- The native token ruler colors movement: green up to MOVE, orange up to twice MOVE, red beyond that
+- Characters and NPCs have MOVE computed; on Steamjacks it is filled in manually
 - In a started combat, the movement made during the turn adds up
 - Assumes a grid distance of 1 per square
 

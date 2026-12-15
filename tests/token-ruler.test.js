@@ -38,8 +38,16 @@ describe("token ruler", () => {
         expect(style.alpha).toBe(0);
     });
 
-    test.each(["npc", "steamjack"])("%s keeps the default style", type => {
-        const ruler = rulerFor(type, 0);
+    test.each(["npc", "steamjack"])("%s follows the same colors", type => {
+        const ruler = rulerFor(type, 6);
+
+        expect(ruler._getSegmentStyle(waypoint(6)).color).toBe(GREEN);
+        expect(ruler._getSegmentStyle(waypoint(12)).color).toBe(ORANGE);
+        expect(ruler._getGridHighlightStyle(waypoint(13)).color).toBe(RED);
+    });
+
+    test("an actor without MOVE keeps the default style", () => {
+        const ruler = rulerFor("npc", undefined);
 
         expect(ruler._getSegmentStyle(waypoint(9)).color).toBe(DEFAULT);
         expect(ruler._getGridHighlightStyle(waypoint(9)).color).toBe(DEFAULT);
