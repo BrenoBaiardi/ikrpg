@@ -14,8 +14,8 @@ beforeEach(() => {
 const load = () => require("../src/ikrpg.js");
 
 describe("manifest", () => {
-    test("requires Foundry v13, the first version with the native token ruler", () => {
-        expect(manifest.compatibility.minimum).toBe("13");
+    test("requires Foundry v14, the version the system is verified on", () => {
+        expect(manifest.compatibility.minimum).toBe("14");
     });
 
     test("each grid square is worth 1", () => {
@@ -44,7 +44,7 @@ describe("loading src/ikrpg.js", () => {
         load();
         expect(Object.keys(env.hooks).sort()).toEqual([
             "controlToken", "init", "preCreateActor", "refreshToken",
-            "renderChatMessage", "updateActor", "updateCombat", "updateToken"
+            "renderChatMessageHTML", "updateActor", "updateCombat", "updateToken"
         ]);
     });
 
@@ -60,5 +60,27 @@ describe("loading src/ikrpg.js", () => {
             ["IKRPGBasicNPCSheet", "npc"]
         ]);
         expect(env.sheets.item.map(s => s.sheetClass.name)).toEqual(["IKRPGItemSheet"]);
+    });
+
+    test("init replaces the core sheets through DocumentSheetConfig and uses no deprecated globals", () => {
+        load();
+        env.callHook("init");
+
+        const {unregisterSheet} = foundry.applications.apps.DocumentSheetConfig;
+        expect(unregisterSheet).toHaveBeenCalledWith(Actor, "core", foundry.appv1.sheets.ActorSheet);
+        expect(unregisterSheet).toHaveBeenCalledWith(Item, "core", foundry.appv1.sheets.ItemSheet);
+        for (const name of ["Actors", "Items", "ActorSheet", "ItemSheet", "Dialog"]) {
+            expect(global[name]).toBeUndefined();
+        }
+    });
+
+    test("init registers the exhausted status with the v13+ field names", () => {
+        load();
+        env.callHook("init");
+        expect(CONFIG.statusEffects).toEqual([{
+            id: "exhausted",
+            name: "IKRPG.Status.Exhausted",
+            img: "systems/ikrpg/icons/exhausted.svg"
+        }]);
     });
 });

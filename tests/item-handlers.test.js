@@ -72,7 +72,7 @@ describe("steamjack weapon card targets", () => {
         await openSheet(actor)[".item-roll"](onItem("i1"));
 
         expect(env.messages[0].content).toContain(expected);
-        expect(env.messages[0].content).toContain("Attacking with Cannon");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Attacking {"name":"Cannon"}');
     });
 });
 
@@ -86,7 +86,7 @@ describe("character sheet rolls from the item list", () => {
         expect(env.messages).toHaveLength(0);
 
         await handlers[".spell-roll"](onItem("s1"));
-        expect(env.messages[0].content).toContain("Casting -> Bolt");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
     });
 });
 
@@ -120,25 +120,38 @@ describe("item info button", () => {
 });
 
 describe("item delete button", () => {
-    const setup = () => {
+    const setup = confirmed => {
         const actor = env.createActor();
         actor.deleteEmbeddedDocuments = jest.fn();
-        env.createItem(actor, {id: "i1", name: "Rifle", type: "rangedWeapon"});
-        env.dialogAnswer = null;
-        openSheet(actor)[".item-delete"](onItem("i1"));
-        return actor;
+        env.createItem(actor, {id: "i1", name: "Rifle <b>", type: "rangedWeapon"});
+        env.confirmAnswer = confirmed;
+        return {actor, handlers: openSheet(actor)};
     };
 
-    test("asks first, with no as the default, and deletes only when confirmed", () => {
-        const actor = setup();
-        const [dialog] = env.dialogs;
+    test("asks first, naming the item with its text escaped, and deletes when confirmed", async () => {
+        const {actor, handlers} = setup(true);
 
-        expect(dialog.config.default).toBe("no");
-        expect(dialog.config.content).toContain("Rifle");
-        expect(actor.deleteEmbeddedDocuments).not.toHaveBeenCalled();
+        await handlers[".item-delete"](onItem("i1"));
 
-        env.answer(dialog, "yes");
+        const [dialog] = env.confirmations;
+        expect(dialog.window.title).toBe("IKRPG.Dialog.DeleteItem.Title");
+        expect(dialog.content).toContain("Rifle &lt;b&gt;");
+        expect(dialog.content).not.toContain("<b>");
         expect(actor.deleteEmbeddedDocuments).toHaveBeenCalledWith("Item", ["i1"]);
+    });
+
+    test("keeps the item when the dialog is refused or dismissed", async () => {
+        for (const answer of [false, null]) {
+            const {actor, handlers} = setup(answer);
+            await handlers[".item-delete"](onItem("i1"));
+            expect(actor.deleteEmbeddedDocuments).not.toHaveBeenCalled();
+        }
+    });
+
+    test("an unknown item opens no dialog", async () => {
+        const {handlers} = setup(true);
+        await handlers[".item-delete"](onItem("zzz"));
+        expect(env.confirmations).toHaveLength(0);
     });
 });
 
@@ -190,7 +203,7 @@ describe("NPC items", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(1);
-        expect(env.messages[0].content).toContain("Casting -> Bolt");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
     });
 
     test("a non-offensive NPC spell posts nothing and still does not fail", async () => {
@@ -262,7 +275,7 @@ describe("NPC sheet items", () => {
 
         handlers[".spell-roll"](onItem("s"));
         await env.flush();
-        expect(env.messages[1].content).toContain("Casting -> Bolt");
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
     });
 
     test("rolling an unknown item does nothing", () => {
@@ -312,85 +325,4 @@ describe("spell card without targets", () => {
         expect(env.messages[0].content).toContain("IKRPG.Chat.Target.Empty");
         expect(env.messages[0].content).not.toContain("IKRPG.Chat.Target.List");
     });
-});
-
-describe("exhaustion token", () => {
-    test("only the token of the exhausted actor gets the effect icon", async () => {
-        const icon = CONFIG.statusEffects.find(e => e.id === "exhausted").icon;
-        const actor = env.createActor();
-        const other = env.createActor();
-        actor.createEmbeddedDocuments = jest.fn().mockResolvedValue([]);
-        const theirs = env.createToken("a", other, {toggleEffect: jest.fn()});
-        const mine = env.createToken("b", actor, {toggleEffect: jest.fn()});
-
-        await logic.applyExhaustedStatus(actor);
-
-        expect(mine.toggleEffect).toHaveBeenCalledWith(icon);
-        expect(theirs.toggleEffect).not.toHaveBeenCalled();
-    });
-});
-
-describe("item sheet", () => {
-    const itemSheet = () => {
-        const {sheetClass: Sheet} = env.sheets.item[0];
-        const sheet = new Sheet();
-        sheet.item = {system: {cost: 1}};
-        return sheet;
-    };
-
-    test("turns the comma separated tags into a clean list", async () => {
-        const sheet = itemSheet();
-        await sheet._updateObject({}, {"system.tags": " fire, , ice ,x", "system.cost": 2});
-        expect(sheet.saved).toEqual({"system.tags": ["fire", "ice", "x"], "system.cost": 2});
-    });
-
-    test("an empty tag text becomes an empty list and other values are left alone", async () => {
-        const sheet = itemSheet();
-        await sheet._updateObject({}, {"system.tags": " , "});
-        expect(sheet.saved["system.tags"]).toEqual([]);
-
-        await sheet._updateObject({}, {"system.tags": ["already"], "system.name": "x"});
-        expect(sheet.saved).toEqual({"system.tags": ["already"], "system.name": "x"});
-    });
-
-    test("gives the template the item system data", () => {
-        expect(itemSheet().getData().system).toEqual({cost: 1});
-    });
-});
-
-describe("sheet type flags", () => {
-    const dataFor = actor => {
-        const {sheetClass: Sheet} = env.sheets.actor.find(s => s.options.types.includes(actor.type));
-        const sheet = new Sheet();
-        sheet.actor = actor;
-        return sheet.getData();
-    };
-
-    test("only characters are flagged on the character sheet", () => {
-        expect(dataFor(env.createActor()).isCharacter).toBe(true);
-    });
-
-    test("only NPCs are flagged on the NPC sheet", () => {
-        expect(dataFor(env.createActor({type: "npc"})).isNPC).toBe(true);
-    });
-});
-
-describe("show all skills on open", () => {
-    test.each([[true, true, "IKRPG.Table.Header.HideSkills"], [false, false, "IKRPG.Table.Header.ShowSkills"]])(
-        "flag %s sets the wrapper class to %s and the button text", (flag, shown, label) => {
-            const actor = env.createActor();
-            actor.flags["ikrpg.showAllSkills"] = flag;
-            const sheet = new (env.sheets.actor.find(s => s.options.types.includes("character")).sheetClass)();
-            sheet.actor = actor;
-            const toggled = [];
-            const texts = [];
-            sheet.activateListeners({find: selector => ({
-                click() {}, change() {},
-                toggleClass: (cls, on) => toggled.push([selector, cls, on]),
-                text: value => texts.push([selector, value])
-            })});
-
-            expect(toggled).toContainEqual([".skills-wrapper", "skill-show-all", shown]);
-            expect(texts).toContainEqual([".toggle-zero-skills", label]);
-        });
 });

@@ -1,4 +1,4 @@
-const {installFoundry, clickEvent} = require("./mocks/foundry");
+const {installFoundry, clickEvent, createCombat} = require("./mocks/foundry");
 
 let env;
 let IKRPGActor;
@@ -46,11 +46,11 @@ describe("IKRPGActor", () => {
 
     test("steamjack derived attributes stay as filled in", () => {
         const actor = asActor(env.createActor({type: "steamjack", system: {derivedAttributes: {MOVE: 4}}}));
-        const before = JSON.stringify(actor.system);
+        const before = JSON.stringify(actor.system.derivedAttributes);
 
         actor.prepareData();
 
-        expect(JSON.stringify(actor.system)).toBe(before);
+        expect(JSON.stringify(actor.system.derivedAttributes)).toBe(before);
     });
 
     test("applyDamage subtracts ARM, updates HP and posts to chat", async () => {
@@ -65,43 +65,101 @@ describe("IKRPGActor", () => {
 });
 
 describe("combat turns", () => {
-    const fighter = () => env.createActor({system: {
-        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: 1}
+    const withResources = (type = "character", focus = 1) => env.createActor({type, system: {
+        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: focus}
     }});
-    const turn = async (combat, index) => {
+
+    /** Moves the encounter to a turn the way Foundry does and waits for the hook to finish. */
+    const advance = async (combat, index) => {
+        combat.previous = combat.turn === null ? undefined : {combatantId: combat.turns[combat.turn].id};
         combat.turn = index;
-        env.callHook("updateCombat", combat, {turn: index});
-        await env.flush();
+        await Promise.all(env.callHook("updateCombat", combat, {turn: index}));
     };
 
     test("turn start recovers ARC fatigue and fills focus", async () => {
-        const actor = fighter();
-        await turn({turns: [{actor}]}, 0);
+        const actor = withResources();
+        await advance(createCombat([actor]), 0);
 
         expect(actor.system.fatigue.value).toBe(2);
         expect(actor.system.focus.value).toBe(4);
     });
 
-    test("next turn clears the focus of who just finished", async () => {
-        const first = fighter();
-        const second = fighter();
-        const combat = {turns: [{actor: first}, {actor: second}]};
+    test("next turn clears the focus of who just finished and fills the new one", async () => {
+        const first = withResources();
+        const second = withResources();
+        const combat = createCombat([first, second]);
 
-        await turn(combat, 0);
-        await turn(combat, 1);
+        await advance(combat, 0);
+        await advance(combat, 1);
 
         expect(first.system.focus.value).toBe(0);
         expect(second.system.focus.value).toBe(4);
     });
 
-    test("change without `turn` is ignored", () => {
-        env.callHook("updateCombat", {turns: []}, {round: 2});
+    test("when the round ends on the same combatant, the focus is cleared and then filled again", async () => {
+        const actor = withResources();
+        const combat = createCombat([actor]);
+
+        await advance(combat, 0);
+        await advance(combat, 0);
+
+        expect(actor.system.focus.value).toBe(4);
+        expect(actor.system.fatigue.value).toBe(0);
+    });
+
+    test("two encounters do not share the previous turn", async () => {
+        const [a1, a2, b1, b2] = [withResources(), withResources(), withResources(), withResources()];
+        const first = createCombat([a1, a2]);
+        const second = createCombat([b1, b2]);
+
+        await advance(first, 0);
+        await advance(second, 1);   // nobody before it in this encounter
+        await advance(first, 1);
+
+        expect(a1.system.focus.value).toBe(0);
+        expect(b1.system.focus.value).toBe(1);
+    });
+
+    test("only the active GM changes the actors", async () => {
+        game.user.isActiveGM = false;
+        const actor = withResources();
+
+        await advance(createCombat([actor]), 0);
+
+        expect(actor.update).not.toHaveBeenCalled();
+    });
+
+    test("a change without `turn` or without a current combatant is ignored", async () => {
+        const actor = withResources();
+        const combat = createCombat([actor]);
+
+        await Promise.all(env.callHook("updateCombat", combat, {round: 2}));
+        await Promise.all(env.callHook("updateCombat", combat, {turn: null})); // no turn has started
+        expect(actor.update).not.toHaveBeenCalled();
         expect(env.messages).toHaveLength(0);
     });
 
-    test("CURRENT BUG: npc turn does not change resources", async () => {
-        const actor = env.createActor({type: "npc", system: {focus: {enabled: true, value: 1}}});
-        await turn({turns: [{actor}]}, 0);
+    test.each(["npc", "steamjack"])("a %s with resources enabled is left alone on its turn", async type => {
+        const actor = withResources(type, 3);
+        await advance(createCombat([actor]), 0);
+        expect(actor.update).not.toHaveBeenCalled();
+    });
+
+    test("an npc that just finished its turn keeps its focus", async () => {
+        const npc = withResources("npc", 3);
+        const character = withResources();
+        const combat = createCombat([npc, character]);
+
+        await advance(combat, 0);
+        await advance(combat, 1);
+
+        expect(npc.update).not.toHaveBeenCalled();
+        expect(npc.system.focus.value).toBe(3);
+    });
+
+    test("a character without resources enabled is not changed", async () => {
+        const actor = env.createActor();
+        await advance(createCombat([actor]), 0);
         expect(actor.update).not.toHaveBeenCalled();
     });
 });
@@ -139,15 +197,27 @@ describe("updateActor", () => {
 });
 
 describe("chat buttons", () => {
-    function render() {
+    /** A chat message element with one fake button for each selector the hook looks for. */
+    function render(speaker = {}) {
         const handlers = {};
-        const html = {find: selector => ({click: fn => { handlers[selector] = fn; }})};
-        env.callHook("renderChatMessage", {speaker: {}}, html, {});
+        const html = {querySelectorAll: selector => [{addEventListener: (type, fn) => { handlers[selector] = {type, fn}; }}]};
+        env.callHook("renderChatMessageHTML", {speaker}, html, {});
         return handlers;
     }
+    const click = (handlers, selector, dataset) => handlers[selector].fn(clickEvent(dataset));
 
-    test("binds the three buttons", () => {
-        expect(Object.keys(render())).toEqual([".attack-roll", ".damage-roll", ".apply-damage"]);
+    test("the old jQuery hook is no longer used", () => {
+        expect(env.hooks.renderChatMessage).toBeUndefined();
+    });
+
+    test("binds the three buttons to the click event", () => {
+        const handlers = render();
+        expect(Object.keys(handlers)).toEqual([".attack-roll", ".damage-roll", ".apply-damage"]);
+        expect(Object.values(handlers).map(h => h.type)).toEqual(["click", "click", "click"]);
+    });
+
+    test("an element without those buttons binds nothing", () => {
+        expect(() => env.callHook("renderChatMessageHTML", {speaker: {}}, {querySelectorAll: () => []}, {})).not.toThrow();
     });
 
     test.each([
@@ -157,11 +227,8 @@ describe("chat buttons", () => {
         const actor = env.createActor();
         env.createItem(actor, {id: "s", type: "spell"});
         env.rollTotals = [9];
-        let handler;
-        const html = {find: found => ({click: fn => { if (found === selector) handler = fn; }})};
-        env.callHook("renderChatMessage", {speaker: {actor: actor.id}}, html, {});
 
-        handler(clickEvent({itemId: "s"}));
+        click(render({actor: actor.id}), selector, {itemId: "s"});
         await env.flush();
 
         expect(env.messages[0].flavor).toContain(flavor);
@@ -170,13 +237,13 @@ describe("chat buttons", () => {
     test("apply damage calls the target token actor", async () => {
         const actor = {applyDamage: jest.fn()};
         env.createToken("t", actor);
-        await render()[".apply-damage"](clickEvent({targetId: "t", damage: "12"}));
+        await click(render(), ".apply-damage", {targetId: "t", damage: "12"});
         expect(actor.applyDamage).toHaveBeenCalledWith(12);
     });
 
     test("missing target shows an error", async () => {
-        await render()[".apply-damage"](clickEvent({targetId: "x", damage: "1"}));
-        expect(ui.notifications.error).toHaveBeenCalledWith("Target not found!");
+        await click(render(), ".apply-damage", {targetId: "x", damage: "1"});
+        expect(ui.notifications.error).toHaveBeenCalledWith("IKRPG.Notify.TargetNotFound");
     });
 });
 
@@ -203,6 +270,55 @@ describe("steamjack damage", () => {
         expect(grid[2].cells.every(c => c.destroyed)).toBe(true);
         expect(grid[3].cells.filter(c => c.destroyed)).toHaveLength(2);
         expect(env.messages.at(-1).content).toContain("IKRPG.Chat.GridDamage.Applied");
+    });
+
+    describe("integrity", () => {
+        test("counts the boxes that are still working, whatever their type", () => {
+            const actor = jack();
+            actor.system.damageGrid.columns[0].cells[0].destroyed = true;
+            actor.system.damageGrid.columns[2].cells[1].destroyed = true;
+
+            actor.prepareData();
+
+            expect(actor.system.hp).toEqual({value: 16, max: 18});
+        });
+
+        test("an empty grid counts as the default grid, all boxes working", () => {
+            const actor = asActor(env.createActor({type: "steamjack", system: {damageGrid: {}}}));
+            actor.prepareData();
+            expect(actor.system.hp.value).toBe(actor.system.hp.max);
+            expect(actor.system.hp.max).toBeGreaterThan(0);
+        });
+
+        test("is saved with every change to the damage grid", async () => {
+            const actor = jack();
+            const grid = JSON.parse(JSON.stringify(actor.system.damageGrid));
+            grid.columns[1].cells.forEach(c => { c.destroyed = true; });
+            const changes = {"system.damageGrid": grid};
+
+            await actor._preUpdate(changes, {}, {});
+
+            expect(changes).toMatchObject({"system.hp.value": 15, "system.hp.max": 18});
+        });
+
+        test("updates that do not touch the grid, and other actor types, are left alone", async () => {
+            const changes = {"system.notes": "x"};
+            await jack()._preUpdate(changes, {}, {});
+            expect(changes).toEqual({"system.notes": "x"});
+
+            const character = asActor(env.createActor({type: "character"}));
+            const other = {"system.damageGrid": {columns: []}};
+            await character._preUpdate(other, {}, {});
+            expect(other).toEqual({"system.damageGrid": {columns: []}});
+        });
+
+        test("an applied hit keeps the saved estimate in step", async () => {
+            const actor = jack();
+            env.rollTotals = [3];
+            await actor.applyDamage(9);
+            actor.prepareData();
+            expect(actor.system.hp.value).toBe(13);
+        });
     });
 
     test("never touches HP", async () => {
@@ -267,41 +383,6 @@ describe("resource maximums", () => {
         actor.prepareData();
         expect(actor.system.fatigue.max).toBe(8);
         expect(actor.system.focus.max).toBe(4);
-    });
-});
-
-describe("combat turns by actor type", () => {
-    const resources = type => env.createActor({type, system: {
-        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: 3}
-    }});
-    const turn = async (combat, index) => {
-        combat.turn = index;
-        env.callHook("updateCombat", combat, {turn: index});
-        await env.flush();
-    };
-
-    test.each(["npc", "steamjack"])("a %s with resources enabled is left alone when its turn starts", async type => {
-        const actor = resources(type);
-        await turn({turns: [{actor}]}, 0);
-        expect(actor.update).not.toHaveBeenCalled();
-    });
-
-    test("a %s that just finished its turn keeps its focus", async () => {
-        const npc = resources("npc");
-        const character = resources("character");
-        const combat = {turns: [{actor: npc}, {actor: character}]};
-
-        await turn(combat, 0);
-        await turn(combat, 1);
-
-        expect(npc.update).not.toHaveBeenCalled();
-        expect(npc.system.focus.value).toBe(3);
-    });
-
-    test("a character without resources enabled is not changed", async () => {
-        const actor = env.createActor();
-        await turn({turns: [{actor}]}, 0);
-        expect(actor.update).not.toHaveBeenCalled();
     });
 });
 

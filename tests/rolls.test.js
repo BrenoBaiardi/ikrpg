@@ -19,6 +19,25 @@ describe("promptBonus", () => {
         env.dialogAnswer = {button, bonus};
         await expect(logic.promptBonus("5+2")).resolves.toBe(formula);
     });
+
+    test("a dismissed dialog gives a normal roll with the default modifiers", async () => {
+        env.dialogAnswer = null;
+        await expect(logic.promptBonus("5+2")).resolves.toBe("2d6+5+2");
+    });
+
+    test("the dialog offers a bonus field and the roll and boost buttons, all translated", async () => {
+        await logic.promptBonus("1");
+
+        const [dialog] = env.dialogs;
+        expect(dialog.window.title).toBe("IKRPG.Dialog.Bonus.Title");
+        expect(dialog.content).toContain('name="bonus"');
+        expect(dialog.content).toContain("IKRPG.Dialog.Bonus.Label");
+        expect(dialog.buttons.map(b => [b.action, b.label, b.default ?? false])).toEqual([
+            ["roll", "IKRPG.Dialog.Bonus.Roll", true],
+            ["boost", "IKRPG.Dialog.Bonus.Boost", false]
+        ]);
+        expect(dialog.rejectClose).toBe(false);
+    });
 });
 
 describe("handleAttackRoll", () => {
@@ -32,8 +51,8 @@ describe("handleAttackRoll", () => {
 
         expect(env.rolls.map(r => r.formula)).toEqual(["2d6+4 + 2 + 1+0"]);
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toContain("✅ Hit! </strong> vs Target A: DEF 12");
-        expect(env.messages[1].content).toContain("❌ Miss! </strong> vs Target B: DEF 14");
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Attack.Hit</strong> IKRPG.Chat.Attack.Versus {"name":"Target A","def":12}');
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Attack.Miss</strong> IKRPG.Chat.Attack.Versus {"name":"Target B","def":14}');
     });
 
     test("without targets posts only the roll", async () => {
@@ -48,8 +67,8 @@ describe("handleAttackRoll", () => {
     });
 
     test.each([
-        ["actor", {speaker: {actor: "missing"}}, "Actor does not exist."],
-        ["item", null, "Item does not exist."]
+        ["actor", {speaker: {actor: "missing"}}, "IKRPG.Notify.ActorMissing"],
+        ["item", null, "IKRPG.Notify.ItemMissing"]
     ])("warns when the %s is missing and does not roll", async (_, message, warning) => {
         const actor = env.createActor();
         await logic.handleAttackRoll(clickEvent({itemId: "x"}), message ?? speakerOf(actor));
@@ -122,8 +141,8 @@ describe("handleSpellRoll", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[0].content).toContain("Casting -> Bolt");
-        expect(env.messages[1].content).toContain("spent <strong>3</strong> Focus");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Spell.Focus {"name":"Actor","itemName":"Bolt","itemSystemCost":3}');
         expect(actor.system.focus.value).toBe(1);
     });
 
@@ -135,7 +154,7 @@ describe("handleSpellRoll", () => {
 
         expect(env.messages).toHaveLength(0);
         expect(actor.system.focus.value).toBe(1);
-        expect(ui.notifications.warn).toHaveBeenCalledWith("Not enough Focus to cast the spell!");
+        expect(ui.notifications.warn).toHaveBeenCalledWith("IKRPG.Notify.NotEnoughFocus");
     });
 
     test("fatigue: non-offensive spell only records the cost", async () => {
@@ -145,7 +164,7 @@ describe("handleSpellRoll", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(1);
-        expect(env.messages[0].content).toContain("point(s) of Fatigue");
+        expect(env.messages[0].content).toContain("IKRPG.Chat.Spell.Fatigue");
         expect(actor.system.fatigue.value).toBe(2);
     });
 
@@ -169,7 +188,7 @@ describe("a single target", () => {
         await logic.handleAttackRoll(clickEvent({itemId: "w"}), speakerOf(actor));
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toContain("vs Only: DEF 10");
+        expect(env.messages[1].content).toContain('{"name":"Only","def":10}');
     });
 
     test("damage roll offers the apply button, titled with the item", async () => {
@@ -181,7 +200,7 @@ describe("a single target", () => {
         await logic.handleDamageRoll(clickEvent({itemId: "i"}), speakerOf(actor));
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toMatch(/^<h3>IKRPG\.Chat\.Damage\.Apply .*Rifle.*<\/h3>/);
+        expect(env.messages[1].content).toMatch(/^<h3 class="ikrpg-chat-title">IKRPG\.Chat\.Damage\.Apply .*Rifle.*<\/h3>/);
         expect(env.messages[1].content).toContain('data-target-id="t1" data-damage="9"');
     });
 
@@ -205,5 +224,22 @@ describe("a single target", () => {
 
         expect(env.messages[0].content).toContain("IKRPG.Chat.Target.List");
         expect(env.messages[0].content).not.toContain("IKRPG.Chat.Target.Empty");
+    });
+});
+
+describe("skill names", () => {
+    const logic = require("../src/logic.js");
+
+    test("skillLabel translates a known id and keeps an unknown name", () => {
+        game.i18n.has = key => key === "IKRPG.Sheet.Skills.GreatWeapon";
+        expect(logic.skillLabel("GreatWeapon")).toBe("IKRPG.Sheet.Skills.GreatWeapon");
+        expect(logic.skillLabel("Great Weapon")).toBe("IKRPG.Sheet.Skills.GreatWeapon");
+        expect(logic.skillLabel("My Custom Skill")).toBe("My Custom Skill");
+        expect(logic.skillLabel(undefined)).toBe("");
+    });
+
+    test("an item finds the skill of a character saved with the old name", () => {
+        const actor = {system: {militarySkills: [{name: "Great Weapon", attr: "PRW", level: 2}]}};
+        expect(logic.findMilitarySkill({system: {skill: "GreatWeapon"}}, actor).level).toBe(2);
     });
 });

@@ -1,3 +1,6 @@
+/** Escapes names and free text before they go into chat HTML. */
+export const escapeText = value => foundry.utils.escapeHTML(String(value ?? ""));
+
 // this file is supposed to be testable because it will not have any
 // foundry dependency that would fail to compile in jest
 
@@ -98,13 +101,13 @@ export async function handleDamageRoll(event, message) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
 
     if (!actor) {
-        ui.notifications.warn("Actor does not exist.");
+        ui.notifications.warn(game.i18n.localize("IKRPG.Notify.ActorMissing"));
         return;
     }
 
     const item = actor.items.get(itemId);
     if (!item) {
-        ui.notifications.warn("Item does not exist.");
+        ui.notifications.warn(game.i18n.localize("IKRPG.Notify.ItemMissing"));
         return;
     }
 
@@ -121,11 +124,11 @@ export async function handleDamageRoll(event, message) {
     }
 
 
-    await damageRoll.evaluate({async: true});
+    await damageRoll.evaluate();
 
     await damageRoll.toMessage({
         speaker: ChatMessage.getSpeaker({actor}),
-        flavor: `<h3> ${game.i18n.format("IKRPG.Chat.Damage.Description", {itemName:item.name})}</h3>`
+        flavor: `<h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Damage.Description", {itemName: escapeText(item.name)})}</h3>`
     });
 
     const targets = Array.from(game.user.targets);
@@ -133,12 +136,12 @@ export async function handleDamageRoll(event, message) {
     if (targets.length > 0) {
         const buttons = targets.map(t => `
         <button type="button" class="apply-damage" data-target-id="${t.id}" data-damage="${damageRoll.total}">
-            ${game.i18n.format("IKRPG.Chat.Damage.Total", {total: damageRoll.total, name: t.name})}
+            ${game.i18n.format("IKRPG.Chat.Damage.Total", {total: damageRoll.total, name: escapeText(t.name)})}
         </button>`).join("<br>");
 
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor}),
-            content: "<h3>"+game.i18n.format("IKRPG.Chat.Damage.Apply", {itemName:item.name}) + "</h3>" + buttons,
+            content: '<h3 class="ikrpg-chat-title">'+game.i18n.format("IKRPG.Chat.Damage.Apply", {itemName: escapeText(item.name)}) + "</h3>" + buttons,
         });
     }
 }
@@ -149,7 +152,7 @@ export async function useFocus(actor, cost) {
     const current = actor.system.focus.value;
     const newValue = current - cost;
     if (newValue < 0) { // if exceeds ARCx2 - fatigue roll
-        ui.notifications.warn(`Not enough Focus to cast the spell!`);
+        ui.notifications.warn(game.i18n.localize("IKRPG.Notify.NotEnoughFocus"));
         return actor.system.focus.value;
     }
     await actor.update({"system.focus.value": newValue});
@@ -170,12 +173,16 @@ export async function increaseFatigue(actor, cost) {
     if (!actor.system.fatigue.enabled) return;
     const current = actor.system.fatigue.value;
     const newValue = current + cost;
-    if (newValue > actor.system.fatigue.max) { // if exceeds ARCx2 - fatigue roll
+    const exceedsMax = newValue > actor.system.fatigue.max;
+    if (exceedsMax) { // if exceeds ARCx2 - fatigue roll
         console.log("Add message to say it should not be allowed. dont know what to do in this case")
-    } else if (newValue > actor.system.secondaryAttributes.ARC) { // if fatigue exceeds ARC - fatigue roll
-        fatigueRoll(actor);
     }
     await actor.update({"system.fatigue.value": newValue});
+
+    // The roll is made against the new fatigue, after it is stored
+    if (!exceedsMax && newValue > actor.system.secondaryAttributes.ARC) { // if fatigue exceeds ARC - fatigue roll
+        await fatigueRoll(actor);
+    }
 }
 
 /**
@@ -194,7 +201,7 @@ export function shouldRollFatigue(actor) {
  */
 export async function performFatigueRoll() {
     const roll = new Roll("2d6");
-    await roll.evaluate({ async: true });
+    await roll.evaluate();
     return roll;
 }
 
@@ -202,10 +209,11 @@ export async function performFatigueRoll() {
  * Sends the roll result to the chat.
  * @param {Roll} roll
  * @param {number} fatigue
+ * @param {Actor} actor  Who rolled; the message is sent in their name.
  */
-export function sendFatigueRollToChat(roll, fatigue) {
+export function sendFatigueRollToChat(roll, fatigue, actor) {
     roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor: roll.data._actor }), // actor attached to the roll
+        speaker: ChatMessage.getSpeaker({ actor }),
         flavor: game.i18n.format("IKRPG.Chat.Fatigue.Roll", { fatigue })
     });
 }
@@ -230,11 +238,11 @@ export async function handleFatigueFailure(actor, total) {
     ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         content: game.i18n.format("IKRPG.Chat.Fatigue.Fail", {
-            name: actor.name,
+            name: escapeText(actor.name),
             total
         })
     });
-    applyExhaustedStatus(actor);
+    await applyExhaustedStatus(actor);
 }
 
 /**
@@ -246,7 +254,7 @@ export function handleFatigueSuccess(actor, total) {
     ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         content: game.i18n.format("IKRPG.Chat.Fatigue.Success", {
-            name: actor.name,
+            name: escapeText(actor.name),
             total
         })
     });
@@ -261,7 +269,7 @@ export async function fatigueRoll(actor) {
 
     const fatigue = actor.system.fatigue.value;
     const roll    = await performFatigueRoll();
-    sendFatigueRollToChat(roll, fatigue);
+    sendFatigueRollToChat(roll, fatigue, actor);
 
     const total = roll.total;
     if (isExhausted(total, fatigue)) {
@@ -278,15 +286,12 @@ export async function regenerateFatigue(actor) {
     const newValue = Math.max(0, current - actor.system.secondaryAttributes.ARC);
     await actor.update({"system.fatigue.value": newValue});
 
+    const t = (key, data) => game.i18n.format(key, data);
     const content = `
     <div class="ikrpg-chat-fatigue">
-      <h4>✨ Will Weavers recover their ARC in fatigue each maintenance phase. ✨</h4>
-      <p>
-        <strong>${actor.name}</strong> recovered <strong>${actor.system.secondaryAttributes.ARC}</strong> Fatigue.
-      </p>
-      <p>
-        Fatigue: <s>${current}</s> → <strong>${newValue}</strong>
-      </p>
+      <h4 class="ikrpg-chat-title">✨ ${t("IKRPG.Chat.Fatigue.Recover.Title")} ✨</h4>
+      <p>${t("IKRPG.Chat.Fatigue.Recover.Body", {name: escapeText(actor.name), arc: actor.system.secondaryAttributes.ARC})}</p>
+      <p>${t("IKRPG.Chat.Fatigue.Recover.Change", {before: current, after: newValue})}</p>
     </div>
   `;
 
@@ -298,20 +303,19 @@ export async function regenerateFatigue(actor) {
 
 export async function applyExhaustedStatus(actor) {
     // Avoids duplication
-    if ( actor.effects.find(e => e.data.flags.core?.statusId === "exhausted") ) return;
+    if (actor.statuses?.has("exhausted")) return;
 
-    const statusDef = CONFIG.statusEffects.find(e => e.id === "exhausted");
-    const effectData = {
-        label: statusDef.label,
-        icon: statusDef.icon,
-        origin: actor.uuid,
-        disabled: false,
-        flags: statusDef.flags
-    };
-    await actor.createEmbeddedDocuments("ActiveEffect", [ effectData ]);
+    // Creates the effect from CONFIG.statusEffects and shows its icon on the tokens
+    await actor.toggleStatusEffect("exhausted", {active: true});
 
-    const token = canvas.tokens.placeables.find(t => t.actor.id === actor.id);
-    if (token) token.toggleEffect(statusDef.icon);
+    // Reminder of the rule: an exhausted character must rest to recover
+    await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({actor}),
+        content: `<div class="ikrpg-chat-fatigue">
+      <h4 class="ikrpg-chat-title">😮‍💨 ${game.i18n.localize("IKRPG.Chat.Exhausted.Title")}</h4>
+      <p>${game.i18n.format("IKRPG.Chat.Exhausted.Rest", {name: escapeText(actor.name)})}</p>
+    </div>`
+    });
 }
 
 export async function clearFocus(actor) {
@@ -320,11 +324,8 @@ export async function clearFocus(actor) {
 
     const content = `
     <div class="ikrpg-chat-fatigue">
-      <h4>✨ Focusers lose their focus at the end of turn.✨</h4>
-      <p>
-        <strong>${actor.name}</strong> now has
-        <strong>0</strong> Focus.
-      </p>
+      <h4 class="ikrpg-chat-title">✨ ${game.i18n.localize("IKRPG.Chat.Focus.Cleared.Title")} ✨</h4>
+      <p>${game.i18n.format("IKRPG.Chat.Focus.Cleared.Body", {name: escapeText(actor.name)})}</p>
     </div>
   `;
 
@@ -339,11 +340,8 @@ export async function addFocus(actor) {
     await actor.update({"system.focus.value": actor.system.secondaryAttributes.ARC});
     const content = `
     <div class="ikrpg-chat-fatigue">
-      <h4>✨ Focusers gain Focus at the start of their turn.✨</h4>
-      <p>
-        <strong>${actor.name}</strong> now has 
-        <strong>${actor.system.secondaryAttributes.ARC}</strong> Focus.
-      </p>
+      <h4 class="ikrpg-chat-title">✨ ${game.i18n.localize("IKRPG.Chat.Focus.Gained.Title")} ✨</h4>
+      <p>${game.i18n.format("IKRPG.Chat.Focus.Gained.Body", {name: escapeText(actor.name), focus: actor.system.secondaryAttributes.ARC})}</p>
     </div>
   `;
 
@@ -353,14 +351,22 @@ export async function addFocus(actor) {
     });
 }
 
+/** Translated name of a skill id. Unknown (custom or legacy) names are shown as they are. */
+export function skillLabel(name) {
+    const key = `IKRPG.Sheet.Skills.${String(name ?? "").replace(/\s+/g, "")}`;
+    return game.i18n.has?.(key) ? game.i18n.localize(key) : String(name ?? "");
+}
+
+const skillId = name => String(name ?? "").replace(/\s+/g, "");
+
 export function findMilitarySkill(item, actor) {
     const skillName = item.system.skill;
     const militarySkills = Object.values(actor.system.militarySkills || {});
-    let skill = militarySkills.find(s => s.name === skillName);
+    let skill = militarySkills.find(s => skillId(s.name) === skillId(skillName));
 
     if (!skill) {
         skill = {name: "undefined", attr: 0, level: 0}
-        ui.notifications.warn(`No Military Skill found -> [${skillName}].`);
+        ui.notifications.warn(game.i18n.format("IKRPG.Notify.NoMilitarySkill", {skill: skillName}));
     }
     return skill;
 }
@@ -368,7 +374,7 @@ export function findMilitarySkill(item, actor) {
 async function sendAttackToChat(roll, actor, item) {
     await roll.toMessage({
         speaker: ChatMessage.getSpeaker({actor}),
-        flavor: `<h3>${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: item.name})}</h3>`
+        flavor: `<h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>`
     });
     return roll;
 }
@@ -378,10 +384,10 @@ export function buildHitResult(targets, roll) {
         const targetActor = t.actor;
         const targetDef = targetActor?.system?.derivedAttributes?.DEF ?? 0;
         const success = roll.total >= targetDef;
-        const hitMessage = success
-            ? `style="color: green;"> ✅ Hit!`
-            : `style="color: red;">❌ Miss!`;
-        return `<strong ${hitMessage} </strong> vs ${t.name}: DEF ${targetDef}`; // do not localize without fixing tests localization
+        const verdict = success
+            ? `<strong style="color: green;">${game.i18n.localize("IKRPG.Chat.Attack.Hit")}</strong>`
+            : `<strong style="color: red;">${game.i18n.localize("IKRPG.Chat.Attack.Miss")}</strong>`;
+        return `${verdict} ${game.i18n.format("IKRPG.Chat.Attack.Versus", {name: escapeText(t.name), def: targetDef})}`;
     }).join("<br>");
 }
 
@@ -405,7 +411,7 @@ export function getAttackValues(actor, item) {
         if (isMeleeWeapon) return {attr: derived.MAT ?? 0, skill: 0};
         if (isRangedWeapon) return {attr: derived.RAT ?? 0, skill: 0};
 
-        ui.notifications.warn("Error: attribute for the roll not found (expected MAT or RAT).");
+        ui.notifications.warn(game.i18n.localize("IKRPG.Notify.NoAttackAttribute"));
         return {"attr": 0, "skill": 0};
     } else if (isNpc && isWeapon) {
         // NPCs have no skills: each weapon carries its own fixed MAT or RAT
@@ -431,14 +437,14 @@ export async function handleAttackRoll(event, message) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
 
     if (!actor) {
-        ui.notifications.warn("Actor does not exist.");
+        ui.notifications.warn(game.i18n.localize("IKRPG.Notify.ActorMissing"));
         return;
     }
 
     const item = actor.items.get(itemId);
 
     if (!item) {
-        ui.notifications.warn("Item does not exist.");
+        ui.notifications.warn(game.i18n.localize("IKRPG.Notify.ItemMissing"));
         return;
     }
 
@@ -453,7 +459,7 @@ export async function handleAttackRoll(event, message) {
 
     const roll = new Roll(formula);
 
-    await roll.evaluate({async: true});
+    await roll.evaluate();
     await sendAttackToChat(roll, actor, item);
 
     const targets = Array.from(game.user.targets);
@@ -464,7 +470,7 @@ export async function handleAttackRoll(event, message) {
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor}),
             content: `
-                <h3>${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: item.name})}</h3>
+                <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>
                 ${results}
             `
         });
@@ -474,18 +480,18 @@ export async function handleAttackRoll(event, message) {
 export async function handleItemRoll(item, actor) {
     const targets = Array.from(game.user.targets);
 
-    const formattedTargets = targets.map(t => `<strong>${t.name}</strong>`).join(", ");
+    const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
     let targetInfo = targets.length > 0
         ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
         : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
 
     const content = `
         <div class="chat-weapon-roll">
-            <h3>${item.name}</h3>
+            <h3 class="ikrpg-chat-title">${escapeText(item.name)}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 Attack</button>
-                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 Damage</button>
+                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
+                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
             </div>
         </div>
     `;
@@ -502,18 +508,18 @@ export async function handleSpellRoll(item, actor) {
     // NPCs have no focus or fatigue to spend, so they can always cast
     if (actor.type === "npc" || checkFocus(actor, item.system.cost) || actor.system.fatigue.enabled){
         if (item.system.offensive) {
-            const formattedTargets = targets.map(t => `<strong>${t.name}</strong>`).join(", ");
+            const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
             let targetInfo = targets.length > 0
                 ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
                 : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
 
             const content = `
         <div class="chat-spell-roll">
-            <h3>Casting -> ${item.name}</h3>
+            <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Card.Casting", {name: escapeText(item.name)})}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 Attack</button>
-                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 Damage</button>
+                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
+                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
             </div>
         </div>
     `;
@@ -528,18 +534,18 @@ export async function handleSpellRoll(item, actor) {
     if (actor.type === "character" && actor.system.fatigue.enabled) {
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor: actor}),
-            content: `<strong>${actor.name}</strong> used <strong>${item.name}</strong> and accumulated <strong>${item.system.cost}</strong> point(s) of Fatigue`
+            content: game.i18n.format("IKRPG.Chat.Spell.Fatigue", {name: escapeText(actor.name), itemName: escapeText(item.name), itemSystemCost: item.system.cost})
         });
-        increaseFatigue(actor, item.system.cost)
+        await increaseFatigue(actor, item.system.cost);
     }
     if (actor.type === "character" && actor.system.focus.enabled) {
         if (checkFocus(actor, item.system.cost)){
             ChatMessage.create({
                 speaker: ChatMessage.getSpeaker({actor: actor}),
-                content: `<strong>${actor.name}</strong> used <strong>${item.name}</strong> and spent <strong>${item.system.cost}</strong> Focus points.`
+                content: game.i18n.format("IKRPG.Chat.Spell.Focus", {name: escapeText(actor.name), itemName: escapeText(item.name), itemSystemCost: item.system.cost})
             });
         }
-        useFocus(actor, item.system.cost)
+        await useFocus(actor, item.system.cost);
     }
 }
 
@@ -800,49 +806,39 @@ export function areAllCellsOfTypeDestroyed(damageGrid, targetType) {
  * @param {string} defaultModifiers – e.g. "2+3"
  * @returns {Promise<string>} A formula like "2d6+2+3" or "3d6kh2+2+3"
  */
-export function promptBonus(defaultModifiers) {
-    return new Promise(resolve => {
-        new Dialog({
-            title: "Additional Bonus",
-            content: `
+export async function promptBonus(defaultModifiers) {
+    const t = key => game.i18n.localize(key);
+    const bonusOf = button => button.form.elements.bonus.value.trim() || 0;
+
+    const formula = await foundry.applications.api.DialogV2.wait({
+        window: {title: t("IKRPG.Dialog.Bonus.Title")},
+        content: `
         <div>
-          <label>Bonus
-            <input
-              type="text"
-              id="mod-input"
-              value=""
-              placeholder="0"
-              style="width:100%;"
-            />
+          <label>${t("IKRPG.Dialog.Bonus.Label")}
+            <input type="text" name="bonus" value="" placeholder="0" style="width:100%;" autofocus />
           </label>
         </div>
       `,
-            buttons: {
-                roll: {
-                    icon: "<i class='fas fa-dice'></i>",
-                    label: "Roll",
-                    callback: html => {
-                        // Read input or fallback to defaultModifiers
-                        const bonus = html.find("#mod-input").val().trim() || 0;
-                        resolve(`2d6+${defaultModifiers}+${bonus}`);
-                    }
-                },
-                boost: {
-                    icon: "<i class='fas fa-bolt'></i>",
-                    label: "Boost!",
-                    callback: html => {
-                        const bonus = html.find("#mod-input").val().trim() || 0;
-                        resolve(`3d6kh2+${defaultModifiers}+${bonus}`);
-                    }
-                }
+        buttons: [
+            {
+                action: "roll",
+                label: t("IKRPG.Dialog.Bonus.Roll"),
+                icon: "fa-solid fa-dice",
+                default: true,
+                callback: (event, button) => `2d6+${defaultModifiers}+${bonusOf(button)}`
             },
-            default: "roll",
-            close: () => {
-                // If dialog is closed, use normal roll + defaultModifiers
-                resolve(`2d6+${defaultModifiers}`);
+            {
+                action: "boost",
+                label: t("IKRPG.Dialog.Bonus.Boost"),
+                icon: "fa-solid fa-bolt",
+                callback: (event, button) => `3d6kh2+${defaultModifiers}+${bonusOf(button)}`
             }
-        }).render(true);
+        ],
+        rejectClose: false
     });
+
+    // If the dialog is closed, use a normal roll with the default modifiers
+    return formula ?? `2d6+${defaultModifiers}`;
 }
 
 // Damage grid editing and system status
@@ -965,6 +961,16 @@ export function getGridPalette() {
  * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
  *            systems: {code: string, crippled: boolean}[]}}
  */
+/**
+ * Counts the boxes of a damage grid. Every box counts, whatever its system type.
+ * @returns {{active: number, total: number}} boxes not destroyed yet, and all boxes
+ */
+export function countGridBoxes(grid) {
+    const {columns} = updateDamageGrid(cloneGrid(grid ?? {}));
+    const boxes = columns.flatMap(column => column.cells);
+    return {active: boxes.filter(cell => cell.destroyed !== true).length, total: boxes.length};
+}
+
 export function getGridView(grid) {
     const normalized = updateDamageGrid(cloneGrid(grid ?? {}));
     const crippled = getCrippledSystems(normalized);

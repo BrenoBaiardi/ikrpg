@@ -16,11 +16,17 @@ import {
     handleAttackRoll,
     regenerateFatigue,
     promptBonus,
+    escapeText,
+    countGridBoxes,
+    skillLabel,
     addFocus,
     clearFocus,
     handleSpellRoll, handleItemRoll
 } from "./logic.js";
 import {IKRPGTokenRuler} from "./token-ruler.js";
+
+// The sheet bases and the sheet registry live under the foundry namespace since v13
+const {ActorSheet, ItemSheet} = foundry.appv1.sheets;
 
 
 // ================================
@@ -33,9 +39,8 @@ Hooks.once("init", function () {
     // Status effects
     CONFIG.statusEffects.push({
         id: "exhausted",
-        label: "IKRPG.Status.Exhausted",    // translation key
-        icon: "systems/ikrpg/icons/exhausted.svg",
-        flags: {core: {statusId: "exhausted"}}
+        name: "IKRPG.Status.Exhausted",    // translation key
+        img: "systems/ikrpg/icons/exhausted.svg"
     });
 
     // Register a Handlebars helper for localization
@@ -43,26 +48,30 @@ Hooks.once("init", function () {
         return game.i18n.localize(key);
     });
 
+    // Skills are stored by a stable id (for example "GreatWeapon") and shown translated
+    Handlebars.registerHelper("skillLabel", skillLabel);
+
     CONFIG.Combat.initiative = {
         formula: "2d6 + @init",
         decimals: 0
     };
 
-    Actors.unregisterSheet("core", ActorSheet);
-    Actors.registerSheet("ikrpg", IKRPGActorSheet, {
+    const {DocumentSheetConfig} = foundry.applications.apps;
+    DocumentSheetConfig.unregisterSheet(Actor, "core", ActorSheet);
+    DocumentSheetConfig.registerSheet(Actor, "ikrpg", IKRPGActorSheet, {
         types: ["character"],
         makeDefault: true
     });
-    Actors.registerSheet("ikrpg", IKRPGSteamjackSheet, {
+    DocumentSheetConfig.registerSheet(Actor, "ikrpg", IKRPGSteamjackSheet, {
         types: ["steamjack"],
         makeDefault: true
     });
-    Actors.registerSheet("ikrpg", IKRPGBasicNPCSheet, {
+    DocumentSheetConfig.registerSheet(Actor, "ikrpg", IKRPGBasicNPCSheet, {
         types: ["npc"],
         makeDefault: true
     });
-    Items.unregisterSheet("core", ItemSheet);
-    Items.registerSheet("ikrpg", IKRPGItemSheet, {
+    DocumentSheetConfig.unregisterSheet(Item, "core", ItemSheet);
+    DocumentSheetConfig.registerSheet(Item, "ikrpg", IKRPGItemSheet, {
         makeDefault: true
     });
 });
@@ -104,11 +113,10 @@ Hooks.on("controlToken", (token, controlled) => {
 
     // Ordered list of the categories to show
     const categories = [
-        {key: "meleeWeapon", label: "Melee"},
-        {key: "rangedWeapon", label: "Ranged"},
-        {key: "spell", label: "Spell"},
-        {key: "equipment", label: "Equipment"},
-        {key: "feat", label: "Features"},
+        {key: "meleeWeapon", label: game.i18n.localize("IKRPG.Hud.Melee")},
+        {key: "rangedWeapon", label: game.i18n.localize("IKRPG.Hud.Ranged")},
+        {key: "spell", label: game.i18n.localize("IKRPG.Hud.Spell")},
+        {key: "equipment", label: game.i18n.localize("IKRPG.Hud.Equipment")},
     ];
 
     // Create a section for each category
@@ -130,19 +138,12 @@ Hooks.on("controlToken", (token, controlled) => {
         for (const item of items) {
             const btn = $(`
         <button style="background: #444; border: none; color: white; padding: 4px 6px; margin: 2px 0; border-radius: 4px; width: 100%; text-align: left;">
-          ${item.name}
+          ${escapeText(item.name)}
         </button>
       `);
 
-            const rollHandlers = {
-                spell: handleSpellRoll,
-                weapon: handleItemRoll,
-                consumable: handleItemRoll,
-                equipment: handleItemRoll,
-                feat: handleItemRoll
-            };
             btn.click(() => {
-                const handler = rollHandlers[item.type] || handleItemRoll;
+                const handler = item.type === "spell" ? handleSpellRoll : handleItemRoll;
                 handler(item, actor);
             });
             itemContainer.append(btn);
@@ -304,48 +305,46 @@ Hooks.on("updateActor", async (actor, updateData, options, userId) => {
     }
 });
 
-let _lastTurnIndex = null
-Hooks.on("updateCombat", (combat, changed) => {
+Hooks.on("updateCombat", async (combat, changed) => {
     if (!("turn" in changed)) return;
 
-    const turnIndex = combat.turn;
-    const combatant = combat.turns[turnIndex];
-    const turnOrder = combat.turns;
+    // The hook runs on every connected client; only one of them may change the actors
+    if (!game.user.isActiveGM) return;
+
+    const combatant = combat.combatant;
     if (!combatant) return;
 
-    // End turn handlers
-    if (_lastTurnIndex !== null) {
-        const prev = turnOrder[_lastTurnIndex];
-        if (prev?.actor?.type === "character" && prev?.actor?.system.focus.enabled) {
-            clearFocus(prev?.actor);
-        }
+    // End of the previous turn
+    const previousActor = combat.combatants.get(combat.previous?.combatantId)?.actor;
+    if (previousActor?.type === "character" && previousActor.system.focus.enabled) {
+        await clearFocus(previousActor);
     }
 
-    //Current turn Handlers
+    // Start of the current turn
     const actor = combatant.actor;
-    if (actor.type === "character" && actor.system.fatigue.enabled) {
-        regenerateFatigue(actor);
+    if (actor?.type === "character" && actor.system.fatigue.enabled) {
+        await regenerateFatigue(actor);
     }
-    if (actor.type === "character" && actor.system.focus.enabled) {
-        addFocus(actor);
+    if (actor?.type === "character" && actor.system.focus.enabled) {
+        await addFocus(actor);
     }
-
-    // Remember the turn for the next update
-    _lastTurnIndex = turnIndex;
 });
 
 
-Hooks.on("renderChatMessage", (message, html, data) => {
+// `html` is an HTMLElement since v13 (the old renderChatMessage hook passed jQuery)
+Hooks.on("renderChatMessageHTML", (message, html, data) => {
+    const onClick = (selector, handler) => {
+        html.querySelectorAll(selector).forEach(element => element.addEventListener("click", handler));
+    };
 
     // Attack button
-    html.find(".attack-roll").click(event => handleAttackRoll(event, message));
-
+    onClick(".attack-roll", event => handleAttackRoll(event, message));
 
     // Damage button
-    html.find(".damage-roll").click(event => handleDamageRoll(event, message));
+    onClick(".damage-roll", event => handleDamageRoll(event, message));
 
     // Apply damage button
-    html.find(".apply-damage").click(async ev => {
+    onClick(".apply-damage", async ev => {
         ev.preventDefault();
         const targetId = ev.currentTarget.dataset.targetId;
         const damage = Number(ev.currentTarget.dataset.damage);
@@ -354,14 +353,14 @@ Hooks.on("renderChatMessage", (message, html, data) => {
         const actor = token?.actor;
 
         if (!actor) {
-            ui.notifications.error("Target not found!");
+            ui.notifications.error(game.i18n.localize("IKRPG.Notify.TargetNotFound"));
             return;
         }
 
         if (typeof actor.applyDamage === "function") {
             actor.applyDamage(damage);
         } else {
-            ui.notifications.warn("Target actor does not support damage application.");
+            ui.notifications.warn(game.i18n.localize("IKRPG.Notify.NoDamageSupport"));
         }
     });
 
@@ -384,11 +383,30 @@ class IKRPGActor extends Actor {
             data.movement.current = data.derivedAttributes.MOVE;
         }
 
+        // Steamjack integrity: the boxes of the damage grid that are still working
+        if (this.type === "steamjack") {
+            const {active, total} = countGridBoxes(data.damageGrid);
+            data.hp = {value: active, max: total};
+        }
+
         if (this.type === "character") {
             this.updateCharacterHp(data);
             this.prepareFatigue(data);
             this.prepareFocus(data)
         }
+    }
+
+    /** Saves the integrity together with every change to the damage grid. */
+    async _preUpdate(changes, options, user) {
+        const allowed = await super._preUpdate?.(changes, options, user);
+        if (allowed === false) return false;
+        if (this.type !== "steamjack") return;
+
+        const grid = foundry.utils.getProperty(changes, "system.damageGrid") ?? changes["system.damageGrid"];
+        if (!grid) return;
+        const {active, total} = countGridBoxes(grid);
+        changes["system.hp.value"] = active;
+        changes["system.hp.max"] = total;
     }
 
     prepareFatigue(data) {
@@ -432,11 +450,6 @@ class IKRPGActor extends Actor {
         };
     }
 
-    getInitiativeRoll() {
-        const init = this.system.derivedAttributes?.INIT || 0;
-        return new Roll("2d6 + @init", {init}).evaluate({async: false});
-    }
-
     getRollData() {
         const data = super.getRollData();
         data.init = this.system.derivedAttributes?.INIT || 0;
@@ -464,7 +477,7 @@ class IKRPGActor extends Actor {
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor: this}),
             content: game.i18n.format("IKRPG.Chat.Damage.Applied", {
-                name: this.name,
+                name: escapeText(this.name),
                 damageTaken: damageTaken,
                 damageInput: amount,
                 armUsed: arm,
@@ -490,7 +503,7 @@ class IKRPGActor extends Actor {
         const arm = this.system.derivedAttributes?.ARM || 0;
         const {damageTaken} = calculateDamage(0, arm, amount);
         const speaker = ChatMessage.getSpeaker({actor: this});
-        const info = {name: this.name, damageInput: amount, armUsed: arm, damageTaken};
+        const info = {name: escapeText(this.name), damageInput: amount, armUsed: arm, damageTaken};
 
         if (damageTaken === 0) {
             ChatMessage.create({speaker, content: game.i18n.format("IKRPG.Chat.GridDamage.Absorbed", info)});
@@ -617,7 +630,7 @@ class IKRPGBaseSheet extends ActorSheet {
             const formula = await promptBonus(`${value}`);
 
             const roll = new Roll(formula);
-            await roll.evaluate({async: true});
+            await roll.evaluate();
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
                 flavor: game.i18n.format("IKRPG.Chat.Fatigue.AttrRoll", {attribute: attr})
@@ -639,10 +652,10 @@ class IKRPGBaseSheet extends ActorSheet {
 
             const roll = new Roll(formula);
 
-            await roll.evaluate({async: true});
+            await roll.evaluate();
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                flavor: `${game.i18n.format("IKRPG.Table.Header.Skill")}: ${skill.name}`
+                flavor: `${game.i18n.format("IKRPG.Table.Header.Skill")}: ${escapeText(skillLabel(skill.name))}`
             });
         });
 
@@ -659,11 +672,11 @@ class IKRPGBaseSheet extends ActorSheet {
             let formula = await promptBonus(`${attrValue} + ${level}`);
 
             const roll = new Roll(formula);
-            await roll.evaluate({async: true});
+            await roll.evaluate();
 
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                flavor: `${game.i18n.format("IKRPG.Table.Header.MilSkill")}: ${skill.name}`
+                flavor: `${game.i18n.format("IKRPG.Table.Header.MilSkill")}: ${escapeText(skillLabel(skill.name))}`
             });
         });
 
@@ -672,9 +685,9 @@ class IKRPGBaseSheet extends ActorSheet {
             const item = this.actor.items.get(li.dataset.itemId);
 
             // Name and description
-            let content = `<strong>${item.name}</strong>`;
+            let content = `<strong>${escapeText(item.name)}</strong>`;
             if (item.system.description) {
-                content += `<br>${item.system.description}`;
+                content += `<br>${escapeText(item.system.description)}`;
             }
 
             // List of fields in order they will appear
@@ -699,7 +712,7 @@ class IKRPGBaseSheet extends ActorSheet {
             let attrTable = `<table style="margin-top: 0.5em;">`;
             for (const [key, label] of Object.entries(fieldLabels)) {
                 if (item.system[key] !== undefined && item.system[key] !== null && item.system[key] !== "") {
-                    attrTable += `<tr><td><strong>${label}:</strong></td><td>${item.system[key]}</td></tr>`;
+                    attrTable += `<tr><td><strong>${label}:</strong></td><td>${escapeText(item.system[key])}</td></tr>`;
                 }
             }
             attrTable += `</table>`;
@@ -713,31 +726,22 @@ class IKRPGBaseSheet extends ActorSheet {
         });
 
 
-        html.find(".item-delete").click(ev => {
+        html.find(".item-delete").click(async ev => {
             ev.preventDefault();
             const li = ev.currentTarget.closest(".item");
             const itemId = li.dataset.itemId;
             const item = this.actor.items.get(itemId);
+            if (!item) return;
 
             // Confirmation dialog
-            new Dialog({
-                title: game.i18n.localize("IKRPG.Dialog.DeleteItem.Title"),
-                content: `<p>${game.i18n.format("IKRPG.Dialog.DeleteItem.Content", {name: item.name})}</p>`,
-                buttons: {
-                    yes: {
-                        icon: "<i class='fas fa-trash'></i>",
-                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Confirm"),
-                        callback: () => {
-                            this.actor.deleteEmbeddedDocuments("Item", [itemId]);
-                        }
-                    },
-                    no: {
-                        icon: "<i class='fas fa-times'></i>",
-                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Cancel")
-                    }
-                },
-                default: "no"
-            }).render(true);
+            const confirmed = await foundry.applications.api.DialogV2.confirm({
+                window: {title: game.i18n.localize("IKRPG.Dialog.DeleteItem.Title")},
+                content: `<p>${game.i18n.format("IKRPG.Dialog.DeleteItem.Content", {name: foundry.utils.escapeHTML(item.name)})}</p>`,
+                yes: {label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Confirm"), icon: "fa-solid fa-trash"},
+                no: {label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Cancel")},
+                rejectClose: false
+            });
+            if (confirmed) await this.actor.deleteEmbeddedDocuments("Item", [itemId]);
         });
     }
 }
@@ -895,10 +899,10 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         html.find(".grid-repair").click(async ev => {
             ev.preventDefault();
             if (this.isEditable === false) return;
-            const confirmed = await Dialog.confirm({
-                title: game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Title"),
+            const confirmed = await foundry.applications.api.DialogV2.confirm({
+                window: {title: game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Title")},
                 content: `<p>${game.i18n.localize("IKRPG.Sheet.DamageGrid.Repair.Confirm")}</p>`,
-                defaultYes: false
+                rejectClose: false
             });
             if (confirmed) return this._updateGrid(repairAllCells);
         });
@@ -931,18 +935,18 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
             // Identify targets
             const targets = Array.from(game.user.targets);
 
-            const formattedTargets = targets.map(t => `<strong>${t.name}</strong>`).join(", ");
+            const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
             let targetInfo = targets.length > 0
                 ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
                 : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
 
             const content = `
         <div class="chat-weapon-roll">
-            <h3>Attacking with ${item.name}</h3>
+            <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Card.Attacking", {name: escapeText(item.name)})}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 Attack</button>
-                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 Damage</button>
+                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
+                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
             </div>
         </div>
     `;

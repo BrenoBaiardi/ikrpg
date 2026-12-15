@@ -2,7 +2,7 @@
   "id": "ikrpg",
   "name": "ikrpg",
   "title": "Iron Kingdoms RPG - Core",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "authors": [
     {
       "name": "Breno Baiardi",
@@ -23,19 +23,11 @@
   ],
   "packs": [],
   "compatibility": {
-    "minimum": "13",
+    "minimum": "14",
     "verified": "14"
   },
   "url": "https://github.com/BrenoBaiardi/ikrpg",
   "manifest": "https://raw.githubusercontent.com/BrenoBaiardi/ikrpg/refs/heads/main/system.json",
   "download": "https://github.com/BrenoBaiardi/ikrpg/releases/download/0.1.5/system.zip",
-  "license": "MIT",
-  "statusEffects": [
-    {
-      "id": "exhausted",
-      "label": "IKRPG.Status.Exhausted",
-      "icon": "systems/ikrpg/icons/exhausted.svg",
-      "flags": { "core": { "statusId": "exhausted" } }
-    }
-  ]
+  "license": "MIT"
 }

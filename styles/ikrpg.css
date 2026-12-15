@@ -756,7 +756,7 @@ button.item-create {
     margin: 0.25rem 0;
 }
 
-/* Steamjack: attributes take only the room they need and the notes fill the rest */
+/* Steamjack: the attributes card takes 60% of the row and the notes card 40% */
 .steamjack-sheet .steamjack-bottom {
     display: flex;
     align-items: stretch;
@@ -764,7 +764,7 @@ button.item-create {
 }
 
 .steamjack-sheet .steamjack-bottom > .tabbed-area {
-    flex: 1 1 0;
+    flex: 3 1 0;
     min-width: 0;
     max-height: none;
 }
@@ -791,7 +791,7 @@ button.item-create {
 }
 
 .steamjack-sheet .steamjack-notes {
-    flex: 1 1 0;
+    flex: 2 1 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -800,4 +800,19 @@ button.item-create {
 .steamjack-sheet .steamjack-notes textarea {
     flex: 1;
     min-height: 8rem;
+}
+
+/* Titles of the chat messages: highlighted, but not larger than the text around them */
+.ikrpg-chat-title {
+    font-size: 1.05em;
+    font-weight: bold;
+    line-height: 1.25;
+    margin: 0 0 0.3rem;
+    padding-bottom: 0.15rem;
+}
+
+/* Steamjack integrity: read-only count of the boxes still working */
+.steamjack-sheet .integrity-value {
+    font-weight: bold;
+    font-size: 1.1em;
 }

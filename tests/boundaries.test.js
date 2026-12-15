@@ -4,7 +4,6 @@ const logic = require("../src/logic.js");
 let env;
 beforeEach(() => {
     env = installFoundry();
-    CONFIG.statusEffects.push({id: "exhausted", label: "x", icon: "x.svg", flags: {core: {statusId: "exhausted"}}});
 });
 
 describe("focus boundaries", () => {

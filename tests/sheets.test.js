@@ -105,7 +105,7 @@ describe("steamjack damage grid", () => {
 
             expect(env.confirmations).toHaveLength(1);
             expect(env.confirmations[0].content).toContain("IKRPG.Sheet.DamageGrid.Repair.Confirm");
-            expect(env.confirmations[0].defaultYes).toBe(false);
+            expect(env.confirmations[0].window.title).toBe("IKRPG.Sheet.DamageGrid.Repair.Title");
             expect(lastGrid(actor).columns.flatMap(c => c.cells).some(c => c.destroyed)).toBe(false);
         });
 
@@ -294,10 +294,10 @@ describe("character sheet rolls", () => {
     });
 
     test.each([
-        [".roll-skill", 0, "2d6+3 + 2+0", "IKRPG.Table.Header.Skill: Lore"],
-        [".roll-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.Skill: Sneak"],
-        [".roll-military-skill", 0, "2d6+4 + 3+0", "IKRPG.Table.Header.MilSkill: Sword"],
-        [".roll-military-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.MilSkill: Dodge"]
+        [".roll-skill", 0, "2d6+3 + 2+0", "IKRPG.Table.Header.Skill: IKRPG.Sheet.Skills.Lore"],
+        [".roll-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.Skill: IKRPG.Sheet.Skills.Sneak"],
+        [".roll-military-skill", 0, "2d6+4 + 3+0", "IKRPG.Table.Header.MilSkill: IKRPG.Sheet.Skills.Sword"],
+        [".roll-military-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.MilSkill: IKRPG.Sheet.Skills.Dodge"]
     ])("%s %i rolls attribute plus skill level", async (selector, idx, formula, flavor) => {
         const handlers = openSheet(character());
         await handlers[selector](rollEvent({idx: String(idx)}));
@@ -407,14 +407,24 @@ describe("notes and manual fields in the templates", () => {
         expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
     });
 
-    test("the steamjack attributes and notes cards each take half of the row and resize together", () => {
+    test("the steamjack attributes card takes 60% of the row, the notes card 40%, and they resize together", () => {
         const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
         const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
 
-        for (const selector of [".steamjack-sheet .steamjack-bottom > .tabbed-area", ".steamjack-sheet .steamjack-notes"]) {
-            expect(rule(selector)).toMatch(/flex:\s*1 1 0;/);
+        const shares = {".steamjack-sheet .steamjack-bottom > .tabbed-area": 3, ".steamjack-sheet .steamjack-notes": 2};
+        for (const [selector, share] of Object.entries(shares)) {
+            expect(rule(selector)).toMatch(new RegExp(`flex:\\s*${share} 1 0;`));
             expect(rule(selector)).toMatch(/min-width:\s*0;/);
         }
+    });
+
+    test("the steamjack header shows the integrity as text, not as a field", () => {
+        const html = read("steamjack-sheet.html");
+        const block = html.slice(html.indexOf('integrity"'), html.indexOf("IKRPG.Sheet.Labels.Chassis\"}}"));
+        expect(block).toContain("IKRPG.Sheet.Labels.Integrity");
+        expect(block).toMatch(/\{\{system\.hp\.value\}\} \/ \{\{system\.hp\.max\}\}/);
+        expect(block).not.toMatch(/<input/);
+        expect(html).not.toMatch(/name="system\.hp/);
     });
 
     test("the steamjack attributes and notes cards share one row", () => {

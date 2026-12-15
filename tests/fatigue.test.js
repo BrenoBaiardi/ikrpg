@@ -4,12 +4,6 @@ const logic = require("../src/logic.js");
 let env;
 beforeEach(() => {
     env = installFoundry();
-    CONFIG.statusEffects.push({
-        id: "exhausted",
-        label: "IKRPG.Status.Exhausted",
-        icon: "systems/ikrpg/icons/exhausted.svg",
-        flags: {core: {statusId: "exhausted"}}
-    });
 });
 
 // ARC 8, maximum 16
@@ -33,25 +27,29 @@ describe("increaseFatigue", () => {
         console.log.mockRestore();
     });
 
-    test("CURRENT BUG: does not roll on the use that exceeds ARC", async () => {
+    test("rolls on the use that exceeds ARC, without waiting for a later action", async () => {
         const actor = willWeaver(8);
+        env.rollTotals = [12];
+
         await logic.increaseFatigue(actor, 1);
-        await env.flush();
 
         expect(actor.system.fatigue.value).toBe(9);
-        expect(env.rolls).toHaveLength(0);
+        expect(env.rolls.map(r => r.formula)).toEqual(["2d6"]);
+        expect(env.messages[0].flavor).toContain('"fatigue":9');
+        expect(env.messages[1].content).toContain("IKRPG.Chat.Fatigue.Success");
     });
 
-    test("CURRENT BUG: when it rolls, compares against the fatigue before the cost", async () => {
+    test("rolls against the fatigue after the cost, and fails when the roll is below it", async () => {
         const actor = willWeaver(10);
-        env.rollTotals = [10]; // passes against 10; would fail against the new value, 12
+        env.rollTotals = [10]; // would pass against the old 10, fails against the new 12
 
         await logic.increaseFatigue(actor, 2);
-        await env.flush();
 
-        expect(env.messages[0].flavor).toContain('"fatigue":10');
-        expect(env.messages[1].content).toContain("IKRPG.Chat.Fatigue.Success");
         expect(actor.system.fatigue.value).toBe(12);
+        expect(env.messages[0].flavor).toContain('"fatigue":12');
+        expect(env.messages[1].content).toContain("IKRPG.Chat.Fatigue.Fail");
+        expect(actor.system.fatigue.exhausted).toBe(true);
+        expect(actor.statuses.has("exhausted")).toBe(true);
     });
 
     test("disabled fatigue changes nothing", async () => {
@@ -78,10 +76,8 @@ describe("fatigueRoll", () => {
         expect(actor.update).not.toHaveBeenCalled();
     });
 
-    test("total below fatigue marks exhaustion and tries to create the effect", async () => {
+    test("total below fatigue marks exhaustion and applies the status", async () => {
         const actor = willWeaver(14);
-        // The effect rejection is tested below; here we only record the request.
-        actor.createEmbeddedDocuments.mockResolvedValue([]);
         env.rollTotals = [12];
 
         await logic.fatigueRoll(actor);
@@ -89,37 +85,47 @@ describe("fatigueRoll", () => {
 
         expect(actor.system.fatigue.exhausted).toBe(true);
         expect(env.messages[1].content).toContain("IKRPG.Chat.Fatigue.Fail");
-        expect(actor.createEmbeddedDocuments).toHaveBeenCalledWith("ActiveEffect", [expect.any(Object)]);
+        expect(actor.toggleStatusEffect).toHaveBeenCalledWith("exhausted", {active: true});
     });
 
-    test("CURRENT BUG: the roll message is sent without the actor", async () => {
+    test("the roll message is sent in the name of the actor", async () => {
         env.rollTotals = [10];
-        await logic.fatigueRoll(willWeaver(10));
-        expect(env.messages[0].speaker).toEqual({actor: undefined});
+        const actor = willWeaver(10);
+        await logic.fatigueRoll(actor);
+        expect(env.messages[0].speaker).toEqual({actor: actor.id});
     });
 });
 
-describe("applyExhaustedStatus on v14", () => {
-    test("CURRENT BUG: effect without `name` is rejected and there is no icon", async () => {
+describe("applyExhaustedStatus", () => {
+    test("reminds the player once that the character must rest for 1 hour", async () => {
         const actor = willWeaver(14);
+        const before = env.messages.length;
 
-        await expect(logic.applyExhaustedStatus(actor)).rejects.toThrow("name may not be undefined");
+        await logic.applyExhaustedStatus(actor);
+        await logic.applyExhaustedStatus(actor);
 
-        const [, [effect]] = actor.createEmbeddedDocuments.mock.calls[0];
-        expect(effect).toEqual({
-            label: "IKRPG.Status.Exhausted",
-            icon: "systems/ikrpg/icons/exhausted.svg",
-            origin: actor.uuid,
-            disabled: false,
-            flags: {core: {statusId: "exhausted"}}
-        });
+        const reminders = env.messages.slice(before);
+        expect(reminders).toHaveLength(1);
+        expect(reminders[0].content).toContain("IKRPG.Chat.Exhausted.Rest");
     });
 
-    test("CURRENT BUG: actor with any effect throws TypeError (effect.data does not exist)", async () => {
+    test("applies the exhausted status once", async () => {
         const actor = willWeaver(14);
-        actor.effects.set("e1", {id: "e1", name: "Other", flags: {}, statuses: new Set()});
 
-        await expect(logic.applyExhaustedStatus(actor)).rejects.toThrow(TypeError);
-        expect(actor.createEmbeddedDocuments).not.toHaveBeenCalled();
+        await logic.applyExhaustedStatus(actor);
+        await logic.applyExhaustedStatus(actor);
+
+        expect(actor.toggleStatusEffect).toHaveBeenCalledTimes(1);
+        expect(actor.toggleStatusEffect).toHaveBeenCalledWith("exhausted", {active: true});
+        expect(actor.statuses.has("exhausted")).toBe(true);
+    });
+
+    test("does nothing when the actor is already exhausted", async () => {
+        const actor = willWeaver(14);
+        actor.statuses.add("exhausted");
+
+        await logic.applyExhaustedStatus(actor);
+
+        expect(actor.toggleStatusEffect).not.toHaveBeenCalled();
     });
 });

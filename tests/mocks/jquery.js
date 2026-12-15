@@ -32,7 +32,7 @@ function installFakeJQuery() {
             section._part = {header: element("header", label), items: element("items")};
             return section;
         }
-        return element("button", input.replace(/<[^>]*>/g, "").trim());
+        return element("button", input.replace(/^\s*<button[^>]*>/, "").replace(/<\/button>\s*$/, "").trim());
     };
     return huds;
 }
