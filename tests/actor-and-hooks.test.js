@@ -243,7 +243,7 @@ describe("chat buttons", () => {
 
     test("missing target shows an error", async () => {
         await click(render(), ".apply-damage", {targetId: "x", damage: "1"});
-        expect(ui.notifications.error).toHaveBeenCalledWith("Target not found!");
+        expect(ui.notifications.error).toHaveBeenCalledWith("IKRPG.Notify.TargetNotFound");
     });
 });
 

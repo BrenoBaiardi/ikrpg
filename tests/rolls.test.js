@@ -51,8 +51,8 @@ describe("handleAttackRoll", () => {
 
         expect(env.rolls.map(r => r.formula)).toEqual(["2d6+4 + 2 + 1+0"]);
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toContain("✅ Hit! </strong> vs Target A: DEF 12");
-        expect(env.messages[1].content).toContain("❌ Miss! </strong> vs Target B: DEF 14");
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Attack.Hit</strong> IKRPG.Chat.Attack.Versus {"name":"Target A","def":12}');
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Attack.Miss</strong> IKRPG.Chat.Attack.Versus {"name":"Target B","def":14}');
     });
 
     test("without targets posts only the roll", async () => {
@@ -67,8 +67,8 @@ describe("handleAttackRoll", () => {
     });
 
     test.each([
-        ["actor", {speaker: {actor: "missing"}}, "Actor does not exist."],
-        ["item", null, "Item does not exist."]
+        ["actor", {speaker: {actor: "missing"}}, "IKRPG.Notify.ActorMissing"],
+        ["item", null, "IKRPG.Notify.ItemMissing"]
     ])("warns when the %s is missing and does not roll", async (_, message, warning) => {
         const actor = env.createActor();
         await logic.handleAttackRoll(clickEvent({itemId: "x"}), message ?? speakerOf(actor));
@@ -141,8 +141,8 @@ describe("handleSpellRoll", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[0].content).toContain("Casting -> Bolt");
-        expect(env.messages[1].content).toContain("spent <strong>3</strong> Focus");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Spell.Focus {"name":"Actor","itemName":"Bolt","itemSystemCost":3}');
         expect(actor.system.focus.value).toBe(1);
     });
 
@@ -154,7 +154,7 @@ describe("handleSpellRoll", () => {
 
         expect(env.messages).toHaveLength(0);
         expect(actor.system.focus.value).toBe(1);
-        expect(ui.notifications.warn).toHaveBeenCalledWith("Not enough Focus to cast the spell!");
+        expect(ui.notifications.warn).toHaveBeenCalledWith("IKRPG.Notify.NotEnoughFocus");
     });
 
     test("fatigue: non-offensive spell only records the cost", async () => {
@@ -164,7 +164,7 @@ describe("handleSpellRoll", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(1);
-        expect(env.messages[0].content).toContain("point(s) of Fatigue");
+        expect(env.messages[0].content).toContain("IKRPG.Chat.Spell.Fatigue");
         expect(actor.system.fatigue.value).toBe(2);
     });
 
@@ -188,7 +188,7 @@ describe("a single target", () => {
         await logic.handleAttackRoll(clickEvent({itemId: "w"}), speakerOf(actor));
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toContain("vs Only: DEF 10");
+        expect(env.messages[1].content).toContain('{"name":"Only","def":10}');
     });
 
     test("damage roll offers the apply button, titled with the item", async () => {

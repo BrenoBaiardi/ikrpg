@@ -72,7 +72,7 @@ describe("steamjack weapon card targets", () => {
         await openSheet(actor)[".item-roll"](onItem("i1"));
 
         expect(env.messages[0].content).toContain(expected);
-        expect(env.messages[0].content).toContain("Attacking with Cannon");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Attacking {"name":"Cannon"}');
     });
 });
 
@@ -86,7 +86,7 @@ describe("character sheet rolls from the item list", () => {
         expect(env.messages).toHaveLength(0);
 
         await handlers[".spell-roll"](onItem("s1"));
-        expect(env.messages[0].content).toContain("Casting -> Bolt");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
     });
 });
 
@@ -203,7 +203,7 @@ describe("NPC items", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(1);
-        expect(env.messages[0].content).toContain("Casting -> Bolt");
+        expect(env.messages[0].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
     });
 
     test("a non-offensive NPC spell posts nothing and still does not fail", async () => {
@@ -275,7 +275,7 @@ describe("NPC sheet items", () => {
 
         handlers[".spell-roll"](onItem("s"));
         await env.flush();
-        expect(env.messages[1].content).toContain("Casting -> Bolt");
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Card.Casting {"name":"Bolt"}');
     });
 
     test("rolling an unknown item does nothing", () => {

@@ -16,6 +16,10 @@ import {
     useFocus,
 } from "../src/logic.js";
 
+// Provides game, foundry.utils and the other globals the logic reads (translations return their keys)
+const {installFoundry} = require("./mocks/foundry");
+installFoundry();
+
 // Fake global ui object
 global.ui = {
     notifications: {
@@ -204,7 +208,7 @@ describe("findMilitarySkill", () => {
 
         const result = findMilitarySkill(item, actor);
         expect(result).toEqual({name: "undefined", attr: 0, level: 0});
-        expect(mockWarn).toHaveBeenCalledWith('No Military Skill found -> [Gunsmithing].');
+        expect(mockWarn).toHaveBeenCalledWith('IKRPG.Notify.NoMilitarySkill {"skill":"Gunsmithing"}');
     });
 
 });
@@ -227,8 +231,8 @@ describe("buildHitResult", () => {
         const roll = {total: 12};
 
         const result = buildHitResult(targets, roll);
-        expect(result).toContain('✅ Hit!');
-        expect(result).toContain('vs Goblin: DEF 10');
+        expect(result).toContain('IKRPG.Chat.Attack.Hit');
+        expect(result).toContain('{"name":"Goblin","def":10}');
     });
 
     it("should display ✅ Hit! When roll is equal DEF", () => {
@@ -248,8 +252,8 @@ describe("buildHitResult", () => {
         const roll = {total: 12};
 
         const result = buildHitResult(targets, roll);
-        expect(result).toContain('✅ Hit!');
-        expect(result).toContain('vs Goblin: DEF 12');
+        expect(result).toContain('IKRPG.Chat.Attack.Hit');
+        expect(result).toContain('{"name":"Goblin","def":12}');
     });
 
     it("should display ❌ Miss! When roll is bellow DEF", () => {
@@ -269,8 +273,8 @@ describe("buildHitResult", () => {
         const roll = {total: 13};
 
         const result = buildHitResult(targets, roll);
-        expect(result).toContain('❌ Miss!');
-        expect(result).toContain('vs Troll: DEF 15');
+        expect(result).toContain('IKRPG.Chat.Attack.Miss');
+        expect(result).toContain('{"name":"Troll","def":15}');
     });
 
     it("should assume DEF 0 if actor has no derivedAttributes", () => {
@@ -288,8 +292,8 @@ describe("buildHitResult", () => {
         const roll = {total: 5};
 
         const result = buildHitResult(targets, roll);
-        expect(result).toContain('✅ Hit!');
-        expect(result).toContain('DEF 0');
+        expect(result).toContain('IKRPG.Chat.Attack.Hit');
+        expect(result).toContain('"def":0');
     });
 
     it("should build multiple lines for multiple targets", () => {
@@ -316,8 +320,8 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result.split("<br>").length).toBe(2);
-        expect(result).toContain("vs Orc: DEF 12");
-        expect(result).toContain("vs Elfo: DEF 14");
+        expect(result).toContain('{"name":"Orc","def":12}');
+        expect(result).toContain('{"name":"Elfo","def":14}');
     });
 });
 
@@ -346,7 +350,7 @@ describe("getAttackValues", () => {
             const item = {type: "tool"};
             const result = getAttackValues(steamjackActor, item);
             expect(result).toEqual({attr: 0, skill: 0});
-            expect(global.ui.notifications.warn).toHaveBeenCalledWith(expect.stringContaining("Error: attribute for the roll not found (expected MAT or RAT)."));
+            expect(global.ui.notifications.warn).toHaveBeenCalledWith("IKRPG.Notify.NoAttackAttribute");
         });
     });
 
@@ -388,7 +392,7 @@ describe("getAttackValues", () => {
 
             const result = getAttackValues(sampleActor, item);
             expect(result).toEqual({attr: 0, skill: 0});
-            expect(global.ui.notifications.warn).toHaveBeenCalledWith(expect.stringContaining("No Military Skill found -> [Inexistente]."));
+            expect(global.ui.notifications.warn).toHaveBeenCalledWith("IKRPG.Notify.NoMilitarySkill {\"skill\":\"Inexistente\"}");
         });
     });
 
@@ -421,7 +425,7 @@ describe("getAttackValues", () => {
 
             // must warn
             expect(global.ui.notifications.warn).toHaveBeenCalledWith(
-                expect.stringMatching(/Error: attribute for the roll not found/)
+                "IKRPG.Notify.NoAttackAttribute"
             );
             // AND return zeroes
             expect(result).toEqual({attr: 0, skill: 0});

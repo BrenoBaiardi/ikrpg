@@ -21,6 +21,15 @@ describe("localization", () => {
         expect(Object.keys(ptBR).sort()).toEqual(Object.keys(en).sort());
     });
 
+    test("notifications and chat texts are not written as fixed English strings", () => {
+        const fixed = sources
+            .filter(file => file.endsWith(".js"))
+            .flatMap(file => read(file).split("\n").map((line, i) => ({file, line, number: i + 1})))
+            .filter(({line}) => /ui\.notifications\.\w+\(\s*["'`]/.test(line))
+            .map(({file, number}) => `${file}:${number}`);
+        expect(fixed).toEqual([]);
+    });
+
     // Foundry expands dotted keys into nested objects, so a key that is also the start of another
     // one cannot be expanded; the whole file then fails to load and every text shows its key.
     test.each([["en", en], ["pt-BR", ptBR]])("%s has no key that is the start of another key", (_, lang) => {

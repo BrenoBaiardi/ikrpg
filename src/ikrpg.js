@@ -16,6 +16,7 @@ import {
     handleAttackRoll,
     regenerateFatigue,
     promptBonus,
+    escapeText,
     addFocus,
     clearFocus,
     handleSpellRoll, handleItemRoll
@@ -107,11 +108,10 @@ Hooks.on("controlToken", (token, controlled) => {
 
     // Ordered list of the categories to show
     const categories = [
-        {key: "meleeWeapon", label: "Melee"},
-        {key: "rangedWeapon", label: "Ranged"},
-        {key: "spell", label: "Spell"},
-        {key: "equipment", label: "Equipment"},
-        {key: "feat", label: "Features"},
+        {key: "meleeWeapon", label: game.i18n.localize("IKRPG.Hud.Melee")},
+        {key: "rangedWeapon", label: game.i18n.localize("IKRPG.Hud.Ranged")},
+        {key: "spell", label: game.i18n.localize("IKRPG.Hud.Spell")},
+        {key: "equipment", label: game.i18n.localize("IKRPG.Hud.Equipment")},
     ];
 
     // Create a section for each category
@@ -133,19 +133,12 @@ Hooks.on("controlToken", (token, controlled) => {
         for (const item of items) {
             const btn = $(`
         <button style="background: #444; border: none; color: white; padding: 4px 6px; margin: 2px 0; border-radius: 4px; width: 100%; text-align: left;">
-          ${item.name}
+          ${escapeText(item.name)}
         </button>
       `);
 
-            const rollHandlers = {
-                spell: handleSpellRoll,
-                weapon: handleItemRoll,
-                consumable: handleItemRoll,
-                equipment: handleItemRoll,
-                feat: handleItemRoll
-            };
             btn.click(() => {
-                const handler = rollHandlers[item.type] || handleItemRoll;
+                const handler = item.type === "spell" ? handleSpellRoll : handleItemRoll;
                 handler(item, actor);
             });
             itemContainer.append(btn);
@@ -355,14 +348,14 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
         const actor = token?.actor;
 
         if (!actor) {
-            ui.notifications.error("Target not found!");
+            ui.notifications.error(game.i18n.localize("IKRPG.Notify.TargetNotFound"));
             return;
         }
 
         if (typeof actor.applyDamage === "function") {
             actor.applyDamage(damage);
         } else {
-            ui.notifications.warn("Target actor does not support damage application.");
+            ui.notifications.warn(game.i18n.localize("IKRPG.Notify.NoDamageSupport"));
         }
     });
 
@@ -465,7 +458,7 @@ class IKRPGActor extends Actor {
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor: this}),
             content: game.i18n.format("IKRPG.Chat.Damage.Applied", {
-                name: this.name,
+                name: escapeText(this.name),
                 damageTaken: damageTaken,
                 damageInput: amount,
                 armUsed: arm,
@@ -491,7 +484,7 @@ class IKRPGActor extends Actor {
         const arm = this.system.derivedAttributes?.ARM || 0;
         const {damageTaken} = calculateDamage(0, arm, amount);
         const speaker = ChatMessage.getSpeaker({actor: this});
-        const info = {name: this.name, damageInput: amount, armUsed: arm, damageTaken};
+        const info = {name: escapeText(this.name), damageInput: amount, armUsed: arm, damageTaken};
 
         if (damageTaken === 0) {
             ChatMessage.create({speaker, content: game.i18n.format("IKRPG.Chat.GridDamage.Absorbed", info)});
@@ -673,9 +666,9 @@ class IKRPGBaseSheet extends ActorSheet {
             const item = this.actor.items.get(li.dataset.itemId);
 
             // Name and description
-            let content = `<strong>${item.name}</strong>`;
+            let content = `<strong>${escapeText(item.name)}</strong>`;
             if (item.system.description) {
-                content += `<br>${item.system.description}`;
+                content += `<br>${escapeText(item.system.description)}`;
             }
 
             // List of fields in order they will appear
@@ -700,7 +693,7 @@ class IKRPGBaseSheet extends ActorSheet {
             let attrTable = `<table style="margin-top: 0.5em;">`;
             for (const [key, label] of Object.entries(fieldLabels)) {
                 if (item.system[key] !== undefined && item.system[key] !== null && item.system[key] !== "") {
-                    attrTable += `<tr><td><strong>${label}:</strong></td><td>${item.system[key]}</td></tr>`;
+                    attrTable += `<tr><td><strong>${label}:</strong></td><td>${escapeText(item.system[key])}</td></tr>`;
                 }
             }
             attrTable += `</table>`;
@@ -923,18 +916,18 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
             // Identify targets
             const targets = Array.from(game.user.targets);
 
-            const formattedTargets = targets.map(t => `<strong>${t.name}</strong>`).join(", ");
+            const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
             let targetInfo = targets.length > 0
                 ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
                 : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
 
             const content = `
         <div class="chat-weapon-roll">
-            <h3>Attacking with ${item.name}</h3>
+            <h3>${game.i18n.format("IKRPG.Chat.Card.Attacking", {name: escapeText(item.name)})}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 Attack</button>
-                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 Damage</button>
+                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
+                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
             </div>
         </div>
     `;

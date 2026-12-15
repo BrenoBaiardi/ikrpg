@@ -24,7 +24,7 @@ describe("token HUD", () => {
 
     test("shows one section per category that has items, in a fixed order", () => {
         control(withItems(["spell", "meleeWeapon", "equipment", "rangedWeapon", "meleeWeapon"]).token);
-        expect(labels()).toEqual(["Melee", "Ranged", "Spell", "Equipment"]);
+        expect(labels()).toEqual(["IKRPG.Hud.Melee", "IKRPG.Hud.Ranged", "IKRPG.Hud.Spell", "IKRPG.Hud.Equipment"]);
         expect(sections()[0]._part.items.children.map(b => b.text)).toEqual(["meleeWeapon 1", "meleeWeapon 4"]);
     });
 
@@ -51,7 +51,7 @@ describe("token HUD", () => {
         control(withItems(["spell"]).token);
         control(withItems(["meleeWeapon"]).token);
         expect(huds).toHaveLength(1);
-        expect(labels()).toEqual(["Melee"]);
+        expect(labels()).toEqual(["IKRPG.Hud.Melee"]);
     });
 
     test("the header opens and closes its section and shows the arrow", () => {
@@ -62,11 +62,11 @@ describe("token HUD", () => {
 
         header.handlers.click();
         expect(items.visible).toBe(true);
-        expect(header.text).toBe("▼ Melee");
+        expect(header.text).toBe("▼ IKRPG.Hud.Melee");
 
         header.handlers.click();
         expect(items.visible).toBe(false);
-        expect(header.text).toBe("▶ Melee");
+        expect(header.text).toBe("▶ IKRPG.Hud.Melee");
     });
 
     test("a weapon button posts the item card and a spell button casts the spell", () => {
@@ -77,7 +77,7 @@ describe("token HUD", () => {
         expect(env.messages[0].content).toContain('class="attack-roll" data-item-id="i0"');
 
         sections()[1]._part.items.children[0].handlers.click();
-        expect(env.messages[1].content).toContain("Casting -> spell 1");
+        expect(env.messages[1].content).toContain('IKRPG.Chat.Card.Casting {"name":"spell 1"}');
         expect(env.messages[1].content).toContain('data-item-id="i1"');
     });
 });
