@@ -407,6 +407,14 @@ describe("notes and manual fields in the templates", () => {
         expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
     });
 
+    test("the steamjack attributes and notes cards share one row", () => {
+        const html = read("steamjack-sheet.html");
+        const row = html.slice(html.indexOf('class="steamjack-bottom"'), html.indexOf("</form>"));
+        expect(row.indexOf('class="sheet-body tabbed-area card"')).toBeGreaterThan(-1);
+        expect(row.indexOf('class="sheet-body tabbed-area card"')).toBeLessThan(row.indexOf('class="card steamjack-notes"'));
+        expect(row).toMatch(/steamjack-notes[\s\S]*<\/section>\s*<\/div>\s*<\/div>\s*$/);
+    });
+
     test("the steamjack sheet ends with a notes card", () => {
         const html = read("steamjack-sheet.html");
         expect(html).toMatch(/steamjack-notes[\s\S]*name="system\.notes"[\s\S]*<\/form>/);
