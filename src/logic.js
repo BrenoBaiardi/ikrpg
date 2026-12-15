@@ -519,8 +519,14 @@ export async function handleSpellRoll(item, actor) {
 
 // Damage grid operations
 
-/** Box types that belong to a system. Any other box is a plain (blank) box. */
-export const GRID_SYSTEMS = ["L", "R", "M", "C"];
+/** Core system box types. Any other box is a plain (blank) box. */
+export const GRID_CORE_SYSTEMS = ["L", "R", "H", "M", "C", "A"];
+
+/** Box types that only some chassis, factions or upgrades have. */
+export const GRID_SPECIAL_SYSTEMS = ["S", "G", "I", "B"];
+
+/** Every system box type, core ones first. */
+export const GRID_SYSTEMS = [...GRID_CORE_SYSTEMS, ...GRID_SPECIAL_SYSTEMS];
 const BLANK_TYPE = "blank";
 const DEFAULT_HEIGHT = 1;
 const DEFAULT_CELL = {type: "blank", destroyed: false};
@@ -821,19 +827,6 @@ function isBlankType(type) {
     return typeof type !== "string" || ["", BLANK_TYPE].includes(type.trim().toLowerCase());
 }
 
-/**
- * The next box type when editing: blank, then each system in GRID_SYSTEMS, then blank again.
- * Legacy or unknown types are treated as blank.
- *
- * @param {string} type
- * @returns {string}
- */
-export function cycleCellType(type) {
-    const cycle = [BLANK_TYPE, ...GRID_SYSTEMS];
-    const current = isBlankType(type) ? 0 : Math.max(0, cycle.indexOf(String(type).trim().toUpperCase()));
-    return cycle[(current + 1) % cycle.length];
-}
-
 function withCell(grid, columnIndex, rowIndex, change) {
     const copy = updateDamageGrid(cloneGrid(grid));
     const cell = copy.columns[columnIndex]?.cells[rowIndex];
@@ -846,9 +839,13 @@ export function toggleCellDestroyed(grid, columnIndex, rowIndex) {
     return withCell(grid, columnIndex, rowIndex, cell => { cell.destroyed = !cell.destroyed; });
 }
 
-/** Returns a copy of the grid with the box type changed to the next one. The given grid is not changed. */
-export function cycleCellTypeAt(grid, columnIndex, rowIndex) {
-    return withCell(grid, columnIndex, rowIndex, cell => { cell.type = cycleCellType(cell.type); });
+/**
+ * Returns a copy of the grid with the box set to the given type ("blank" or a code from GRID_SYSTEMS).
+ * The given grid is not changed. An unknown type changes nothing.
+ */
+export function setCellTypeAt(grid, columnIndex, rowIndex, type) {
+    const valid = type === BLANK_TYPE || GRID_SYSTEMS.includes(type);
+    return withCell(grid, columnIndex, rowIndex, cell => { if (valid) cell.type = type; });
 }
 
 /**
@@ -914,7 +911,20 @@ export function dealDamageToGrid(grid, damage, startColumn) {
 }
 
 /**
- * Prepares the grid for the sheet template.
+ * The box types to choose from when editing: blank first, then the core systems, then the special ones.
+ *
+ * @returns {{code: string, special: boolean}[]}
+ */
+export function getGridPalette() {
+    return [
+        {code: BLANK_TYPE, special: false},
+        ...GRID_CORE_SYSTEMS.map(code => ({code, special: false})),
+        ...GRID_SPECIAL_SYSTEMS.map(code => ({code, special: true}))
+    ];
+}
+
+/**
+ * Prepares the grid for the sheet template. `systems` lists only the systems this grid has boxes for.
  *
  * @param {object} grid
  * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
@@ -935,6 +945,8 @@ export function getGridView(grid) {
                 destroyed: cell.destroyed === true
             }))
         })),
-        systems: GRID_SYSTEMS.map(code => ({code, crippled: crippled.includes(code)}))
+        systems: GRID_SYSTEMS
+            .filter(code => normalized.columns.some(column => column.cells.some(cell => String(cell.type).trim().toUpperCase() === code)))
+            .map(code => ({code, crippled: crippled.includes(code)}))
     };
 }

@@ -1,4 +1,11 @@
 {
+  "IKRPG.DamageGrid.System.H": "Head",
+  "IKRPG.DamageGrid.System.A": "Arc Node",
+  "IKRPG.DamageGrid.System.S": "Special System",
+  "IKRPG.DamageGrid.System.G": "Field Generator",
+  "IKRPG.DamageGrid.System.I": "Interface Node",
+  "IKRPG.DamageGrid.System.B": "Brain",
+  "IKRPG.Sheet.DamageGrid.Blank": "Blank",
   "IKRPG.Sheet.DamageGrid.Title": "Damage Grid",
   "IKRPG.Sheet.DamageGrid.Edit": "Edit grid",
   "IKRPG.Sheet.DamageGrid.Done": "Done",

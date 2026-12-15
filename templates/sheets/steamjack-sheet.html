@@ -46,6 +46,13 @@
                     {{#if editGrid}}{{t "IKRPG.Sheet.DamageGrid.Done"}}{{else}}{{t "IKRPG.Sheet.DamageGrid.Edit"}}{{/if}}
                 </button>
             </div>
+            {{#if editGrid}}
+            <div class="grid-palette">
+                {{#each palette}}
+                <button type="button" class="grid-brush {{#if selected}}selected{{/if}} {{#if special}}special{{/if}}" data-type="{{code}}" title="{{name}}">{{#if (eq code "blank")}}&#9633;{{else}}{{code}}{{/if}}</button>
+                {{/each}}
+            </div>
+            {{/if}}
             <div class="grid-systems">
                 {{#each gridView.systems}}
                 <span class="grid-system {{#if crippled}}crippled{{/if}}" title="{{name}}">{{code}}</span>

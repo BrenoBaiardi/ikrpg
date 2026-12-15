@@ -13,12 +13,17 @@ const sample = () => gridOf(
     column(cell(), cell(), cell("C"))
 );
 
-describe("cycleCellType", () => {
-    test.each([
-        ["blank", "L"], ["L", "R"], ["R", "M"], ["M", "C"], ["C", "blank"],
-        [" Blank", "L"], ["", "L"], ["unknown", "L"], ["m", "C"]
-    ])("%s becomes %s", (type, next) => {
-        expect(logic.cycleCellType(type)).toBe(next);
+describe("system types", () => {
+    test("there are six core systems and four special ones, without repeated codes", () => {
+        expect(logic.GRID_CORE_SYSTEMS).toEqual(["L", "R", "H", "M", "C", "A"]);
+        expect(logic.GRID_SPECIAL_SYSTEMS).toEqual(["S", "G", "I", "B"]);
+        expect(new Set(logic.GRID_SYSTEMS).size).toBe(10);
+    });
+
+    test("the palette starts with blank and sets the special systems apart", () => {
+        const palette = logic.getGridPalette();
+        expect(palette.map(p => p.code)).toEqual(["blank", ...logic.GRID_SYSTEMS]);
+        expect(palette.filter(p => p.special).map(p => p.code)).toEqual(["S", "G", "I", "B"]);
     });
 });
 
@@ -32,9 +37,18 @@ describe("editing helpers", () => {
         expect(grid.columns[1].cells[2].destroyed).toBe(false);
     });
 
-    test("cycleCellTypeAt changes the type of one box", () => {
-        expect(logic.cycleCellTypeAt(sample(), 0, 0).columns[0].cells[0].type).toBe("L");
-        expect(logic.cycleCellTypeAt(sample(), 0, 1).columns[0].cells[1].type).toBe("C");
+    test.each(["L", "R", "H", "M", "C", "A", "S", "G", "I", "B", "blank"])("setCellTypeAt can set %s", type => {
+        const grid = sample();
+        const result = logic.setCellTypeAt(grid, 3, 1, type);
+
+        expect(result.columns[3].cells[1].type).toBe(type);
+        expect(grid.columns[3].cells[1].type).toBe("blank");
+    });
+
+    test("setCellTypeAt ignores unknown types and boxes", () => {
+        expect(logic.setCellTypeAt(sample(), 0, 0, "Z")).toEqual(sample());
+        expect(logic.setCellTypeAt(sample(), 0, 0, "l")).toEqual(sample());
+        expect(logic.setCellTypeAt(sample(), 9, 9, "L")).toEqual(sample());
     });
 
     test("setColumnHeight adds blank boxes on top and keeps the bottom ones", () => {
@@ -163,6 +177,20 @@ describe("getGridView", () => {
             {code: "L", crippled: false}, {code: "R", crippled: false},
             {code: "M", crippled: false}, {code: "C", crippled: true}
         ]);
+    });
+
+    test("lists only the systems the steamjack has, so the sheet stays short", () => {
+        const grid = gridOf(column(cell("H"), cell("B", true)), column(cell("blank")));
+
+        expect(logic.getGridView(grid).systems).toEqual([
+            {code: "H", crippled: false}, {code: "B", crippled: true}
+        ]);
+        expect(logic.getGridView(gridOf(column(cell()))).systems).toEqual([]);
+    });
+
+    test("shows the new letters on the boxes", () => {
+        const view = logic.getGridView(gridOf(column(cell("A"), cell("S"), cell("Z"))));
+        expect(view.columns[0].cells.map(c => c.letter)).toEqual(["A", "S", ""]);
     });
 
     test("builds an empty six column grid when there is no data", () => {

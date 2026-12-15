@@ -1,4 +1,11 @@
 {
+  "IKRPG.DamageGrid.System.H": "Cabeça",
+  "IKRPG.DamageGrid.System.A": "Nó de Arco",
+  "IKRPG.DamageGrid.System.S": "Sistema Especial",
+  "IKRPG.DamageGrid.System.G": "Gerador de Campo",
+  "IKRPG.DamageGrid.System.I": "Nó de Interface",
+  "IKRPG.DamageGrid.System.B": "Cérebro",
+  "IKRPG.Sheet.DamageGrid.Blank": "Vazia",
   "IKRPG.Sheet.DamageGrid.Title": "Grade de Dano",
   "IKRPG.Sheet.DamageGrid.Edit": "Editar grade",
   "IKRPG.Sheet.DamageGrid.Done": "Concluir",

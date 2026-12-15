@@ -690,3 +690,28 @@ button.item-create {
 .steamjack-sheet .grid-columns.edit-mode .grid-cell {
     border-style: dashed;
 }
+
+/* Box types to paint with while editing; special systems are set apart */
+.steamjack-sheet .grid-palette {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 0.4rem;
+}
+
+.steamjack-sheet .grid-brush {
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    font-weight: bold;
+}
+
+.steamjack-sheet .grid-brush.special {
+    border-style: dashed;
+}
+
+.steamjack-sheet .grid-brush.selected {
+    background: #333;
+    color: #fff;
+}

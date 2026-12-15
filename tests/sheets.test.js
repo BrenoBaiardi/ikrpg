@@ -111,15 +111,20 @@ describe("steamjack damage grid", () => {
         expect(handlers.sheet.render).toHaveBeenCalled();
     });
 
-    test("while editing, clicking a box changes its type instead of destroying it", async () => {
+    test("while editing, clicking a box paints it with the chosen type instead of destroying it", async () => {
         const actor = jack();
         const handlers = openSheet(actor);
         handlers.sheet.render = jest.fn();
         handlers[".grid-edit-toggle"]({preventDefault() {}});
 
         await click(handlers, ".grid-cell", {col: "0", row: "0"});
-
         expect(lastGrid(actor).columns[0].cells[0]).toEqual({type: "L", destroyed: false});
+
+        handlers[".grid-brush"]({preventDefault() {}, currentTarget: {dataset: {type: "A"}}});
+        await click(handlers, ".grid-cell", {col: "1", row: "1"});
+
+        expect(handlers.sheet._gridBrush).toBe("A");
+        expect(lastGrid(actor).columns[1].cells[1]).toEqual({type: "A", destroyed: false});
     });
 
     test("changing a column height resizes it from the top", async () => {
@@ -148,10 +153,17 @@ describe("steamjack damage grid", () => {
         const data = sheet.getData();
 
         expect(data.gridView.columns).toHaveLength(6);
-        expect(data.gridView.systems.map(s => s.name)).toEqual([
-            "IKRPG.DamageGrid.System.L", "IKRPG.DamageGrid.System.R", "IKRPG.DamageGrid.System.M", "IKRPG.DamageGrid.System.C"
-        ]);
         expect(data.editGrid).toBe(false);
+        expect(data.palette.map(p => p.code)).toEqual(["blank", "L", "R", "H", "M", "C", "A", "S", "G", "I", "B"]);
+        expect(data.palette.find(p => p.selected).code).toBe("L");
+        expect(data.palette.find(p => p.code === "H").name).toBe("IKRPG.DamageGrid.System.H");
+    });
+
+    test("getData names the systems that are on the grid", () => {
+        const actor = env.createActor({type: "steamjack", system: {damageGrid: {columns: [{height: 1, cells: [{type: "M", destroyed: false}]}]}}});
+        const data = openSheet(actor).sheet.getData();
+
+        expect(data.gridView.systems).toEqual([{code: "M", crippled: false, name: "IKRPG.DamageGrid.System.M"}]);
     });
 
     test("the grid markup has no named inputs, so saving the sheet never overwrites the grid", () => {

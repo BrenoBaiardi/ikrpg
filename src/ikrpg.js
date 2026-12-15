@@ -4,7 +4,8 @@ import {
     getCrippledSystems,
     getGridView,
     toggleCellDestroyed,
-    cycleCellTypeAt,
+    setCellTypeAt,
+    getGridPalette,
     setColumnHeight,
     calculateDerivedAttributes,
     getSnappedRotation,
@@ -841,6 +842,14 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         for (const system of data.gridView.systems) {
             system.name = game.i18n.localize(`IKRPG.DamageGrid.System.${system.code}`);
         }
+
+        const brush = this._gridBrush ?? "L";
+        data.palette = getGridPalette().map(({code, special}) => ({
+            code,
+            special,
+            selected: code === brush,
+            name: game.i18n.localize(code === "blank" ? "IKRPG.Sheet.DamageGrid.Blank" : `IKRPG.DamageGrid.System.${code}`)
+        }));
         return data;
     }
 
@@ -859,10 +868,17 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
             this.render();
         });
 
+        html.find(".grid-brush").click(ev => {
+            ev.preventDefault();
+            this._gridBrush = ev.currentTarget.dataset.type;
+            this.render();
+        });
+
         html.find(".grid-cell").click(ev => {
             ev.preventDefault();
             const {col, row} = ev.currentTarget.dataset;
-            return this._updateGrid(this._editGrid ? cycleCellTypeAt : toggleCellDestroyed, Number(col), Number(row));
+            if (!this._editGrid) return this._updateGrid(toggleCellDestroyed, Number(col), Number(row));
+            return this._updateGrid(setCellTypeAt, Number(col), Number(row), this._gridBrush ?? "L");
         });
 
         html.find(".grid-height").change(ev => {
