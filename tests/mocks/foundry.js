@@ -86,10 +86,15 @@ function installFoundry() {
             env.rolls.push(this);
         }
 
-        async evaluate() {
+        evaluateSync() {
             if (!env.rollTotals.length) throw new Error(`The test did not set a total for the roll "${this.formula}"`);
             this.total = env.rollTotals.shift();
             return this;
+        }
+
+        async evaluate(options = {}) {
+            if ("async" in options) throw new Error("The async option of Roll#evaluate was removed");
+            return this.evaluateSync();
         }
 
         async toMessage(messageData) {
@@ -133,21 +138,24 @@ function installFoundry() {
         prepareData() {}
         getRollData() { return {...this.system}; }
     };
-    global.ActorSheet = class {
+    global.Item = class {};
+    const ActorSheet = class {
         activateListeners() {}
         getData() { return {}; }
     };
-    global.ItemSheet = class {
+    const ItemSheet = class {
         activateListeners() {}
         getData() { return {}; }
         async _updateObject(event, formData) { this.saved = formData; }
     };
-    const sheetRegistry = list => ({
+    // The deprecated globals ActorSheet, ItemSheet, Actors and Items are deliberately not defined:
+    // using them would throw here instead of only logging a warning on Foundry.
+    global.foundry.appv1 = {sheets: {ActorSheet, ItemSheet}};
+    global.foundry.applications = {apps: {DocumentSheetConfig: {
         unregisterSheet: jest.fn(),
-        registerSheet: (scope, sheetClass, options) => list.push({scope, sheetClass, options})
-    });
-    global.Actors = sheetRegistry(env.sheets.actor);
-    global.Items = sheetRegistry(env.sheets.item);
+        registerSheet: (documentClass, scope, sheetClass, options = {}) =>
+            (documentClass === global.Actor ? env.sheets.actor : env.sheets.item).push({scope, sheetClass, options})
+    }}};
 
     // Only what the hooks need; the HUD and the sheets are not covered here.
     global.$ = jest.fn(() => ({remove: jest.fn()}));

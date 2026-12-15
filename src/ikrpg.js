@@ -22,6 +22,9 @@ import {
 } from "./logic.js";
 import {IKRPGTokenRuler} from "./token-ruler.js";
 
+// The sheet bases and the sheet registry live under the foundry namespace since v13
+const {ActorSheet, ItemSheet} = foundry.appv1.sheets;
+
 
 // ================================
 // 📦 SYSTEM CONFIGURATION
@@ -47,21 +50,22 @@ Hooks.once("init", function () {
         decimals: 0
     };
 
-    Actors.unregisterSheet("core", ActorSheet);
-    Actors.registerSheet("ikrpg", IKRPGActorSheet, {
+    const {DocumentSheetConfig} = foundry.applications.apps;
+    DocumentSheetConfig.unregisterSheet(Actor, "core", ActorSheet);
+    DocumentSheetConfig.registerSheet(Actor, "ikrpg", IKRPGActorSheet, {
         types: ["character"],
         makeDefault: true
     });
-    Actors.registerSheet("ikrpg", IKRPGSteamjackSheet, {
+    DocumentSheetConfig.registerSheet(Actor, "ikrpg", IKRPGSteamjackSheet, {
         types: ["steamjack"],
         makeDefault: true
     });
-    Actors.registerSheet("ikrpg", IKRPGBasicNPCSheet, {
+    DocumentSheetConfig.registerSheet(Actor, "ikrpg", IKRPGBasicNPCSheet, {
         types: ["npc"],
         makeDefault: true
     });
-    Items.unregisterSheet("core", ItemSheet);
-    Items.registerSheet("ikrpg", IKRPGItemSheet, {
+    DocumentSheetConfig.unregisterSheet(Item, "core", ItemSheet);
+    DocumentSheetConfig.registerSheet(Item, "ikrpg", IKRPGItemSheet, {
         makeDefault: true
     });
 });
@@ -433,7 +437,7 @@ class IKRPGActor extends Actor {
 
     getInitiativeRoll() {
         const init = this.system.derivedAttributes?.INIT || 0;
-        return new Roll("2d6 + @init", {init}).evaluate({async: false});
+        return new Roll("2d6 + @init", {init}).evaluateSync();
     }
 
     getRollData() {
@@ -616,7 +620,7 @@ class IKRPGBaseSheet extends ActorSheet {
             const formula = await promptBonus(`${value}`);
 
             const roll = new Roll(formula);
-            await roll.evaluate({async: true});
+            await roll.evaluate();
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
                 flavor: game.i18n.format("IKRPG.Chat.Fatigue.AttrRoll", {attribute: attr})
@@ -638,7 +642,7 @@ class IKRPGBaseSheet extends ActorSheet {
 
             const roll = new Roll(formula);
 
-            await roll.evaluate({async: true});
+            await roll.evaluate();
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
                 flavor: `${game.i18n.format("IKRPG.Table.Header.Skill")}: ${skill.name}`
@@ -658,7 +662,7 @@ class IKRPGBaseSheet extends ActorSheet {
             let formula = await promptBonus(`${attrValue} + ${level}`);
 
             const roll = new Roll(formula);
-            await roll.evaluate({async: true});
+            await roll.evaluate();
 
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),

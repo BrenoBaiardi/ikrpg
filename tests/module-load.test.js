@@ -62,6 +62,18 @@ describe("loading src/ikrpg.js", () => {
         expect(env.sheets.item.map(s => s.sheetClass.name)).toEqual(["IKRPGItemSheet"]);
     });
 
+    test("init replaces the core sheets through DocumentSheetConfig and uses no deprecated globals", () => {
+        load();
+        env.callHook("init");
+
+        const {unregisterSheet} = foundry.applications.apps.DocumentSheetConfig;
+        expect(unregisterSheet).toHaveBeenCalledWith(Actor, "core", foundry.appv1.sheets.ActorSheet);
+        expect(unregisterSheet).toHaveBeenCalledWith(Item, "core", foundry.appv1.sheets.ItemSheet);
+        for (const name of ["Actors", "Items", "ActorSheet", "ItemSheet"]) {
+            expect(global[name]).toBeUndefined();
+        }
+    });
+
     test("init registers the exhausted status with the v13+ field names", () => {
         load();
         env.callHook("init");

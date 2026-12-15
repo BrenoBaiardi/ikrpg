@@ -121,7 +121,7 @@ export async function handleDamageRoll(event, message) {
     }
 
 
-    await damageRoll.evaluate({async: true});
+    await damageRoll.evaluate();
 
     await damageRoll.toMessage({
         speaker: ChatMessage.getSpeaker({actor}),
@@ -448,7 +448,7 @@ export async function handleAttackRoll(event, message) {
 
     const roll = new Roll(formula);
 
-    await roll.evaluate({async: true});
+    await roll.evaluate();
     await sendAttackToChat(roll, actor, item);
 
     const targets = Array.from(game.user.targets);
