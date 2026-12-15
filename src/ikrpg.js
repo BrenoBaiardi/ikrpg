@@ -823,7 +823,7 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         return foundry.utils.mergeObject(super.defaultOptions, {
             classes: ["ikrpg", "sheet", "steamjack"],
             template: "systems/ikrpg/templates/sheets/steamjack-sheet.html",
-            width: 800,
+            width: 1000,
             height: 800,
             resizable: true,
             scrollY: [".sheet-body"],

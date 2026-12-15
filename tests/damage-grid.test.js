@@ -37,13 +37,36 @@ describe("editing helpers", () => {
         expect(logic.cycleCellTypeAt(sample(), 0, 1).columns[0].cells[1].type).toBe("C");
     });
 
-    test("setColumnHeight adds blank boxes or removes the extra ones", () => {
-        const taller = logic.setColumnHeight(sample(), 0, 5);
-        expect(taller.columns[0].cells).toHaveLength(5);
-        expect(taller.columns[0].cells[4]).toEqual(cell());
+    test("setColumnHeight adds blank boxes on top and keeps the bottom ones", () => {
+        const grid = sample();
+        grid.columns[1].cells[2].destroyed = true;
 
-        const shorter = logic.setColumnHeight(sample(), 1, 1);
-        expect(shorter.columns[1].cells).toEqual([cell()]);
+        const taller = logic.setColumnHeight(grid, 1, 5);
+
+        expect(taller.columns[1].height).toBe(5);
+        expect(taller.columns[1].cells.map(c => c.type)).toEqual(["blank", "blank", "blank", "L", "L"]);
+        expect(taller.columns[1].cells.map(c => c.destroyed)).toEqual([false, false, false, false, true]);
+    });
+
+    test("setColumnHeight removes boxes from the top and keeps the bottom ones", () => {
+        const grid = sample();
+        grid.columns[1].cells[2].destroyed = true;
+
+        const shorter = logic.setColumnHeight(grid, 1, 2);
+
+        expect(shorter.columns[1].cells).toEqual([cell("L"), cell("L", true)]);
+        expect(logic.setColumnHeight(grid, 5, 1).columns[5].cells).toEqual([cell("C")]);
+    });
+
+    test("setColumnHeight keeps the other columns as they are", () => {
+        const resized = logic.setColumnHeight(sample(), 1, 6);
+        expect(resized.columns[0]).toEqual(sample().columns[0]);
+        expect(resized.columns[2]).toEqual(sample().columns[2]);
+    });
+
+    test("resizing there and back keeps the bottom systems", () => {
+        const result = logic.setColumnHeight(logic.setColumnHeight(sample(), 5, 8), 5, 3);
+        expect(result.columns[5].cells).toEqual(sample().columns[5].cells);
     });
 
     test("setColumnHeight ignores invalid values and unknown columns", () => {

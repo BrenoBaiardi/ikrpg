@@ -851,13 +851,24 @@ export function cycleCellTypeAt(grid, columnIndex, rowIndex) {
     return withCell(grid, columnIndex, rowIndex, cell => { cell.type = cycleCellType(cell.type); });
 }
 
-/** Returns a copy of the grid with the column resized. Extra boxes are removed, new ones are blank. */
+/**
+ * Returns a copy of the grid with the column resized from the top: new blank boxes are added above and
+ * removed boxes are taken from the top, so the bottom boxes (usually systems) are kept.
+ * Damage also fills a column from the top.
+ */
 export function setColumnHeight(grid, columnIndex, height) {
     const copy = updateDamageGrid(cloneGrid(grid));
     const column = copy.columns[columnIndex];
-    if (!column) return copy;
-    column.height = Number.isFinite(Number(height)) ? Math.max(0, Math.floor(Number(height))) : column.height;
-    return updateDamageGrid(copy);
+    if (!column || !Number.isFinite(Number(height))) return copy;
+
+    const newHeight = Math.max(0, Math.floor(Number(height)));
+    if (newHeight > column.cells.length) {
+        column.cells.unshift(...Array.from({length: newHeight - column.cells.length}, () => ({...DEFAULT_CELL})));
+    } else {
+        column.cells.splice(0, column.cells.length - newHeight);
+    }
+    column.height = newHeight;
+    return copy;
 }
 
 /** @returns {number} How many boxes are destroyed. */

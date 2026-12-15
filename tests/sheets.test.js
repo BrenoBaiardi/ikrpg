@@ -122,7 +122,7 @@ describe("steamjack damage grid", () => {
         expect(lastGrid(actor).columns[0].cells[0]).toEqual({type: "L", destroyed: false});
     });
 
-    test("changing a column height resizes it", async () => {
+    test("changing a column height resizes it from the top", async () => {
         const actor = jack();
         const handlers = openSheet(actor);
 
@@ -156,7 +156,7 @@ describe("steamjack damage grid", () => {
 
     test("the grid markup has no named inputs, so saving the sheet never overwrites the grid", () => {
         const html = fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", "steamjack-sheet.html"), "utf8");
-        const grid = html.slice(html.indexOf('class="damage-grid card"'), html.indexOf('class="tab card"'));
+        const grid = html.slice(html.indexOf('class="damage-grid card"'), html.indexOf('<div class="tab card">'));
 
         expect(grid).toContain('class="grid-cell');
         expect(grid).not.toMatch(/\sname=/);

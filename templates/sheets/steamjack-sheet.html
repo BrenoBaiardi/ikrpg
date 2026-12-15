@@ -3,6 +3,7 @@
 
 
 
+        <div class="steamjack-top">
         <div class="flexrow header-flex card">
             <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="steamjack portrait"/>
 
@@ -41,28 +42,31 @@
         <div class="damage-grid card">
             <div class="damage-grid-header">
                 <h3>{{t "IKRPG.Sheet.DamageGrid.Title"}}</h3>
-                <div class="grid-systems">
-                    {{#each gridView.systems}}
-                    <span class="grid-system {{#if crippled}}crippled{{/if}}" title="{{name}}">{{code}}</span>
-                    {{/each}}
-                </div>
                 <button type="button" class="grid-edit-toggle">
                     {{#if editGrid}}{{t "IKRPG.Sheet.DamageGrid.Done"}}{{else}}{{t "IKRPG.Sheet.DamageGrid.Edit"}}{{/if}}
                 </button>
             </div>
+            <div class="grid-systems">
+                {{#each gridView.systems}}
+                <span class="grid-system {{#if crippled}}crippled{{/if}}" title="{{name}}">{{code}}</span>
+                {{/each}}
+            </div>
             <div class="grid-columns {{#if editGrid}}edit-mode{{/if}}">
                 {{#each gridView.columns}}
                 <div class="grid-column">
-                    <div class="grid-column-number">{{number}}</div>
-                    {{#if ../editGrid}}
-                    <input type="number" min="0" class="grid-height" data-col="{{index}}" value="{{height}}"/>
-                    {{/if}}
+                    <div class="grid-column-head">
+                        <div class="grid-column-number">{{number}}</div>
+                        {{#if ../editGrid}}
+                        <input type="number" min="0" class="grid-height" data-col="{{index}}" value="{{height}}"/>
+                        {{/if}}
+                    </div>
                     {{#each cells}}
                     <div class="grid-cell {{#if destroyed}}destroyed{{/if}}" data-col="{{../index}}" data-row="{{row}}">{{letter}}</div>
                     {{/each}}
                 </div>
                 {{/each}}
             </div>
+        </div>
         </div>
         <div class="tab card">
             <table class="item-table">
