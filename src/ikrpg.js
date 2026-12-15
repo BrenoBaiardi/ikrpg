@@ -13,7 +13,7 @@ import {
 
 
 // ================================
-// 📦 CONFIGURAÇÃO DO SISTEMA
+// 📦 SYSTEM CONFIGURATION
 // ================================
 Hooks.once("init", function () {
     CONFIG.Actor.documentClass = IKRPGActor;
@@ -21,7 +21,7 @@ Hooks.once("init", function () {
     // Status effects
     CONFIG.statusEffects.push({
         id: "exhausted",
-        label: "IKRPG.Status.Exhausted",    // chave de tradução
+        label: "IKRPG.Status.Exhausted",    // translation key
         icon: "systems/ikrpg/icons/exhausted.svg",
         flags: {core: {statusId: "exhausted"}}
     });
@@ -30,10 +30,6 @@ Hooks.once("init", function () {
     Handlebars.registerHelper("t", (key) => {
         return game.i18n.localize(key);
     });
-
-    CONFIG.Actor.typeLabels = {
-        character: "Personagem"
-    };
 
     CONFIG.Combat.initiative = {
         formula: "2d6 + @init",
@@ -67,28 +63,23 @@ Hooks.once("ready", () => {
             scope: 'world',
             config: false,
             type: Number,
-            default: 0x00FF00 // Verde
+            default: 0x00FF00 // Green
         });
         game.settings.register('drag-ruler', 'speedProviders.ikrpg.color.penalty', {
             name: 'penalty',
             scope: 'world',
             config: false,
             type: Number,
-            default: 0xFFB733 // Laranja
+            default: 0xFFB733 // Orange
         });
         game.settings.register('drag-ruler', 'speedProviders.ikrpg.color.prohibited', {
             name: 'prohibited',
             scope: 'world',
             config: false,
             type: Number,
-            default: 0xFF2222 // Vermelho
+            default: 0xFF2222 // Red
         });
     }
-
-    CONFIG.Grid.gridDistance = 1;
-    CONFIG.token.MovementSpeed = {
-        formula: "@attributes.movement.current"
-    };
 });
 
 Hooks.on("updateToken", async (document, changes, options, userId) => {
@@ -118,7 +109,7 @@ Hooks.on("controlToken", (token, controlled) => {
     "></div>
   `).appendTo(document.body);
 
-    // Agrupar itens por tipo
+    // Group items by type
     const grouped = {};
     for (const item of actor.items) {
         const type = item.type;
@@ -126,7 +117,7 @@ Hooks.on("controlToken", (token, controlled) => {
         grouped[type].push(item);
     }
 
-    // Lista ordenada de categorias que queremos mostrar
+    // Ordered list of the categories to show
     const categories = [
         {key: "meleeWeapon", label: "Melee"},
         {key: "rangedWeapon", label: "Ranged"},
@@ -135,7 +126,7 @@ Hooks.on("controlToken", (token, controlled) => {
         {key: "feat", label: "Features"},
     ];
 
-    // Criar seções para cada categoria
+    // Create a section for each category
     for (const cat of categories) {
         const items = grouped[cat.key];
         if (!items || items.length === 0) continue;
@@ -172,7 +163,7 @@ Hooks.on("controlToken", (token, controlled) => {
             itemContainer.append(btn);
         }
 
-        // Expand/Collapse lógica
+        // Expand/collapse logic
         const header = section.find(".hud-header");
         header.click(() => {
             const visible = itemContainer.is(":visible");
@@ -237,23 +228,23 @@ function addDirectionIndicator(token) {
     backArrow.lineTo(-backLargeWidth, 0);
     backArrow.endFill();
 
-    // Calculando a rotação correta para o token
+    // Compute the token rotation
     const snappedRotation = getSnappedRotation(token.document.rotation, canvas.scene.grid.type);
     const radians = snappedRotation * (Math.PI / 180);
 
-    // Ajuste da rotação para frente e para trás
+    // Apply the rotation to the front and rear arrows
     mainArrow.rotation = radians;
-    backArrow.rotation = radians; // 180° oposto
+    backArrow.rotation = radians; // 180° opposite
 
-    // Posicionando as setas no centro do token
+    // Place the arrows at the token center
     const centerX = token.w / 2;
     const centerY = token.h / 2;
     mainArrow.position.set(centerX, centerY);
     backArrow.position.set(centerX, centerY);
 
-    // Adiciona a seta traseira atrás do token e a seta principal na frente
-    token.addChildAt(backArrow, 0);  // Coloca a seta traseira atrás
-    token.addChild(mainArrow);        // Coloca a seta principal em cima
+    // Add the rear arrow behind the token and the main arrow in front
+    token.addChildAt(backArrow, 0);  // Rear arrow goes behind
+    token.addChild(mainArrow);        // Main arrow goes on top
 
     token.directionIndicator = mainArrow;
     token.rearIndicator = backArrow;
@@ -308,7 +299,7 @@ Hooks.on("preCreateActor", (actor, data, options, userId) => {
 Hooks.on("updateActor", async (actor, updateData, options, userId) => {
     if (actor.type !== "steamjack") return;
 
-    // Checa se chassisSize foi alterado
+    // Check whether chassisSize changed
     const newSize = foundry.utils.getProperty(updateData, "system.chassisSize");
     if (!newSize) return;
 
@@ -318,7 +309,7 @@ Hooks.on("updateActor", async (actor, updateData, options, userId) => {
         "prototypeToken.width": size,
         "prototypeToken.height": size,
     });
-    // Atualiza tokens ativos no canvas
+    // Update the active tokens on the canvas
     const tokensToUpdate = canvas.tokens.placeables.filter(t => t.actor?.id === actor.id);
 
     for (const token of tokensToUpdate) {
@@ -355,21 +346,21 @@ Hooks.on("updateCombat", (combat, changed) => {
         addFocus(actor);
     }
 
-    // 4) Atualize para a próxima vez
+    // Remember the turn for the next update
     _lastTurnIndex = turnIndex;
 });
 
 
 Hooks.on("renderChatMessage", (message, html, data) => {
 
-    // Botão de Ataque
+    // Attack button
     html.find(".attack-roll").click(event => handleAttackRoll(event, message));
 
 
-    // Botão de Dano
+    // Damage button
     html.find(".damage-roll").click(event => handleDamageRoll(event, message));
 
-    // Botão de Aplicar Dano
+    // Apply damage button
     html.find(".apply-damage").click(async ev => {
         ev.preventDefault();
         const targetId = ev.currentTarget.dataset.targetId;
@@ -539,7 +530,7 @@ class IKRPGBaseSheet extends ActorSheet {
             btn.text(newVal ? game.i18n.localize("IKRPG.Table.Header.HideSkills") : game.i18n.localize("IKRPG.Table.Header.ShowSkills"));
         });
 
-        // Rolar atributos
+        // Roll attributes
         html.find(".roll-attr").click(async ev => {
             // Ignores clicks from input
             if (ev.target.tagName.toLowerCase() === "input") return;
@@ -562,7 +553,7 @@ class IKRPGBaseSheet extends ActorSheet {
             });
         });
 
-        // Rolar perícias
+        // Roll skills
         html.find(".roll-skill").click(async ev => {
             ev.preventDefault();
             const idx = Number(ev.currentTarget.dataset.idx);
@@ -624,7 +615,7 @@ class IKRPGBaseSheet extends ActorSheet {
                 tags: game.i18n.format("IKRPG.Table.Header.Tags"),
                 effectiveRange: game.i18n.format("IKRPG.Table.Header.EffectiveRange"),
                 extremeRange: game.i18n.format("IKRPG.Table.Header.ExtremeRange"),
-                AOE: game.i18n.format("IKRPG.Table.Header.AOE"),
+                AOE: game.i18n.format("IKRPG.Table.Header.AoE"),
                 ammo: game.i18n.format("IKRPG.Table.Header.Ammo"),
                 upkeep: game.i18n.format("IKRPG.Table.Header.Upkeep"),
                 offensive: game.i18n.format("IKRPG.Table.Header.Offensive"),
@@ -657,21 +648,21 @@ class IKRPGBaseSheet extends ActorSheet {
             const itemId = li.dataset.itemId;
             const item = this.actor.items.get(itemId);
 
-            // Cria o diálogo de confirmação
+            // Confirmation dialog
             new Dialog({
-                title: "Confirmar Exclusão",
-                content: `<p>Deseja realmente excluir <strong>${item.name}</strong>?</p>`,
+                title: game.i18n.localize("IKRPG.Dialog.DeleteItem.Title"),
+                content: `<p>${game.i18n.format("IKRPG.Dialog.DeleteItem.Content", {name: item.name})}</p>`,
                 buttons: {
                     yes: {
                         icon: "<i class='fas fa-trash'></i>",
-                        label: "Excluir",
+                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Confirm"),
                         callback: () => {
                             this.actor.deleteEmbeddedDocuments("Item", [itemId]);
                         }
                     },
                     no: {
                         icon: "<i class='fas fa-times'></i>",
-                        label: "Cancelar"
+                        label: game.i18n.localize("IKRPG.Dialog.DeleteItem.Cancel")
                     }
                 },
                 default: "no"
@@ -748,7 +739,7 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
         html.find(".skills-wrapper").toggleClass("skill-show-all", showAll);
         html.find(".toggle-zero-skills").text(showAll ? game.i18n.localize("IKRPG.Table.Header.HideSkills") : game.i18n.localize("IKRPG.Table.Header.ShowSkills"));
 
-        // Editar item
+        // Edit item
         html.find(".item-edit").click(ev => {
             const li = ev.currentTarget.closest(".item");
             const item = this.actor.items.get(li.dataset.itemId);
@@ -758,7 +749,7 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
         html.find(".item-create").click(ev => {
             const type = ev.currentTarget.dataset.type || "equipment";
             const itemData = {
-                name: `Novo ${type}`,
+                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
                 type: type,
                 system: {}
             };
@@ -800,14 +791,14 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         const data = super.getData();
         data.system = this.actor.system;
         data.isSteamjack = this.actor.type === "steamjack";
-        data.items = this.actor.items;  // ← ESSENCIAL
+        data.items = this.actor.items;  // required by the template
         return data;
     }
 
     activateListeners(html) {
         super.activateListeners(html);
 
-        // Editar item
+        // Edit item
         html.find(".item-edit").click(ev => {
             const li = ev.currentTarget.closest(".item");
             const item = this.actor.items.get(li.dataset.itemId);
@@ -818,7 +809,7 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         html.find(".item-create").click(ev => {
             const type = ev.currentTarget.dataset.type || "equipment";
             const itemData = {
-                name: `Novo ${type}`,
+                name: game.i18n.format("IKRPG.Item.New", {type: game.i18n.localize(`TYPES.Item.${type}`)}),
                 type: type,
                 system: {}
             };
@@ -860,7 +851,7 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
 }
 
 // ================================
-// 🧟 FICHA DE NPC
+// 🧟 NPC SHEET
 // ================================
 class IKRPGBasicNPCSheet extends IKRPGBaseSheet {
     static get defaultOptions() {

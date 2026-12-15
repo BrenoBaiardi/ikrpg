@@ -15,28 +15,28 @@ describe("promptBonus", () => {
         ["roll", " 3 ", "2d6+5+2+3"],
         ["boost", "", "3d6kh2+5+2+0"],
         ["close", "", "2d6+5+2"]
-    ])("botão %s com bônus '%s' gera %s", async (button, bonus, formula) => {
+    ])("%s button with bonus '%s' produces %s", async (button, bonus, formula) => {
         env.dialogAnswer = {button, bonus};
         await expect(logic.promptBonus("5+2")).resolves.toBe(formula);
     });
 });
 
 describe("handleAttackRoll", () => {
-    test("arma: soma atributo, perícia e modificador e publica o resultado por alvo", async () => {
+    test("weapon: adds attribute, skill and modifier and posts the result per target", async () => {
         const actor = env.createActor({system: {militarySkills: [{name: "Sword", attr: "PRW", level: 2}]}});
-        env.createItem(actor, {id: "w", name: "Espada", type: "meleeWeapon", system: {skill: "Sword", attackMod: 1}});
-        game.user.targets = new Set([target("Alvo A", 12), target("Alvo B", 14)]);
+        env.createItem(actor, {id: "w", name: "Sword blade", type: "meleeWeapon", system: {skill: "Sword", attackMod: 1}});
+        game.user.targets = new Set([target("Target A", 12), target("Target B", 14)]);
         env.rollTotals = [13];
 
         await logic.handleAttackRoll(clickEvent({itemId: "w"}), speakerOf(actor));
 
         expect(env.rolls.map(r => r.formula)).toEqual(["2d6+4 + 2 + 1+0"]);
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toContain("✅ Hit! </strong> Contra Alvo A: DEF 12");
-        expect(env.messages[1].content).toContain("❌ Miss! </strong> Contra Alvo B: DEF 14");
+        expect(env.messages[1].content).toContain("✅ Hit! </strong> vs Target A: DEF 12");
+        expect(env.messages[1].content).toContain("❌ Miss! </strong> vs Target B: DEF 14");
     });
 
-    test("sem alvos publica só a rolagem", async () => {
+    test("without targets posts only the roll", async () => {
         const actor = env.createActor();
         env.createItem(actor, {id: "s", type: "spell"});
         env.rollTotals = [9];
@@ -48,9 +48,9 @@ describe("handleAttackRoll", () => {
     });
 
     test.each([
-        ["ator", {speaker: {actor: "nao-existe"}}, "Actor does not exist."],
+        ["actor", {speaker: {actor: "missing"}}, "Actor does not exist."],
         ["item", null, "Item does not exist."]
-    ])("avisa quando falta o %s e não rola", async (_, message, warning) => {
+    ])("warns when the %s is missing and does not roll", async (_, message, warning) => {
         const actor = env.createActor();
         await logic.handleAttackRoll(clickEvent({itemId: "x"}), message ?? speakerOf(actor));
         expect(ui.notifications.warn).toHaveBeenCalledWith(warning);
@@ -63,7 +63,7 @@ describe("handleDamageRoll", () => {
         ["meleeWeapon", "2d6+3 + 5+0"],
         ["rangedWeapon", "2d6+3+0"],
         ["spell", "2d6+3+0"]
-    ])("%s usa a fórmula %s", async (type, formula) => {
+    ])("%s uses the formula %s", async (type, formula) => {
         const actor = env.createActor();
         env.createItem(actor, {id: "i", type, system: {pow: 3}});
         env.rollTotals = [11];
@@ -74,7 +74,7 @@ describe("handleDamageRoll", () => {
         expect(env.messages).toHaveLength(1);
     });
 
-    test("outro tipo de item rola 2d6 sem abrir o diálogo", async () => {
+    test("other item types roll 2d6 without opening the dialog", async () => {
         const actor = env.createActor();
         env.createItem(actor, {id: "i", type: "equipment"});
         env.rollTotals = [7];
@@ -85,7 +85,7 @@ describe("handleDamageRoll", () => {
         expect(env.dialogs).toHaveLength(0);
     });
 
-    test("com alvos oferece um botão de aplicar dano para cada um", async () => {
+    test("with targets offers an apply damage button for each one", async () => {
         const actor = env.createActor();
         env.createItem(actor, {id: "i", type: "rangedWeapon", system: {pow: 10}});
         game.user.targets = new Set([target("A", 10, "tA"), target("B", 10, "tB")]);
@@ -100,7 +100,7 @@ describe("handleDamageRoll", () => {
 });
 
 describe("handleItemRoll", () => {
-    test("publica o card com os botões de ataque e dano", async () => {
+    test("posts the card with attack and damage buttons", async () => {
         const actor = env.createActor();
         const item = env.createItem(actor, {id: "i", name: "Rifle"});
 
@@ -113,21 +113,21 @@ describe("handleItemRoll", () => {
 });
 
 describe("handleSpellRoll", () => {
-    const spell = (actor, system) => env.createItem(actor, {name: "Raio", type: "spell", system});
+    const spell = (actor, system) => env.createItem(actor, {name: "Bolt", type: "spell", system});
 
-    test("foco suficiente: publica o card ofensivo, avisa o gasto e desconta", async () => {
+    test("enough focus: posts the offensive card, announces the cost and subtracts it", async () => {
         const actor = env.createActor({system: {focus: {enabled: true, value: 4}}});
 
         await logic.handleSpellRoll(spell(actor, {cost: 3, offensive: true}), actor);
         await env.flush();
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[0].content).toContain("Casting -> Raio");
+        expect(env.messages[0].content).toContain("Casting -> Bolt");
         expect(env.messages[1].content).toContain("spent <strong>3</strong> Focus");
         expect(actor.system.focus.value).toBe(1);
     });
 
-    test("foco insuficiente: só avisa", async () => {
+    test("not enough focus: only warns", async () => {
         const actor = env.createActor({system: {focus: {enabled: true, value: 1}}});
 
         await logic.handleSpellRoll(spell(actor, {cost: 3, offensive: true}), actor);
@@ -138,7 +138,7 @@ describe("handleSpellRoll", () => {
         expect(ui.notifications.warn).toHaveBeenCalledWith("Not enough Focus to cast the spell!");
     });
 
-    test("fadiga: feitiço não ofensivo só registra o custo", async () => {
+    test("fatigue: non-offensive spell only records the cost", async () => {
         const actor = env.createActor({system: {fatigue: {enabled: true, value: 0}}});
 
         await logic.handleSpellRoll(spell(actor, {cost: 2, offensive: false}), actor);
@@ -149,7 +149,7 @@ describe("handleSpellRoll", () => {
         expect(actor.system.fatigue.value).toBe(2);
     });
 
-    test("sem foco nem fadiga não faz nada", async () => {
+    test("without focus or fatigue does nothing", async () => {
         const actor = env.createActor();
         await logic.handleSpellRoll(spell(actor, {cost: 1, offensive: true}), actor);
         expect(env.messages).toHaveLength(0);

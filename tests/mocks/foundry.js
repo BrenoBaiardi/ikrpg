@@ -1,13 +1,13 @@
-// Dublê mínimo das APIs do Foundry usadas por src/ikrpg.js e src/logic.js.
+// Minimal fake of the Foundry APIs used by src/ikrpg.js and src/logic.js.
 //
-// Regras para manter o dublê confiável:
-//  1. Só existe aqui o que o código usa, com o formato conferido no Foundry 14.365.
-//  2. O que não existe no Foundry não existe aqui (CONFIG.Grid, CONFIG.token,
-//     effect.data, token.toggleEffect), para o erro real aparecer no teste.
-//  3. Dados não são sorteados: cada teste informa o total de cada rolagem.
+// Rules that keep the fake trustworthy:
+//  1. It only contains what the code uses, shaped as checked on Foundry 14.365.
+//  2. What does not exist in Foundry does not exist here (CONFIG.Grid, CONFIG.token,
+//     effect.data, token.toggleEffect), so the real error shows up in the tests.
+//  3. Dice are never random: each test provides the total of every roll.
 //
-// Ele NÃO prova que o sistema funciona no Foundry. Só fixa o que o nosso código
-// pede ao Foundry. Renderização, permissões e validação completa exigem o jogo.
+// It does NOT prove the system works in Foundry. It only pins what our code asks
+// Foundry to do. Rendering, permissions and full validation need the game.
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -30,11 +30,11 @@ const getPath = (object, path) => path.split(".").reduce((node, key) => node?.[k
 function installFoundry() {
     const env = {
         hooks: {},
-        messages: [],      // tudo que foi para o chat
-        rolls: [],         // toda rolagem criada
-        rollTotals: [],    // totais que as próximas rolagens vão devolver
+        messages: [],      // everything sent to the chat
+        rolls: [],         // every roll created
+        rollTotals: [],    // totals the next rolls will return
         dialogs: [],
-        dialogAnswer: {button: "roll", bonus: ""}, // null deixa o diálogo aberto
+        dialogAnswer: {button: "roll", bonus: ""}, // null leaves the dialog open
         sheets: {actor: [], item: []},
         actors: new Map(),
         flush
@@ -78,7 +78,7 @@ function installFoundry() {
         }
 
         async evaluate() {
-            if (!env.rollTotals.length) throw new Error(`Teste não definiu o total da rolagem "${this.formula}"`);
+            if (!env.rollTotals.length) throw new Error(`The test did not set a total for the roll "${this.formula}"`);
             this.total = env.rollTotals.shift();
             return this;
         }
@@ -131,7 +131,7 @@ function installFoundry() {
     global.Actors = sheetRegistry(env.sheets.actor);
     global.Items = sheetRegistry(env.sheets.item);
 
-    // Só o necessário para os hooks; a HUD e as fichas não são cobertas aqui.
+    // Only what the hooks need; the HUD and the sheets are not covered here.
     global.$ = jest.fn(() => ({remove: jest.fn()}));
 
     env.createActor = (overrides = {}) => createActor(env, overrides);
@@ -149,8 +149,8 @@ function installFoundry() {
     return env;
 }
 
-/** Ator com o mesmo formato de `system` do template.json. */
-function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character", name = "Ator", system = {}} = {}) {
+/** Actor with the same `system` shape as template.json. */
+function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character", name = "Actor", system = {}} = {}) {
     const actor = {
         id,
         type,
@@ -169,12 +169,12 @@ function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character
         items: new Collection(),
         effects: new Collection(),
         update: jest.fn(async changes => {
-            // No Foundry o valor só muda depois da resposta do servidor.
+            // In Foundry the value only changes after the server responds.
             await Promise.resolve();
             for (const [path, value] of Object.entries(changes)) setPath(actor, path, value);
         }),
         createEmbeddedDocuments: jest.fn(async (documentName, list) => {
-            // Na v14 o campo `name` do ActiveEffect é obrigatório.
+            // On v14 the ActiveEffect `name` field is required.
             if (documentName === "ActiveEffect" && list.some(data => !data.name)) {
                 throw new Error("ActiveEffect validation error: name may not be undefined");
             }
@@ -188,7 +188,7 @@ function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character
     return actor;
 }
 
-/** Evento de clique num botão de card do chat. */
+/** Click event on a chat card button. */
 const clickEvent = dataset => ({preventDefault: jest.fn(), currentTarget: {dataset}});
 
 module.exports = {installFoundry, clickEvent};

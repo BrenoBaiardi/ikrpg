@@ -17,7 +17,7 @@ This system aims to provide a structured and automated experience for campaigns 
 - Automatic dice rolls using 2d6 + modifiers
 - Attribute-driven derived values (like HP, DEF, ARM)
 - Fully customizable skill system with fixed skill names and editable attributes/levels
-- Categorized inventory management with dynamic weapon rolls
+- Categorized inventory management with weapon rolls
 - Support for actor types: Character, NPC, Steamjack
 
 ---
@@ -50,7 +50,7 @@ This system aims to provide a structured and automated experience for campaigns 
 ### Inventory & Combat
 - **Dynamic Inventory:** melee weapons, ranged weapons, armor, equipment tabs
 - Weapon entries allow customizable tags (e.g., "fire", "magical", "slashing")
-- **Weapon Rolls:** tag-driven rolls and attack/damage buttons in chat
+- **Weapon Rolls:** attack and damage buttons in chat
 - **Armor Integration:** equipped armor modifies DEF, ARM, and MOVE
 
   <p align="center">
@@ -65,16 +65,16 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### Steamjack Support
 - Dedicated actor type and sheet
-- Fields: chassis, fuel, cortex, imprint, damage grid, etc.
+- Fields: chassis, cortex, imprint, height, weight, etc.
 - Chassis selector (Light/Heavy) changes token size in real time
-- Tokens display front/rear directional arrows
+- All tokens display front/rear directional arrows
 - Automated token size according to jack chassis type (light/heavy)
 
 ### 🪄 Spell Management
 - Full support for `spell` items with fields: **COST**, **RNG**, **POW**, **UPKEEP**, **OFFENSIVE**, **AoE**, **description**
-- 🎲 Spell-roll button rolls `2d6 + POW` in chat, tagged with spell name
+- 🎲 Offensive spells post a chat card with Attack (`2d6 + ARC`) and Damage (`2d6 + POW`) buttons
 - “New Spell” button to create and manage spell items
-- Isolated spell-sheet template for editing spells
+- Spells are edited in the shared item sheet
 - Automations for Fatigue (Will-Weavers) and Focus (Focusers) management
 
 ### 🛡 Optional Fatigue & Focus
@@ -82,7 +82,7 @@ This system aims to provide a structured and automated experience for campaigns 
 - Numeric **value** and **max** fields appear only if enabled
 - Automatic regeneration at start of character’s turn in combat.
   - Subtracts ARC from current Fatigue (never below 0)
-  - Adds ARC To current Focus, and set to 0 at turn end.
+  - Sets current Focus to ARC, and back to 0 at turn end.
 - **Fatigue Roll** when spending beyond ARC:
   - As soon as you exceed ARC, rolls **2d6** vs your current Fatigue points
   - On failure: actor is marked **Exhausted**.
@@ -90,7 +90,6 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### ⚙️ Other Improvements
 - **Deletion Confirmation:** dialogs before deleting any item
-- **Scoped CSS:** styles limited to `form.ikrpg.sheet.actor` and `form.ikrpg.sheet.item`
 - **Unit Tests with Jest:** coverage for core logic (attacks, spells, damage, fatigue regen)
 
 ---
@@ -99,7 +98,7 @@ This system aims to provide a structured and automated experience for campaigns 
 
 - **Supported languages:** pt-BR and en
 - Open to addition of new json files for new languages. (not planned)
-- Lots of strings still pending to be translated. Expect a few portuguese lines/words.
+- Some strings are still not translated. Expect a few English lines in chat and dialogs.
 
 ---
 

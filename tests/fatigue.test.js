@@ -12,16 +12,16 @@ beforeEach(() => {
     });
 });
 
-// ARC 8, máximo 16
+// ARC 8, maximum 16
 const willWeaver = (value, enabled = true) => env.createActor({
     system: {secondaryAttributes: {ARC: 8}, fatigue: {enabled, value, max: 16}}
 });
 
 describe("increaseFatigue", () => {
     test.each([
-        ["até o ARC", 4, 2, 6],
-        ["acima do máximo", 16, 1, 17]
-    ])("%s: grava o valor sem rolar", async (_, value, cost, expected) => {
+        ["up to ARC", 4, 2, 6],
+        ["above the maximum", 16, 1, 17]
+    ])("%s: stores the value without rolling", async (_, value, cost, expected) => {
         const actor = willWeaver(value);
         jest.spyOn(console, "log").mockImplementation(() => {});
 
@@ -33,7 +33,7 @@ describe("increaseFatigue", () => {
         console.log.mockRestore();
     });
 
-    test("BUG atual: não rola no uso que ultrapassa o ARC", async () => {
+    test("CURRENT BUG: does not roll on the use that exceeds ARC", async () => {
         const actor = willWeaver(8);
         await logic.increaseFatigue(actor, 1);
         await env.flush();
@@ -42,9 +42,9 @@ describe("increaseFatigue", () => {
         expect(env.rolls).toHaveLength(0);
     });
 
-    test("BUG atual: quando rola, compara com a fadiga anterior ao custo", async () => {
+    test("CURRENT BUG: when it rolls, compares against the fatigue before the cost", async () => {
         const actor = willWeaver(10);
-        env.rollTotals = [10]; // passa contra 10; falharia contra o novo valor, 12
+        env.rollTotals = [10]; // passes against 10; would fail against the new value, 12
 
         await logic.increaseFatigue(actor, 2);
         await env.flush();
@@ -54,7 +54,7 @@ describe("increaseFatigue", () => {
         expect(actor.system.fatigue.value).toBe(12);
     });
 
-    test("fadiga desabilitada não altera nada", async () => {
+    test("disabled fatigue changes nothing", async () => {
         const actor = willWeaver(10, false);
         await logic.increaseFatigue(actor, 2);
         expect(actor.update).not.toHaveBeenCalled();
@@ -62,12 +62,12 @@ describe("increaseFatigue", () => {
 });
 
 describe("fatigueRoll", () => {
-    test("não rola se a fadiga não passou do ARC", async () => {
+    test("does not roll if fatigue has not exceeded ARC", async () => {
         await logic.fatigueRoll(willWeaver(8));
         expect(env.rolls).toHaveLength(0);
     });
 
-    test("total igual à fadiga é sucesso", async () => {
+    test("total equal to fatigue is a success", async () => {
         const actor = willWeaver(10);
         env.rollTotals = [10];
 
@@ -78,9 +78,9 @@ describe("fatigueRoll", () => {
         expect(actor.update).not.toHaveBeenCalled();
     });
 
-    test("total menor que a fadiga marca exaustão e tenta criar o efeito", async () => {
+    test("total below fatigue marks exhaustion and tries to create the effect", async () => {
         const actor = willWeaver(14);
-        // A rejeição do efeito é testada abaixo; aqui só registramos o pedido.
+        // The effect rejection is tested below; here we only record the request.
         actor.createEmbeddedDocuments.mockResolvedValue([]);
         env.rollTotals = [12];
 
@@ -92,15 +92,15 @@ describe("fatigueRoll", () => {
         expect(actor.createEmbeddedDocuments).toHaveBeenCalledWith("ActiveEffect", [expect.any(Object)]);
     });
 
-    test("BUG atual: a mensagem da rolagem sai sem o ator", async () => {
+    test("CURRENT BUG: the roll message is sent without the actor", async () => {
         env.rollTotals = [10];
         await logic.fatigueRoll(willWeaver(10));
         expect(env.messages[0].speaker).toEqual({actor: undefined});
     });
 });
 
-describe("applyExhaustedStatus na v14", () => {
-    test("BUG atual: efeito sem `name` é rejeitado e não há ícone", async () => {
+describe("applyExhaustedStatus on v14", () => {
+    test("CURRENT BUG: effect without `name` is rejected and there is no icon", async () => {
         const actor = willWeaver(14);
 
         await expect(logic.applyExhaustedStatus(actor)).rejects.toThrow("name may not be undefined");
@@ -115,9 +115,9 @@ describe("applyExhaustedStatus na v14", () => {
         });
     });
 
-    test("BUG atual: ator com qualquer efeito lança TypeError (effect.data não existe)", async () => {
+    test("CURRENT BUG: actor with any effect throws TypeError (effect.data does not exist)", async () => {
         const actor = willWeaver(14);
-        actor.effects.set("e1", {id: "e1", name: "Outro", flags: {}, statuses: new Set()});
+        actor.effects.set("e1", {id: "e1", name: "Other", flags: {}, statuses: new Set()});
 
         await expect(logic.applyExhaustedStatus(actor)).rejects.toThrow(TypeError);
         expect(actor.createEmbeddedDocuments).not.toHaveBeenCalled();

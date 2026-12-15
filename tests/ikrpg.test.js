@@ -17,7 +17,7 @@ import {
     useFocus,
 } from "../src/logic.js";
 
-// Simula o objeto global ui
+// Fake global ui object
 global.ui = {
     notifications: {
         warn: jest.fn()
@@ -158,7 +158,7 @@ describe("findMilitarySkill", () => {
     let mockWarn;
 
     beforeEach(() => {
-        // Mock do sistema de notificações do Foundry
+        // Mock of the Foundry notification system
         mockWarn = jest.fn();
         global.ui = {
             notifications: {
@@ -229,7 +229,7 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result).toContain('✅ Hit!');
-        expect(result).toContain('Contra Goblin: DEF 10');
+        expect(result).toContain('vs Goblin: DEF 10');
     });
 
     it("should display ✅ Hit! When roll is equal DEF", () => {
@@ -250,7 +250,7 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result).toContain('✅ Hit!');
-        expect(result).toContain('Contra Goblin: DEF 12');
+        expect(result).toContain('vs Goblin: DEF 12');
     });
 
     it("should display ❌ Miss! When roll is bellow DEF", () => {
@@ -271,7 +271,7 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result).toContain('❌ Miss!');
-        expect(result).toContain('Contra Troll: DEF 15');
+        expect(result).toContain('vs Troll: DEF 15');
     });
 
     it("should assume DEF 0 if actor has no derivedAttributes", () => {
@@ -280,7 +280,7 @@ describe("buildHitResult", () => {
                 name: "Espantalho",
                 actor: {
                     system: {
-                        // sem derivedAttributes
+                        // no derivedAttributes
                     }
                 }
             }
@@ -317,8 +317,8 @@ describe("buildHitResult", () => {
 
         const result = buildHitResult(targets, roll);
         expect(result.split("<br>").length).toBe(2);
-        expect(result).toContain("Contra Orc: DEF 12");
-        expect(result).toContain("Contra Elfo: DEF 14");
+        expect(result).toContain("vs Orc: DEF 12");
+        expect(result).toContain("vs Elfo: DEF 14");
     });
 });
 
@@ -347,7 +347,7 @@ describe("getAttackValues", () => {
             const item = {type: "tool"};
             const result = getAttackValues(steamjackActor, item);
             expect(result).toEqual({attr: 0, skill: 0});
-            expect(global.ui.notifications.warn).toHaveBeenCalledWith(expect.stringContaining("Erro: atributo para rolagem não encontrado (esperado MAT ou RAT)."));
+            expect(global.ui.notifications.warn).toHaveBeenCalledWith(expect.stringContaining("Error: attribute for the roll not found (expected MAT or RAT)."));
         });
     });
 
@@ -366,7 +366,7 @@ describe("getAttackValues", () => {
             }
         };
 
-        test("deve permitir uso de secondary attributes", () => {
+        test("should allow secondary attributes", () => {
             const actor = {
                 type: "character",
                 system: {
@@ -383,7 +383,7 @@ describe("getAttackValues", () => {
             expect(result).toEqual({attr: 4, skill: 2});
         });
 
-        test("retorna skill 'undefined' se perícia militar não for encontrada", () => {
+        test("returns skill 'undefined' when the military skill is not found", () => {
 
             const item = {system: {skill: "Inexistente"}, type: "meleeWeapon"};
 
@@ -422,7 +422,7 @@ describe("getAttackValues", () => {
 
             // must warn
             expect(global.ui.notifications.warn).toHaveBeenCalledWith(
-                expect.stringMatching(/Erro: atributo para rolagem não encontrado/)
+                expect.stringMatching(/Error: attribute for the roll not found/)
             );
             // AND return zeroes
             expect(result).toEqual({attr: 0, skill: 0});
@@ -441,24 +441,24 @@ describe("getAttackValues", () => {
             expect(result).toEqual({attr: 2, skill: 0});
         });
 
-        test("Personagem sem ARC definido retorna skill=0 e attr=undefined→0", () => {
+        test("Character without ARC returns skill=0 and attr=undefined→0", () => {
             const actor = {
                 type: "character",
                 system: {
-                    secondaryAttributes: {},  // sem ARC
+                    secondaryAttributes: {},  // no ARC
                 }
             };
             const item = {type: "spell"};
 
             const result = getAttackValues(actor, item);
-            // ARC indefinido acaba virando undefined, mas no uso prático você pode forçar default 0:
+            // A missing ARC ends up undefined, but in practice it can default to 0:
             expect(result.attr).toBe(0);
             expect(result.skill).toBe(0);
         });
     });
 
-    describe("Tipo inválido", () => {
-        test("retorna 0 e emite warning para tipo de ator desconhecido", () => {
+    describe("Invalid type", () => {
+        test("returns 0 and warns for an unknown actor type", () => {
             const actor = {
                 type: "npc",
                 system: {}
@@ -1359,7 +1359,7 @@ describe("damageGrid management", () => {
         });
 
         test("should initialize and return false to grid with empty columns list", () => {
-            const grid = {columns:[]};          // colunas ausentes
+            const grid = {columns:[]};          // missing columns
             expect(updateIsGridDestroyed(grid)).toBe(false);
             // should create 6 default columns
             expect(Array.isArray(grid.columns)).toBe(true);
@@ -1441,7 +1441,7 @@ describe("damageGrid management", () => {
                     { cells: [blankCell()] }
                 ]
             };
-            // não há cells do tipo "Cortex" → vacuamente true
+            // there are no "Cortex" cells → vacuously true
             expect(areAllCellsOfTypeDestroyed(grid, "Cortex")).toBe(false);
         });
         test("should be case-insensitive to check for types", () => {

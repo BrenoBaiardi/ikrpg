@@ -1,6 +1,6 @@
 <form class="ikrpg item-sheet" autocomplete="off">
     <header class="sheet-header">
-        <h1><input name="name" type="text" value="{{item.name}}" placeholder="Nome do Item" style="width:90%" /></h1>
+        <h1><input name="name" type="text" value="{{item.name}}" placeholder='{{t "IKRPG.Sheet.Placeholder.ItemName"}}' style="width:90%" /></h1>
     </header>
 
     <section class="sheet-body" style="padding: 0.5rem;">
@@ -83,7 +83,7 @@
         </div>
         <div class="form-group">
             <label>{{t "IKRPG.Table.Header.AoE"}}</label>
-            <input type="text" name="system.AOE" value="{{system.aoe}}" />
+            <input type="text" name="system.AOE" value="{{system.AOE}}" />
         </div>
         {{/if}}
 

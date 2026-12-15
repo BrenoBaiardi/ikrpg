@@ -23,20 +23,20 @@
     gap: 0.5rem;
     margin-bottom: 0.75rem;
 }
-/* Padroniza inputs */
+/* Standardize inputs */
 .sheet-body .form-group input[type="number"] {
     width: 4ch;
     padding: 0.25rem;
 }
 
-/* Seção de conteúdo rolável */
+/* Scrollable content section */
 .sheet-body, .sheet-items {
     flex: 1;
     overflow-y: auto;
     min-height: 150px;
 }
 
-/* Impede redimensionamento da janela */
+/* Prevent window resizing */
 .window-app.ikrpg.sheet.actor {
     resize: none !important;
     min-width: 850px !important;
@@ -73,14 +73,14 @@ h2, h3 {
     padding: 0.5rem;
 }
 
-/* Agrupa linhas de status em coluna */
+/* Stack status rows in a column */
 .stats-group {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
 }
 
-/* Cada linha com campos lado a lado */
+/* Each row has its fields side by side */
 .hp-row,
 .fatigue-row,
 .focus-row {
@@ -107,7 +107,7 @@ h2, h3 {
     padding: 0.5rem;
 }
 
-/* HP controls: mantém botões + label alinhados */
+/* HP controls: keep buttons and label aligned */
 .editable-group {
     display: flex;
     align-items: center;
@@ -124,7 +124,7 @@ h2, h3 {
     gap: 0.25rem;
 }
 
-/* Inputs curtos para valores até 2 dígitos */
+/* Short inputs for values up to 2 digits */
 .small-field {
     width: 2ch;
     text-align: center;
@@ -228,7 +228,7 @@ form.ikrpg.flexrow {
     flex: 1 1 auto;
 }
 
-/* Barras de rolagem personalizadas */
+/* Custom scrollbars */
 .tabbed-area::-webkit-scrollbar {
     width: 8px;
 }
@@ -256,13 +256,13 @@ form.ikrpg.flexrow {
     border-radius: 0.5rem;
 }
 
-/* Container dos botões */
+/* Button container */
 td.action-buttons {
     width: 80px;
     padding: 2px;
 }
 
-/* Grupo de botões */
+/* Button group */
 .button-group {
     display: flex;
     gap: 4px;
@@ -270,7 +270,7 @@ td.action-buttons {
     align-items: center;
 }
 
-/* Estilo base dos botões */
+/* Base button style */
 .button-group button {
     width: 24px;
     height: 24px;
@@ -286,18 +286,18 @@ td.action-buttons {
     justify-content: center;
 }
 
-/* Efeitos de hover */
+/* Hover effects */
 .button-group button:hover {
     background: #e0e0e0;
 }
 
-/* Estilo específico para o botão de deletar */
+/* Delete button style */
 .button-group button.trash-button {
     color: #d32f2f;
     border-color: #ffcdd2;
 }
 
-/* Estilo específico para o botão de editar */
+/* Edit button style */
 .button-group button.edit-button {
     color: #1976d2;
     border-color: #bbdefb;
@@ -339,27 +339,27 @@ button.dice-button {
     line-height: 1;
 }
 
-/* Efeito hover para feedback visual */
+/* Hover effect for visual feedback */
 button.dice-button:hover {
     background: #e0e0e0 !important;
     transform: scale(1.05);
     transition: all 0.2s ease;
 }
 
-/* Efeito quando pressionado */
+/* Pressed effect */
 button.dice-button:active {
     transform: scale(0.95);
     box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.2);
 }
 
-/* Tabelas responsivas */
+/* Responsive tables */
 .item-table, .skills-table {
     width: 100% !important;
     max-width: 100%;
     table-layout: fixed;
 }
 
-/* Larguras otimizadas para colunas */
+/* Column widths */
 .item-table th.col-pow,
 .item-table td:nth-child(4) { /* POW */
     width: 50px;
@@ -435,14 +435,14 @@ th.col-lvl {
     min-width: 80px;
 }
 
-/* Garante alinhamento consistente */
+/* Keep alignment consistent */
 .item-table td[class*="col-"],
 .item-table th[class*="col-"] {
     text-align: center;
     padding: 4px 2px;
 }
 
-/* Ajuste para conteúdo numérico */
+/* Adjustment for numeric content */
 .item-table td:nth-child(4),
 .item-table td:nth-child(5) {
     font-family: monospace;

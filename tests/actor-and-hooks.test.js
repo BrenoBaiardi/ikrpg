@@ -4,18 +4,18 @@ let env;
 let IKRPGActor;
 
 beforeEach(() => {
-    jest.resetModules(); // zera o _lastTurnIndex global entre os testes
+    jest.resetModules(); // resets the global _lastTurnIndex between tests
     env = installFoundry();
     require("../src/ikrpg.js");
     env.callHook("init");
     IKRPGActor = CONFIG.Actor.documentClass;
 });
 
-/** Instância real de IKRPGActor com os dados do ator de teste. */
+/** A real IKRPGActor instance with the test actor data. */
 const asActor = data => Object.assign(new IKRPGActor(), data);
 
 describe("IKRPGActor", () => {
-    test("prepareData calcula HP, máximos, derivados e movimento com armadura equipada", () => {
+    test("prepareData computes HP, maximums, derived values and movement with equipped armor", () => {
         const data = env.createActor({system: {fatigue: {enabled: true}, focus: {enabled: true}}});
         env.createItem(data, {type: "armor", system: {isEquipped: true, armorBonus: 5, defPenalty: -2, spdPenalty: -1}});
         env.createItem(data, {type: "armor", system: {isEquipped: false, armorBonus: 9, defPenalty: -9, spdPenalty: -9}});
@@ -31,14 +31,14 @@ describe("IKRPGActor", () => {
         expect(actor.getRollData().init).toBe(13);
     });
 
-    test.each(["npc", "steamjack"])("BUG atual: %s não recebe nenhum cálculo", type => {
+    test.each(["npc", "steamjack"])("CURRENT BUG: %s gets no calculations", type => {
         const actor = asActor(env.createActor({type}));
         const before = JSON.stringify(actor.system);
         actor.prepareData();
         expect(JSON.stringify(actor.system)).toBe(before);
     });
 
-    test("applyDamage desconta ARM, atualiza o HP e publica no chat", () => {
+    test("applyDamage subtracts ARM, updates HP and posts to chat", () => {
         const actor = asActor(env.createActor());
 
         const result = actor.applyDamage(9);
@@ -49,7 +49,7 @@ describe("IKRPGActor", () => {
     });
 });
 
-describe("turnos de combate", () => {
+describe("combat turns", () => {
     const fighter = () => env.createActor({system: {
         fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: 1}
     }});
@@ -59,7 +59,7 @@ describe("turnos de combate", () => {
         await env.flush();
     };
 
-    test("início do turno recupera ARC de fadiga e enche o foco", async () => {
+    test("turn start recovers ARC fatigue and fills focus", async () => {
         const actor = fighter();
         await turn({turns: [{actor}]}, 0);
 
@@ -67,7 +67,7 @@ describe("turnos de combate", () => {
         expect(actor.system.focus.value).toBe(4);
     });
 
-    test("turno seguinte zera o foco de quem terminou", async () => {
+    test("next turn clears the focus of who just finished", async () => {
         const first = fighter();
         const second = fighter();
         const combat = {turns: [{actor: first}, {actor: second}]};
@@ -79,12 +79,12 @@ describe("turnos de combate", () => {
         expect(second.system.focus.value).toBe(4);
     });
 
-    test("mudança sem `turn` é ignorada", () => {
+    test("change without `turn` is ignored", () => {
         env.callHook("updateCombat", {turns: []}, {round: 2});
         expect(env.messages).toHaveLength(0);
     });
 
-    test("BUG atual: npc no turno não altera recursos", async () => {
+    test("CURRENT BUG: npc turn does not change resources", async () => {
         const actor = env.createActor({type: "npc", system: {focus: {enabled: true, value: 1}}});
         await turn({turns: [{actor}]}, 0);
         expect(actor.update).not.toHaveBeenCalled();
@@ -98,21 +98,21 @@ describe("preCreateActor", () => {
         return actor.updateSource.mock.calls[0][0].prototypeToken;
     };
 
-    test("character: token vinculado com barra de HP", () => {
+    test("character: linked token with HP bar", () => {
         expect(create("character")).toEqual({bar1: {attribute: "hp"}, actorLink: true, displayName: 30, displayBars: 40});
     });
 
-    test("npc: token não vinculado", () => {
+    test("npc: unlinked token", () => {
         expect(create("npc")).toEqual({bar1: {attribute: "hp"}, actorLink: false});
     });
 
-    test.each([[undefined, 2], ["light", 2], ["heavy", 3]])("steamjack %s ocupa %i casas", (chassisSize, size) => {
+    test.each([[undefined, 2], ["light", 2], ["heavy", 3]])("steamjack %s takes %i squares", (chassisSize, size) => {
         expect(create("steamjack", {chassisSize})).toMatchObject({width: size, height: size});
     });
 });
 
 describe("updateActor", () => {
-    test("mudar o chassi do steamjack redimensiona o ator e os tokens", async () => {
+    test("changing the steamjack chassis resizes the actor and its tokens", async () => {
         const actor = env.createActor({type: "steamjack"});
         const token = env.createToken("t", actor);
 
@@ -123,7 +123,7 @@ describe("updateActor", () => {
     });
 });
 
-describe("botões do chat", () => {
+describe("chat buttons", () => {
     function render() {
         const handlers = {};
         const html = {find: selector => ({click: fn => { handlers[selector] = fn; }})};
@@ -131,14 +131,14 @@ describe("botões do chat", () => {
         return handlers;
     }
 
-    test("liga os três botões", () => {
+    test("binds the three buttons", () => {
         expect(Object.keys(render())).toEqual([".attack-roll", ".damage-roll", ".apply-damage"]);
     });
 
     test.each([
         [".attack-roll", "IKRPG.Chat.Attack.Result"],
         [".damage-roll", "IKRPG.Chat.Damage.Description"]
-    ])("o botão %s faz a rolagem correspondente", async (selector, flavor) => {
+    ])("the %s button makes the matching roll", async (selector, flavor) => {
         const actor = env.createActor();
         env.createItem(actor, {id: "s", type: "spell"});
         env.rollTotals = [9];
@@ -152,14 +152,14 @@ describe("botões do chat", () => {
         expect(env.messages[0].flavor).toContain(flavor);
     });
 
-    test("aplicar dano chama o ator do token alvo", async () => {
+    test("apply damage calls the target token actor", async () => {
         const actor = {applyDamage: jest.fn()};
         env.createToken("t", actor);
         await render()[".apply-damage"](clickEvent({targetId: "t", damage: "12"}));
         expect(actor.applyDamage).toHaveBeenCalledWith(12);
     });
 
-    test("alvo inexistente mostra erro", async () => {
+    test("missing target shows an error", async () => {
         await render()[".apply-damage"](clickEvent({targetId: "x", damage: "1"}));
         expect(ui.notifications.error).toHaveBeenCalledWith("Target not found!");
     });
