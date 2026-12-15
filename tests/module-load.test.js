@@ -44,7 +44,7 @@ describe("loading src/ikrpg.js", () => {
         load();
         expect(Object.keys(env.hooks).sort()).toEqual([
             "controlToken", "init", "preCreateActor", "refreshToken",
-            "renderChatMessage", "updateActor", "updateCombat", "updateToken"
+            "renderChatMessageHTML", "updateActor", "updateCombat", "updateToken"
         ]);
     });
 

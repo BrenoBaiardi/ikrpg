@@ -338,17 +338,20 @@ Hooks.on("updateCombat", (combat, changed) => {
 });
 
 
-Hooks.on("renderChatMessage", (message, html, data) => {
+// `html` is an HTMLElement since v13 (the old renderChatMessage hook passed jQuery)
+Hooks.on("renderChatMessageHTML", (message, html, data) => {
+    const onClick = (selector, handler) => {
+        html.querySelectorAll(selector).forEach(element => element.addEventListener("click", handler));
+    };
 
     // Attack button
-    html.find(".attack-roll").click(event => handleAttackRoll(event, message));
-
+    onClick(".attack-roll", event => handleAttackRoll(event, message));
 
     // Damage button
-    html.find(".damage-roll").click(event => handleDamageRoll(event, message));
+    onClick(".damage-roll", event => handleDamageRoll(event, message));
 
     // Apply damage button
-    html.find(".apply-damage").click(async ev => {
+    onClick(".apply-damage", async ev => {
         ev.preventDefault();
         const targetId = ev.currentTarget.dataset.targetId;
         const damage = Number(ev.currentTarget.dataset.damage);

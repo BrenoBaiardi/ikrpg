@@ -139,15 +139,27 @@ describe("updateActor", () => {
 });
 
 describe("chat buttons", () => {
-    function render() {
+    /** A chat message element with one fake button for each selector the hook looks for. */
+    function render(speaker = {}) {
         const handlers = {};
-        const html = {find: selector => ({click: fn => { handlers[selector] = fn; }})};
-        env.callHook("renderChatMessage", {speaker: {}}, html, {});
+        const html = {querySelectorAll: selector => [{addEventListener: (type, fn) => { handlers[selector] = {type, fn}; }}]};
+        env.callHook("renderChatMessageHTML", {speaker}, html, {});
         return handlers;
     }
+    const click = (handlers, selector, dataset) => handlers[selector].fn(clickEvent(dataset));
 
-    test("binds the three buttons", () => {
-        expect(Object.keys(render())).toEqual([".attack-roll", ".damage-roll", ".apply-damage"]);
+    test("the old jQuery hook is no longer used", () => {
+        expect(env.hooks.renderChatMessage).toBeUndefined();
+    });
+
+    test("binds the three buttons to the click event", () => {
+        const handlers = render();
+        expect(Object.keys(handlers)).toEqual([".attack-roll", ".damage-roll", ".apply-damage"]);
+        expect(Object.values(handlers).map(h => h.type)).toEqual(["click", "click", "click"]);
+    });
+
+    test("an element without those buttons binds nothing", () => {
+        expect(() => env.callHook("renderChatMessageHTML", {speaker: {}}, {querySelectorAll: () => []}, {})).not.toThrow();
     });
 
     test.each([
@@ -157,11 +169,8 @@ describe("chat buttons", () => {
         const actor = env.createActor();
         env.createItem(actor, {id: "s", type: "spell"});
         env.rollTotals = [9];
-        let handler;
-        const html = {find: found => ({click: fn => { if (found === selector) handler = fn; }})};
-        env.callHook("renderChatMessage", {speaker: {actor: actor.id}}, html, {});
 
-        handler(clickEvent({itemId: "s"}));
+        click(render({actor: actor.id}), selector, {itemId: "s"});
         await env.flush();
 
         expect(env.messages[0].flavor).toContain(flavor);
@@ -170,12 +179,12 @@ describe("chat buttons", () => {
     test("apply damage calls the target token actor", async () => {
         const actor = {applyDamage: jest.fn()};
         env.createToken("t", actor);
-        await render()[".apply-damage"](clickEvent({targetId: "t", damage: "12"}));
+        await click(render(), ".apply-damage", {targetId: "t", damage: "12"});
         expect(actor.applyDamage).toHaveBeenCalledWith(12);
     });
 
     test("missing target shows an error", async () => {
-        await render()[".apply-damage"](clickEvent({targetId: "x", damage: "1"}));
+        await click(render(), ".apply-damage", {targetId: "x", damage: "1"});
         expect(ui.notifications.error).toHaveBeenCalledWith("Target not found!");
     });
 });
