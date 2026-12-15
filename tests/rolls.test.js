@@ -156,3 +156,54 @@ describe("handleSpellRoll", () => {
         expect(actor.update).not.toHaveBeenCalled();
     });
 });
+
+describe("a single target", () => {
+    const one = () => { game.user.targets = new Set([target("Only", 10, "t1")]); };
+
+    test("attack roll posts the result for one target", async () => {
+        const actor = env.createActor();
+        env.createItem(actor, {id: "w", type: "meleeWeapon", system: {}});
+        one();
+        env.rollTotals = [12];
+
+        await logic.handleAttackRoll(clickEvent({itemId: "w"}), speakerOf(actor));
+
+        expect(env.messages).toHaveLength(2);
+        expect(env.messages[1].content).toContain("vs Only: DEF 10");
+    });
+
+    test("damage roll offers the apply button, titled with the item", async () => {
+        const actor = env.createActor();
+        env.createItem(actor, {id: "i", name: "Rifle", type: "rangedWeapon", system: {pow: 10}});
+        one();
+        env.rollTotals = [9];
+
+        await logic.handleDamageRoll(clickEvent({itemId: "i"}), speakerOf(actor));
+
+        expect(env.messages).toHaveLength(2);
+        expect(env.messages[1].content).toMatch(/^<h3>IKRPG\.Chat\.Damage\.Apply .*Rifle.*<\/h3>/);
+        expect(env.messages[1].content).toContain('data-target-id="t1" data-damage="9"');
+    });
+
+    test("item card lists the target instead of the empty notice", async () => {
+        const actor = env.createActor();
+        const item = env.createItem(actor, {id: "i", name: "Rifle"});
+        one();
+
+        await logic.handleItemRoll(item, actor);
+
+        expect(env.messages[0].content).toContain("IKRPG.Chat.Target.List");
+        expect(env.messages[0].content).not.toContain("IKRPG.Chat.Target.Empty");
+    });
+
+    test("offensive spell card lists the target instead of the empty notice", async () => {
+        const actor = env.createActor({system: {focus: {enabled: true, value: 4}}});
+        const item = env.createItem(actor, {name: "Bolt", type: "spell", system: {cost: 1, offensive: true}});
+        one();
+
+        await logic.handleSpellRoll(item, actor);
+
+        expect(env.messages[0].content).toContain("IKRPG.Chat.Target.List");
+        expect(env.messages[0].content).not.toContain("IKRPG.Chat.Target.Empty");
+    });
+});

@@ -233,3 +233,94 @@ describe("steamjack damage grid", () => {
         expect(grid).not.toMatch(/\sname=/);
     });
 });
+
+describe("focus and fatigue buttons", () => {
+    const resources = () => env.createActor({system: {focus: {enabled: true, value: 2}, fatigue: {enabled: true, value: 5}}});
+
+    test.each([
+        [".focus-plus", "system.focus.value", 3],
+        [".focus-minus", "system.focus.value", 1],
+        [".fatigue-plus", "system.fatigue.value", 6],
+        [".fatigue-minus", "system.fatigue.value", 4]
+    ])("%s sets %s to %i", (selector, path, expected) => {
+        const actor = resources();
+        openSheet(actor)[selector](clickEvent({}));
+        expect(actor.update).toHaveBeenCalledTimes(1);
+        expect(actor.update).toHaveBeenCalledWith({[path]: expected});
+    });
+});
+
+describe("steamjack sheet data", () => {
+    test("flags only steamjack actors", () => {
+        const jack = openSheet(env.createActor({type: "steamjack"})).sheet;
+        expect(jack.getData().isSteamjack).toBe(true);
+
+        jack.actor = env.createActor({type: "npc"});
+        expect(jack.getData().isSteamjack).toBe(false);
+    });
+});
+
+describe("character sheet rolls", () => {
+    const character = () => env.createActor({system: {
+        occupationalSkills: [{name: "Lore", attr: "INT", level: 2}, {name: "Sneak", attr: "AGL"}],
+        militarySkills: [{name: "Sword", attr: "PRW", level: 3}, {name: "Dodge", attr: "PRW"}]
+    }});
+    beforeEach(() => { env.rollTotals = [7, 7, 7]; });
+    const rollEvent = dataset => ({preventDefault: jest.fn(), target: {tagName: "DIV"}, currentTarget: {dataset}});
+
+    test("attribute roll uses the attribute value and names it in the flavor", async () => {
+        const handlers = openSheet(character());
+        await handlers[".roll-attr"](rollEvent({attr: "PHY"}));
+        await env.flush();
+
+        expect(env.rolls.map(r => r.formula)).toEqual(["2d6+6+0"]);
+        expect(env.messages[0].flavor).toContain("IKRPG.Chat.Fatigue.AttrRoll");
+        expect(env.messages[0].flavor).toContain("PHY");
+    });
+
+    test("attribute roll looks in secondary and derived attributes and defaults to 0", async () => {
+        const handlers = openSheet(character());
+        await handlers[".roll-attr"](rollEvent({attr: "SPD"}));
+        await handlers[".roll-attr"](rollEvent({attr: "DEF"}));
+        await handlers[".roll-attr"](rollEvent({attr: "NOPE"}));
+
+        expect(env.rolls.map(r => r.formula)).toEqual(["2d6+6+0", "2d6+13+0", "2d6+0+0"]);
+    });
+
+    test("clicking an input inside the attribute cell does not roll", async () => {
+        const handlers = openSheet(character());
+        await handlers[".roll-attr"]({preventDefault() {}, target: {tagName: "INPUT"}, currentTarget: {dataset: {attr: "PHY"}}});
+        expect(env.rolls).toHaveLength(0);
+    });
+
+    test.each([
+        [".roll-skill", 0, "2d6+3 + 2+0", "IKRPG.Table.Header.Skill: Lore"],
+        [".roll-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.Skill: Sneak"],
+        [".roll-military-skill", 0, "2d6+4 + 3+0", "IKRPG.Table.Header.MilSkill: Sword"],
+        [".roll-military-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.MilSkill: Dodge"]
+    ])("%s %i rolls attribute plus skill level", async (selector, idx, formula, flavor) => {
+        const handlers = openSheet(character());
+        await handlers[selector](rollEvent({idx: String(idx)}));
+        await env.flush();
+
+        expect(env.rolls.map(r => r.formula)).toEqual([formula]);
+        expect(env.messages[0].flavor).toBe(flavor);
+    });
+});
+
+describe("show all skills toggle", () => {
+    beforeEach(() => { global.$ = () => ({text() {}}); });
+
+    test("stores the opposite of the current flag every time", async () => {
+        const actor = env.createActor();
+        const handlers = openSheet(actor);
+        const event = {currentTarget: {}};
+
+        await handlers[".toggle-zero-skills"](event);
+        expect(actor.getFlag("ikrpg", "showAllSkills")).toBe(true);
+
+        await handlers[".toggle-zero-skills"](event);
+        expect(actor.getFlag("ikrpg", "showAllSkills")).toBe(false);
+        expect(actor.setFlag).toHaveBeenCalledTimes(2);
+    });
+});

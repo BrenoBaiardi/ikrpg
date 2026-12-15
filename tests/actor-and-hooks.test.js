@@ -253,3 +253,80 @@ describe("steamjack damage", () => {
         expect(actor.updateSource.mock.calls[0][0].prototypeToken.bar1).toBeUndefined();
     });
 });
+
+describe("resource maximums", () => {
+    test("disabled fatigue and focus keep their stored maximum", () => {
+        const actor = asActor(env.createActor({system: {fatigue: {enabled: false, max: 99}, focus: {enabled: false, max: 77}}}));
+        actor.prepareData();
+        expect(actor.system.fatigue.max).toBe(99);
+        expect(actor.system.focus.max).toBe(77);
+    });
+
+    test("enabled fatigue is twice ARC and focus equals ARC", () => {
+        const actor = asActor(env.createActor({system: {fatigue: {enabled: true, max: 99}, focus: {enabled: true, max: 77}}}));
+        actor.prepareData();
+        expect(actor.system.fatigue.max).toBe(8);
+        expect(actor.system.focus.max).toBe(4);
+    });
+});
+
+describe("combat turns by actor type", () => {
+    const resources = type => env.createActor({type, system: {
+        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: 3}
+    }});
+    const turn = async (combat, index) => {
+        combat.turn = index;
+        env.callHook("updateCombat", combat, {turn: index});
+        await env.flush();
+    };
+
+    test.each(["npc", "steamjack"])("a %s with resources enabled is left alone when its turn starts", async type => {
+        const actor = resources(type);
+        await turn({turns: [{actor}]}, 0);
+        expect(actor.update).not.toHaveBeenCalled();
+    });
+
+    test("a %s that just finished its turn keeps its focus", async () => {
+        const npc = resources("npc");
+        const character = resources("character");
+        const combat = {turns: [{actor: npc}, {actor: character}]};
+
+        await turn(combat, 0);
+        await turn(combat, 1);
+
+        expect(npc.update).not.toHaveBeenCalled();
+        expect(npc.system.focus.value).toBe(3);
+    });
+
+    test("a character without resources enabled is not changed", async () => {
+        const actor = env.createActor();
+        await turn({turns: [{actor}]}, 0);
+        expect(actor.update).not.toHaveBeenCalled();
+    });
+});
+
+describe("updateActor chassis sizes", () => {
+    test.each([["light", 2], ["medium", 2], ["heavy", 3]])("%s chassis resizes to %i squares", async (chassisSize, size) => {
+        const actor = env.createActor({type: "steamjack"});
+        const token = env.createToken("t", actor);
+
+        await Promise.all(env.callHook("updateActor", actor, {system: {chassisSize}}, {}, "u"));
+
+        expect(actor.update).toHaveBeenCalledWith({"prototypeToken.width": size, "prototypeToken.height": size});
+        expect(token.document.update).toHaveBeenCalledWith({width: size, height: size});
+    });
+
+    test("only tokens of that actor are resized and other actors are ignored", async () => {
+        const jack = env.createActor({type: "steamjack"});
+        const other = env.createActor({type: "steamjack"});
+        env.createToken("mine", jack);
+        const stranger = env.createToken("other", other);
+
+        await Promise.all(env.callHook("updateActor", jack, {system: {chassisSize: "heavy"}}, {}, "u"));
+        expect(stranger.document.update).not.toHaveBeenCalled();
+
+        const npc = env.createActor({type: "npc"});
+        await Promise.all(env.callHook("updateActor", npc, {system: {chassisSize: "heavy"}}, {}, "u"));
+        expect(npc.update).not.toHaveBeenCalled();
+    });
+});
