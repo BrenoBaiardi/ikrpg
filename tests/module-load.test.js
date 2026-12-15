@@ -14,11 +14,15 @@ beforeEach(() => {
 const load = () => require("../src/ikrpg.js");
 
 describe("manifest", () => {
+    test("requires Foundry v13, the first version with the native token ruler", () => {
+        expect(manifest.compatibility.minimum).toBe("13");
+    });
+
     test("each grid square is worth 1", () => {
         expect(manifest.grid).toEqual({distance: 1, units: ""});
     });
 
-    test.each([...manifest.esmodules, ...manifest.scripts, ...manifest.styles, ...manifest.languages.map(l => l.path)])(
+    test.each([...manifest.esmodules, ...manifest.styles, ...manifest.languages.map(l => l.path)])(
         "declared file exists: %s", file => {
             expect(fs.existsSync(path.join(root, file))).toBe(true);
         });
@@ -39,7 +43,7 @@ describe("loading src/ikrpg.js", () => {
     test("loads and registers the hooks", () => {
         load();
         expect(Object.keys(env.hooks).sort()).toEqual([
-            "controlToken", "init", "preCreateActor", "ready", "refreshToken",
+            "controlToken", "init", "preCreateActor", "refreshToken",
             "renderChatMessage", "updateActor", "updateCombat", "updateToken"
         ]);
     });
@@ -56,10 +60,5 @@ describe("loading src/ikrpg.js", () => {
             ["IKRPGBasicNPCSheet", "npc"]
         ]);
         expect(env.sheets.item.map(s => s.sheetClass.name)).toEqual(["IKRPGItemSheet"]);
-    });
-
-    test("ready runs without errors", () => {
-        load();
-        expect(() => env.callHook("ready")).not.toThrow();
     });
 });

@@ -44,7 +44,7 @@ function installFoundry() {
     global.Hooks = {on: register, once: register};
     env.callHook = (name, ...args) => (env.hooks[name] ?? []).map(fn => fn(...args));
 
-    global.CONFIG = {Actor: {}, Combat: {}, statusEffects: []};
+    global.CONFIG = {Actor: {}, Combat: {}, Token: {}, statusEffects: []};
     global.CONST = {TOKEN_DISPLAY_MODES: {NONE: 0, OWNER: 40, HOVER: 30}};
     global.Handlebars = {helpers: {}, registerHelper(name, fn) { this.helpers[name] = fn; }};
 
@@ -67,7 +67,14 @@ function installFoundry() {
             getProperty: getPath,
             duplicate: value => JSON.parse(JSON.stringify(value)),
             mergeObject: (a, b) => ({...a, ...b})
-        }
+        },
+        canvas: {placeables: {tokens: {TokenRuler: class {
+            constructor(token) { this.token = token; }
+            _getSegmentStyle() { return {width: 4, color: 0x123456, alpha: 1}; }
+            _getGridHighlightStyle(waypoint) {
+                return waypoint.unreachable ? {alpha: 0} : {color: 0x123456, alpha: 0.5};
+            }
+        }}}}
     };
 
     global.Roll = class {

@@ -10,6 +10,7 @@ import {
     clearFocus,
     handleSpellRoll, handleItemRoll
 } from "./logic.js";
+import {IKRPGTokenRuler} from "./token-ruler.js";
 
 
 // ================================
@@ -17,6 +18,7 @@ import {
 // ================================
 Hooks.once("init", function () {
     CONFIG.Actor.documentClass = IKRPGActor;
+    CONFIG.Token.rulerClass = IKRPGTokenRuler;
 
     // Status effects
     CONFIG.statusEffects.push({
@@ -53,33 +55,6 @@ Hooks.once("init", function () {
     Items.registerSheet("ikrpg", IKRPGItemSheet, {
         makeDefault: true
     });
-});
-
-Hooks.once("ready", () => {
-
-    if (game.modules.get("drag-ruler")?.active) {
-        game.settings.register("drag-ruler", "speedProviders.ikrpg.color.normal", {
-            name: 'normal',
-            scope: 'world',
-            config: false,
-            type: Number,
-            default: 0x00FF00 // Green
-        });
-        game.settings.register('drag-ruler', 'speedProviders.ikrpg.color.penalty', {
-            name: 'penalty',
-            scope: 'world',
-            config: false,
-            type: Number,
-            default: 0xFFB733 // Orange
-        });
-        game.settings.register('drag-ruler', 'speedProviders.ikrpg.color.prohibited', {
-            name: 'prohibited',
-            scope: 'world',
-            config: false,
-            type: Number,
-            default: 0xFF2222 // Red
-        });
-    }
 });
 
 Hooks.on("updateToken", async (document, changes, options, userId) => {
@@ -388,9 +363,13 @@ class IKRPGActor extends Actor {
         super.prepareData();
         const data = this.system;
 
+        // Steamjack derived attributes are filled in manually, so they are not computed here.
+        if (this.type === "character" || this.type === "npc") {
+            this.updateArmorData(data);
+        }
+
         if (this.type === "character") {
             this.updateCharacterHp(data);
-            this.updateArmorData(data);
             this.prepareFatigue(data);
             this.prepareFocus(data)
         }

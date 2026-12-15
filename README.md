@@ -26,7 +26,7 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### Character Sheets
 - **Main & Secondary Attributes:** STR, AGL, PHY, INT, PER, ARC, PRW, POI, SPD
-- **Derived Attributes:** INIT, WILL, DEF, ARM, HP (auto-calculated for characters)
+- **Derived Attributes:** INIT, WILL, DEF, ARM, MOVE (auto-calculated for Characters and NPCs), HP (Characters only)
 - **Rollable Attributes:** click on any attribute name to roll 2d6 + that attribute
 - **Occupational & Military Skills:**
   - Predefined skill list
@@ -62,6 +62,13 @@ This system aims to provide a structured and automated experience for campaigns 
 - Token Items and spells appear on top of the screen on a HUD.
 - Elements on the HUD are grouped by category.
 - Elements can be used by the HUD instead of opening character sheet.
+
+### Movement Ruler
+- Requires Foundry v13 or later
+- The native token ruler colors movement: green up to MOVE, orange up to twice MOVE, red beyond that
+- Characters and NPCs have MOVE computed; on Steamjacks it is filled in manually
+- In a started combat, the movement made during the turn adds up
+- Assumes a grid distance of 1 per square
 
 ### Steamjack Support
 - Dedicated actor type and sheet

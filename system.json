@@ -11,9 +11,6 @@
     }
   ],
   "description": "Iron Kingdoms RPG game system",
-  "scripts": [
-    "scripts/drag-ruler-integration.js"
-  ],
   "esmodules": [
     "src/ikrpg.js"
   ],
@@ -26,8 +23,8 @@
   ],
   "packs": [],
   "compatibility": {
-    "minimum": "12.0",
-    "verified": "12.331"
+    "minimum": "13",
+    "verified": "14"
   },
   "url": "https://github.com/BrenoBaiardi/ikrpg",
   "manifest": "https://raw.githubusercontent.com/BrenoBaiardi/ikrpg/refs/heads/main/system.json",
