@@ -324,3 +324,31 @@ describe("show all skills toggle", () => {
         expect(actor.setFlag).toHaveBeenCalledTimes(2);
     });
 });
+
+describe("NPC sheet and item templates", () => {
+    const read = file => fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", file), "utf8");
+    const template = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "template.json"), "utf8"));
+
+    test("the NPC sheet lists weapons, spells and armor with buttons to add each kind", () => {
+        const html = read("npc-sheet.html");
+        for (const list of ["weapons", "spells", "armors"]) expect(html).toContain(`{{#each ${list} as |item|}}`);
+        for (const type of ["meleeWeapon", "rangedWeapon", "spell", "armor"]) {
+            expect(html).toContain(`class="item-create" data-type="${type}"`);
+        }
+        for (const button of ["item-roll", "spell-roll", "item-info", "item-edit", "item-delete"]) {
+            expect(html).toContain(button);
+        }
+    });
+
+    test("the NPC weapon row shows MAT for melee and RAT for ranged weapons", () => {
+        expect(read("npc-sheet.html")).toMatch(/eq item\.type "meleeWeapon"\)\}\}\{\{t "IKRPG\.Sheet\.Labels\.MAT"\}\}\{\{else\}\}\{\{t "IKRPG\.Sheet\.Labels\.RAT"/);
+    });
+
+    test("both weapon types store a fixed attack value, edited only when the sheet allows it", () => {
+        expect(template.Item.templates.meleeWeapon.system.attackValue).toBe(0);
+        expect(template.Item.templates.rangedWeapon.system.attackValue).toBe(0);
+
+        const field = /\{\{#if showAttackValue\}\}[\s\S]*?name="system\.attackValue"[\s\S]*?\{\{\/if\}\}/g;
+        expect(read("item-sheet.html").match(field)).toHaveLength(2);
+    });
+});

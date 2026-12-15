@@ -143,13 +143,36 @@ describe("item delete button", () => {
 });
 
 describe("NPC items", () => {
-    test("CURRENT BUG: an NPC weapon attack uses no attribute at all", () => {
+    const npcWeapon = (type, attackValue) => ({type, system: {attackValue}});
+
+    test.each([["meleeWeapon", 7], ["rangedWeapon", 5]])("an NPC %s attacks with its own fixed value", (type, value) => {
+        const npc = env.createActor({type: "npc"});
+        expect(logic.getAttackValues(npc, npcWeapon(type, value))).toEqual({attr: value, skill: 0});
+    });
+
+    test("a weapon without a fixed value attacks with 0 and does not warn", () => {
         const npc = env.createActor({type: "npc"});
         jest.spyOn(console, "warn").mockImplementation(() => {});
 
-        expect(logic.getAttackValues(npc, {type: "meleeWeapon"})).toEqual({attr: 0, skill: 0});
-        expect(console.warn).toHaveBeenCalledWith("No character type configured for -> npc");
+        expect(logic.getAttackValues(npc, {type: "meleeWeapon", system: {}})).toEqual({attr: 0, skill: 0});
+        expect(console.warn).not.toHaveBeenCalled();
         console.warn.mockRestore();
+    });
+
+    test("the fixed value is not used by characters, who roll with their skills", () => {
+        const character = env.createActor({system: {militarySkills: [{name: "Sword", attr: "PRW", level: 2}]}});
+        const weapon = {type: "meleeWeapon", system: {skill: "Sword", attackValue: 99}};
+        expect(logic.getAttackValues(character, weapon)).toEqual({attr: 4, skill: 2});
+    });
+
+    test("an NPC attack roll adds the fixed value and the weapon modifier", async () => {
+        const npc = env.createActor({type: "npc"});
+        env.createItem(npc, {id: "w", name: "Axe", type: "meleeWeapon", system: {attackValue: 6, attackMod: 1}});
+        env.rollTotals = [10];
+
+        await logic.handleAttackRoll({preventDefault() {}, currentTarget: {dataset: {itemId: "w"}}}, {speaker: {actor: npc.id}});
+
+        expect(env.rolls.map(r => r.formula)).toEqual(["2d6+6 + 0 + 1+0"]);
     });
 
     test("an NPC spell attack uses ARC", () => {
@@ -157,7 +180,30 @@ describe("NPC items", () => {
         expect(logic.getAttackValues(npc, {type: "spell"})).toEqual({attr: 4, skill: 0});
     });
 
-    test("an NPC casting does not spend focus or fatigue, even when they are enabled", async () => {
+    test("an NPC can cast without focus or fatigue and nothing is spent", async () => {
+        const npc = env.createActor({type: "npc"});
+        delete npc.system.focus;
+        delete npc.system.fatigue;
+        const spell = env.createItem(npc, {name: "Bolt", type: "spell", system: {cost: 2, offensive: true}});
+
+        await logic.handleSpellRoll(spell, npc);
+        await env.flush();
+
+        expect(env.messages).toHaveLength(1);
+        expect(env.messages[0].content).toContain("Casting -> Bolt");
+    });
+
+    test("a non-offensive NPC spell posts nothing and still does not fail", async () => {
+        const npc = env.createActor({type: "npc"});
+        delete npc.system.focus;
+        delete npc.system.fatigue;
+        const spell = env.createItem(npc, {name: "Ward", type: "spell", system: {cost: 2, offensive: false}});
+
+        await expect(logic.handleSpellRoll(spell, npc)).resolves.not.toThrow();
+        expect(env.messages).toHaveLength(0);
+    });
+
+    test("an NPC with focus and fatigue enabled still spends nothing", async () => {
         const npc = env.createActor({type: "npc", system: {focus: {enabled: true, value: 4}, fatigue: {enabled: true, value: 0}}});
         const spell = env.createItem(npc, {name: "Bolt", type: "spell", system: {cost: 2, offensive: true}});
 
@@ -168,14 +214,90 @@ describe("NPC items", () => {
         expect(npc.system.fatigue.value).toBe(0);
         expect(env.messages).toHaveLength(1);
     });
+});
 
-    test("CURRENT BUG: casting from an NPC fails because the template has no focus or fatigue", async () => {
+describe("NPC sheet items", () => {
+    const setup = () => {
         const npc = env.createActor({type: "npc"});
-        delete npc.system.focus;
-        delete npc.system.fatigue;
-        const spell = env.createItem(npc, {name: "Bolt", type: "spell", system: {cost: 2, offensive: true}});
+        const sword = env.createItem(npc, {id: "m", name: "Sword", type: "meleeWeapon", system: {}});
+        env.createItem(npc, {id: "r", name: "Pistol", type: "rangedWeapon", system: {}});
+        const bolt = env.createItem(npc, {id: "s", name: "Bolt", type: "spell", system: {cost: 1, offensive: true}});
+        env.createItem(npc, {id: "a", name: "Plate", type: "armor", system: {}});
+        env.createItem(npc, {id: "e", name: "Rope", type: "equipment", system: {}});
+        sword.sheet = {render: jest.fn()};
+        return {npc, sword, bolt, handlers: openSheet(npc)};
+    };
+    const sheetData = npc => {
+        const {sheetClass: Sheet} = env.sheets.actor.find(s => s.options.types.includes("npc"));
+        const sheet = new Sheet();
+        sheet.actor = npc;
+        return sheet.getData();
+    };
 
-        await expect(logic.handleSpellRoll(spell, npc)).rejects.toThrow(TypeError);
+    test("the sheet lists weapons, spells and armor separately", () => {
+        const {npc} = setup();
+        const data = sheetData(npc);
+
+        expect(data.weapons.map(i => i.name)).toEqual(["Sword", "Pistol"]);
+        expect(data.spells.map(i => i.name)).toEqual(["Bolt"]);
+        expect(data.armors.map(i => i.name)).toEqual(["Plate"]);
+    });
+
+    test("an NPC without items has empty lists", () => {
+        const data = sheetData(env.createActor({type: "npc"}));
+        expect([data.weapons, data.spells, data.armors]).toEqual([[], [], []]);
+    });
+
+    test("create, edit and roll buttons work like on the character sheet", async () => {
+        const {npc, sword, handlers} = setup();
+
+        handlers[".item-create"]({currentTarget: {dataset: {type: "meleeWeapon"}}});
+        expect(npc.createEmbeddedDocuments.mock.calls[0][1][0]).toMatchObject({type: "meleeWeapon"});
+
+        handlers[".item-edit"](onItem("m"));
+        expect(sword.sheet.render).toHaveBeenCalledWith(true);
+
+        handlers[".item-roll"](onItem("m"));
+        expect(env.messages[0].content).toContain('class="attack-roll" data-item-id="m"');
+
+        handlers[".spell-roll"](onItem("s"));
+        await env.flush();
+        expect(env.messages[1].content).toContain("Casting -> Bolt");
+    });
+
+    test("rolling an unknown item does nothing", () => {
+        const {handlers} = setup();
+        handlers[".item-roll"](onItem("zzz"));
+        handlers[".spell-roll"](onItem("zzz"));
+        expect(env.messages).toHaveLength(0);
+    });
+
+    test("info and delete are available too", () => {
+        const {handlers} = setup();
+        expect(typeof handlers[".item-info"]).toBe("function");
+        expect(typeof handlers[".item-delete"]).toBe("function");
+    });
+});
+
+describe("fixed attack value on the item sheet", () => {
+    const dataFor = (type, parent) => {
+        const {sheetClass: Sheet} = env.sheets.item[0];
+        const sheet = new Sheet();
+        sheet.item = {type, parent, system: {}};
+        return sheet.getData();
+    };
+
+    test.each([["npc", true], ["character", false], ["steamjack", false]])("owned by %s: shown is %s", (owner, shown) => {
+        expect(dataFor("meleeWeapon", {type: owner}).showAttackValue).toBe(shown);
+    });
+
+    test("a weapon that nobody owns yet can be prepared with a fixed value", () => {
+        expect(dataFor("meleeWeapon", null).showAttackValue).toBe(true);
+    });
+
+    test("the label is MAT for melee and RAT for ranged weapons", () => {
+        expect(dataFor("meleeWeapon", null).attackValueLabel).toBe("IKRPG.Sheet.Item.AttackMAT");
+        expect(dataFor("rangedWeapon", null).attackValueLabel).toBe("IKRPG.Sheet.Item.AttackRAT");
     });
 });
 

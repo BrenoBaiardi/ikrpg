@@ -1,4 +1,8 @@
 {
+  "IKRPG.Sheet.Item.AttackMAT": "MAT (ataque fixo)",
+  "IKRPG.Sheet.Item.AttackRAT": "RAT (ataque fixo)",
+  "IKRPG.Sheet.Item.AttackValueHint": "Usado quando um NPC ataca com esta arma. Personagens usam suas perícias.",
+  "IKRPG.Table.Header.Attack": "Ataque",
   "IKRPG.Sheet.DamageGrid.Repair.Button": "Reparo total",
   "IKRPG.Sheet.DamageGrid.Repair.Title": "Reparo total",
   "IKRPG.Sheet.DamageGrid.Repair.Confirm": "Reparar todas as caixas destruídas deste steamjack?",

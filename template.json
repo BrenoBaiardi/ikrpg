@@ -477,6 +477,7 @@
         "system": {
           "skill": "",
           "attackMod": 0,
+          "attackValue": 0,
           "pow": 0,
           "tags": [],
           "description": ""
@@ -486,6 +487,7 @@
         "system": {
           "skill": "",
           "attackMod": 0,
+          "attackValue": 0,
           "pow": 0,
           "tags": [],
           "ammo": "",

@@ -1,4 +1,8 @@
 {
+  "IKRPG.Sheet.Item.AttackMAT": "MAT (fixed attack)",
+  "IKRPG.Sheet.Item.AttackRAT": "RAT (fixed attack)",
+  "IKRPG.Sheet.Item.AttackValueHint": "Used when an NPC attacks with this weapon. Characters use their skills instead.",
+  "IKRPG.Table.Header.Attack": "Attack",
   "IKRPG.Sheet.DamageGrid.Repair.Button": "Full repair",
   "IKRPG.Sheet.DamageGrid.Repair.Title": "Full repair",
   "IKRPG.Sheet.DamageGrid.Repair.Confirm": "Repair every destroyed box of this steamjack?",
