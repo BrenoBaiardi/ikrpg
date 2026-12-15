@@ -48,8 +48,8 @@ describe("handleAttackRoll", () => {
     });
 
     test.each([
-        ["ator", {speaker: {actor: "nao-existe"}}, "Ator não encontrado."],
-        ["item", null, "Item não encontrado."]
+        ["ator", {speaker: {actor: "nao-existe"}}, "Actor does not exist."],
+        ["item", null, "Item does not exist."]
     ])("avisa quando falta o %s e não rola", async (_, message, warning) => {
         const actor = env.createActor();
         await logic.handleAttackRoll(clickEvent({itemId: "x"}), message ?? speakerOf(actor));
@@ -135,7 +135,7 @@ describe("handleSpellRoll", () => {
 
         expect(env.messages).toHaveLength(0);
         expect(actor.system.focus.value).toBe(1);
-        expect(ui.notifications.warn).toHaveBeenCalledWith("Not enough focus to cast spell!");
+        expect(ui.notifications.warn).toHaveBeenCalledWith("Not enough Focus to cast the spell!");
     });
 
     test("fadiga: feitiço não ofensivo só registra o custo", async () => {
@@ -145,7 +145,7 @@ describe("handleSpellRoll", () => {
         await env.flush();
 
         expect(env.messages).toHaveLength(1);
-        expect(env.messages[0].content).toContain("ponto(s) de Fadiga");
+        expect(env.messages[0].content).toContain("point(s) of Fatigue");
         expect(actor.system.fatigue.value).toBe(2);
     });
 

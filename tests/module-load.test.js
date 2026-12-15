@@ -40,9 +40,9 @@ describe("carga de src/ikrpg.js", () => {
         ]);
     });
 
-    test("BUG atual: init falha em IKRPGSpellSheet, depois de registrar o resto", () => {
+    test("init registra o ator, a iniciativa e as fichas sem erros", () => {
         load();
-        expect(() => env.callHook("init")).toThrow("IKRPGSpellSheet is not defined");
+        expect(() => env.callHook("init")).not.toThrow();
 
         expect(CONFIG.Actor.documentClass.name).toBe("IKRPGActor");
         expect(CONFIG.Combat.initiative).toEqual({formula: "2d6 + @init", decimals: 0});

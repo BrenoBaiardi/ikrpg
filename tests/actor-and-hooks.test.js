@@ -7,11 +7,7 @@ beforeEach(() => {
     jest.resetModules(); // zera o _lastTurnIndex global entre os testes
     env = installFoundry();
     require("../src/ikrpg.js");
-    try {
-        env.callHook("init");
-    } catch (error) {
-        if (!/IKRPGSpellSheet/.test(error.message)) throw error; // erro conhecido
-    }
+    env.callHook("init");
     IKRPGActor = CONFIG.Actor.documentClass;
 });
 
