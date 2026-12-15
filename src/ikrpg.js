@@ -844,6 +844,9 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         }
 
         const brush = this._gridBrush ?? "L";
+        data.paintingWith = game.i18n.format("IKRPG.Sheet.DamageGrid.Painting", {
+            name: game.i18n.localize(brush === "blank" ? "IKRPG.Sheet.DamageGrid.Blank" : `IKRPG.DamageGrid.System.${brush}`)
+        });
         data.palette = getGridPalette().map(({code, special}) => ({
             code,
             special,

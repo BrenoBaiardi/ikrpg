@@ -715,3 +715,22 @@ button.item-create {
     background: #333;
     color: #fff;
 }
+
+/* Instructions shown while editing the damage grid */
+.steamjack-sheet .grid-help {
+    max-width: 17rem;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    opacity: 0.85;
+}
+
+.steamjack-sheet .grid-help p {
+    margin: 0 0 0.25rem;
+}
+
+.steamjack-sheet .grid-painting {
+    margin-top: 0.4rem;
+    text-align: center;
+    font-weight: bold;
+}

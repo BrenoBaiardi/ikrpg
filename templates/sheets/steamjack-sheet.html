@@ -47,6 +47,12 @@
                 </button>
             </div>
             {{#if editGrid}}
+            <div class="grid-help">
+                <p>{{t "IKRPG.Sheet.DamageGrid.Help.Paint"}}</p>
+                <p>{{t "IKRPG.Sheet.DamageGrid.Help.Height"}}</p>
+                <p>{{t "IKRPG.Sheet.DamageGrid.Help.Done"}}</p>
+            </div>
+            <div class="grid-painting">{{paintingWith}}</div>
             <div class="grid-palette">
                 {{#each palette}}
                 <button type="button" class="grid-brush {{#if selected}}selected{{/if}} {{#if special}}special{{/if}}" data-type="{{code}}" title="{{name}}">{{#if (eq code "blank")}}&#9633;{{else}}{{code}}{{/if}}</button>

@@ -156,6 +156,8 @@ describe("steamjack damage grid", () => {
         expect(data.editGrid).toBe(false);
         expect(data.palette.map(p => p.code)).toEqual(["blank", "L", "R", "H", "M", "C", "A", "S", "G", "I", "B"]);
         expect(data.palette.find(p => p.selected).code).toBe("L");
+        expect(data.paintingWith).toContain("IKRPG.Sheet.DamageGrid.Painting");
+        expect(data.paintingWith).toContain("IKRPG.DamageGrid.System.L");
         expect(data.palette.find(p => p.code === "H").name).toBe("IKRPG.DamageGrid.System.H");
     });
 
@@ -164,6 +166,17 @@ describe("steamjack damage grid", () => {
         const data = openSheet(actor).sheet.getData();
 
         expect(data.gridView.systems).toEqual([{code: "M", crippled: false, name: "IKRPG.DamageGrid.System.M"}]);
+    });
+
+    test("the instructions are only shown while editing", () => {
+        const html = fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", "steamjack-sheet.html"), "utf8");
+        const block = html.match(/\{\{#if editGrid\}\}\s*<div class="grid-help">[\s\S]*?\{\{\/if\}\}/);
+
+        expect(block).not.toBeNull();
+        for (const key of ["Help.Paint", "Help.Height", "Help.Done"]) {
+            expect(block[0]).toContain(`IKRPG.Sheet.DamageGrid.${key}`);
+        }
+        expect(block[0]).toContain("{{paintingWith}}");
     });
 
     test("the grid markup has no named inputs, so saving the sheet never overwrites the grid", () => {

@@ -1,7 +1,11 @@
 {
+  "IKRPG.Sheet.DamageGrid.Help.Paint": "Pick a box type below, then click boxes to paint them. Blank erases a box.",
+  "IKRPG.Sheet.DamageGrid.Help.Height": "Use the number above a column to change its height. Boxes are added or removed at the top, so the bottom ones are kept.",
+  "IKRPG.Sheet.DamageGrid.Help.Done": "Press Done to go back to marking destroyed boxes.",
+  "IKRPG.Sheet.DamageGrid.Painting": "Painting with: {name}",
   "IKRPG.DamageGrid.System.H": "Head",
   "IKRPG.DamageGrid.System.A": "Arc Node",
-  "IKRPG.DamageGrid.System.S": "Special System",
+  "IKRPG.DamageGrid.System.S": "Special",
   "IKRPG.DamageGrid.System.G": "Field Generator",
   "IKRPG.DamageGrid.System.I": "Interface Node",
   "IKRPG.DamageGrid.System.B": "Brain",
