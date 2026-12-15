@@ -51,7 +51,7 @@ function installFoundry() {
     global.Handlebars = {helpers: {}, registerHelper(name, fn) { this.helpers[name] = fn; }};
 
     global.game = {
-        user: {targets: new Set()},
+        user: {targets: new Set(), isActiveGM: true},
         modules: new Map(),
         settings: {register: jest.fn()},
         i18n: {
@@ -215,7 +215,22 @@ function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character
     return actor;
 }
 
+/**
+ * An encounter with the given actors, in turn order, before the first turn has started.
+ * `advance` moves to a turn the way Foundry does: `previous` keeps who had the last turn.
+ */
+function createCombat(actors) {
+    const combatants = actors.map((actor, i) => ({id: `c${i}`, actor}));
+    return {
+        turn: null,
+        turns: combatants,
+        combatants: new Map(combatants.map(combatant => [combatant.id, combatant])),
+        previous: undefined,
+        get combatant() { return this.turn === null ? null : this.turns[this.turn] ?? null; }
+    };
+}
+
 /** Click event on a chat card button. */
 const clickEvent = dataset => ({preventDefault: jest.fn(), currentTarget: {dataset}});
 
-module.exports = {installFoundry, clickEvent};
+module.exports = {installFoundry, clickEvent, createCombat};

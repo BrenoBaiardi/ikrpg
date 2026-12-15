@@ -1,4 +1,4 @@
-const {installFoundry, clickEvent} = require("./mocks/foundry");
+const {installFoundry, clickEvent, createCombat} = require("./mocks/foundry");
 
 let env;
 let IKRPGActor;
@@ -65,43 +65,101 @@ describe("IKRPGActor", () => {
 });
 
 describe("combat turns", () => {
-    const fighter = () => env.createActor({system: {
-        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: 1}
+    const withResources = (type = "character", focus = 1) => env.createActor({type, system: {
+        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: focus}
     }});
-    const turn = async (combat, index) => {
+
+    /** Moves the encounter to a turn the way Foundry does and waits for the hook to finish. */
+    const advance = async (combat, index) => {
+        combat.previous = combat.turn === null ? undefined : {combatantId: combat.turns[combat.turn].id};
         combat.turn = index;
-        env.callHook("updateCombat", combat, {turn: index});
-        await env.flush();
+        await Promise.all(env.callHook("updateCombat", combat, {turn: index}));
     };
 
     test("turn start recovers ARC fatigue and fills focus", async () => {
-        const actor = fighter();
-        await turn({turns: [{actor}]}, 0);
+        const actor = withResources();
+        await advance(createCombat([actor]), 0);
 
         expect(actor.system.fatigue.value).toBe(2);
         expect(actor.system.focus.value).toBe(4);
     });
 
-    test("next turn clears the focus of who just finished", async () => {
-        const first = fighter();
-        const second = fighter();
-        const combat = {turns: [{actor: first}, {actor: second}]};
+    test("next turn clears the focus of who just finished and fills the new one", async () => {
+        const first = withResources();
+        const second = withResources();
+        const combat = createCombat([first, second]);
 
-        await turn(combat, 0);
-        await turn(combat, 1);
+        await advance(combat, 0);
+        await advance(combat, 1);
 
         expect(first.system.focus.value).toBe(0);
         expect(second.system.focus.value).toBe(4);
     });
 
-    test("change without `turn` is ignored", () => {
-        env.callHook("updateCombat", {turns: []}, {round: 2});
+    test("when the round ends on the same combatant, the focus is cleared and then filled again", async () => {
+        const actor = withResources();
+        const combat = createCombat([actor]);
+
+        await advance(combat, 0);
+        await advance(combat, 0);
+
+        expect(actor.system.focus.value).toBe(4);
+        expect(actor.system.fatigue.value).toBe(0);
+    });
+
+    test("two encounters do not share the previous turn", async () => {
+        const [a1, a2, b1, b2] = [withResources(), withResources(), withResources(), withResources()];
+        const first = createCombat([a1, a2]);
+        const second = createCombat([b1, b2]);
+
+        await advance(first, 0);
+        await advance(second, 1);   // nobody before it in this encounter
+        await advance(first, 1);
+
+        expect(a1.system.focus.value).toBe(0);
+        expect(b1.system.focus.value).toBe(1);
+    });
+
+    test("only the active GM changes the actors", async () => {
+        game.user.isActiveGM = false;
+        const actor = withResources();
+
+        await advance(createCombat([actor]), 0);
+
+        expect(actor.update).not.toHaveBeenCalled();
+    });
+
+    test("a change without `turn` or without a current combatant is ignored", async () => {
+        const actor = withResources();
+        const combat = createCombat([actor]);
+
+        await Promise.all(env.callHook("updateCombat", combat, {round: 2}));
+        await Promise.all(env.callHook("updateCombat", combat, {turn: null})); // no turn has started
+        expect(actor.update).not.toHaveBeenCalled();
         expect(env.messages).toHaveLength(0);
     });
 
-    test("CURRENT BUG: npc turn does not change resources", async () => {
-        const actor = env.createActor({type: "npc", system: {focus: {enabled: true, value: 1}}});
-        await turn({turns: [{actor}]}, 0);
+    test.each(["npc", "steamjack"])("a %s with resources enabled is left alone on its turn", async type => {
+        const actor = withResources(type, 3);
+        await advance(createCombat([actor]), 0);
+        expect(actor.update).not.toHaveBeenCalled();
+    });
+
+    test("an npc that just finished its turn keeps its focus", async () => {
+        const npc = withResources("npc", 3);
+        const character = withResources();
+        const combat = createCombat([npc, character]);
+
+        await advance(combat, 0);
+        await advance(combat, 1);
+
+        expect(npc.update).not.toHaveBeenCalled();
+        expect(npc.system.focus.value).toBe(3);
+    });
+
+    test("a character without resources enabled is not changed", async () => {
+        const actor = env.createActor();
+        await advance(createCombat([actor]), 0);
         expect(actor.update).not.toHaveBeenCalled();
     });
 });
@@ -276,41 +334,6 @@ describe("resource maximums", () => {
         actor.prepareData();
         expect(actor.system.fatigue.max).toBe(8);
         expect(actor.system.focus.max).toBe(4);
-    });
-});
-
-describe("combat turns by actor type", () => {
-    const resources = type => env.createActor({type, system: {
-        fatigue: {enabled: true, value: 6}, focus: {enabled: true, value: 3}
-    }});
-    const turn = async (combat, index) => {
-        combat.turn = index;
-        env.callHook("updateCombat", combat, {turn: index});
-        await env.flush();
-    };
-
-    test.each(["npc", "steamjack"])("a %s with resources enabled is left alone when its turn starts", async type => {
-        const actor = resources(type);
-        await turn({turns: [{actor}]}, 0);
-        expect(actor.update).not.toHaveBeenCalled();
-    });
-
-    test("a %s that just finished its turn keeps its focus", async () => {
-        const npc = resources("npc");
-        const character = resources("character");
-        const combat = {turns: [{actor: npc}, {actor: character}]};
-
-        await turn(combat, 0);
-        await turn(combat, 1);
-
-        expect(npc.update).not.toHaveBeenCalled();
-        expect(npc.system.focus.value).toBe(3);
-    });
-
-    test("a character without resources enabled is not changed", async () => {
-        const actor = env.createActor();
-        await turn({turns: [{actor}]}, 0);
-        expect(actor.update).not.toHaveBeenCalled();
     });
 });
 

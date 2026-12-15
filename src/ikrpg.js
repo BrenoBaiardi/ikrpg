@@ -307,34 +307,29 @@ Hooks.on("updateActor", async (actor, updateData, options, userId) => {
     }
 });
 
-let _lastTurnIndex = null
-Hooks.on("updateCombat", (combat, changed) => {
+Hooks.on("updateCombat", async (combat, changed) => {
     if (!("turn" in changed)) return;
 
-    const turnIndex = combat.turn;
-    const combatant = combat.turns[turnIndex];
-    const turnOrder = combat.turns;
+    // The hook runs on every connected client; only one of them may change the actors
+    if (!game.user.isActiveGM) return;
+
+    const combatant = combat.combatant;
     if (!combatant) return;
 
-    // End turn handlers
-    if (_lastTurnIndex !== null) {
-        const prev = turnOrder[_lastTurnIndex];
-        if (prev?.actor?.type === "character" && prev?.actor?.system.focus.enabled) {
-            clearFocus(prev?.actor);
-        }
+    // End of the previous turn
+    const previousActor = combat.combatants.get(combat.previous?.combatantId)?.actor;
+    if (previousActor?.type === "character" && previousActor.system.focus.enabled) {
+        await clearFocus(previousActor);
     }
 
-    //Current turn Handlers
+    // Start of the current turn
     const actor = combatant.actor;
-    if (actor.type === "character" && actor.system.fatigue.enabled) {
-        regenerateFatigue(actor);
+    if (actor?.type === "character" && actor.system.fatigue.enabled) {
+        await regenerateFatigue(actor);
     }
-    if (actor.type === "character" && actor.system.focus.enabled) {
-        addFocus(actor);
+    if (actor?.type === "character" && actor.system.focus.enabled) {
+        await addFocus(actor);
     }
-
-    // Remember the turn for the next update
-    _lastTurnIndex = turnIndex;
 });
 
 
