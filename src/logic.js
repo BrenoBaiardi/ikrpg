@@ -839,6 +839,15 @@ export function toggleCellDestroyed(grid, columnIndex, rowIndex) {
     return withCell(grid, columnIndex, rowIndex, cell => { cell.destroyed = !cell.destroyed; });
 }
 
+/** Returns a copy of the grid with every box repaired. The given grid is not changed. */
+export function repairAllCells(grid) {
+    const copy = updateDamageGrid(cloneGrid(grid));
+    for (const column of copy.columns) {
+        for (const cell of column.cells) cell.destroyed = false;
+    }
+    return copy;
+}
+
 /**
  * Returns a copy of the grid with the box set to the given type ("blank" or a code from GRID_SYSTEMS).
  * The given grid is not changed. An unknown type changes nothing.

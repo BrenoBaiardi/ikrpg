@@ -42,9 +42,12 @@
         <div class="damage-grid card">
             <div class="damage-grid-header">
                 <h3>{{t "IKRPG.Sheet.DamageGrid.Title"}}</h3>
-                <button type="button" class="grid-edit-toggle">
-                    {{#if editGrid}}{{t "IKRPG.Sheet.DamageGrid.Done"}}{{else}}{{t "IKRPG.Sheet.DamageGrid.Edit"}}{{/if}}
-                </button>
+                <div class="grid-actions">
+                    <button type="button" class="grid-repair">{{t "IKRPG.Sheet.DamageGrid.Repair"}}</button>
+                    <button type="button" class="grid-edit-toggle">
+                        {{#if editGrid}}{{t "IKRPG.Sheet.DamageGrid.Done"}}{{else}}{{t "IKRPG.Sheet.DamageGrid.Edit"}}{{/if}}
+                    </button>
+                </div>
             </div>
             {{#if editGrid}}
             <div class="grid-help">

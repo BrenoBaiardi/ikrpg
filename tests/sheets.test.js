@@ -89,6 +89,52 @@ describe("steamjack damage grid", () => {
     const lastGrid = actor => actor.update.mock.calls.at(-1)[0]["system.damageGrid"];
     const click = (handlers, selector, dataset) => handlers[selector]({preventDefault() {}, currentTarget: {dataset}});
 
+    describe("full repair", () => {
+        const damaged = () => {
+            const actor = jack();
+            actor.system.damageGrid.columns[0].cells[0].destroyed = true;
+            actor.system.damageGrid.columns[3].cells[1].destroyed = true;
+            return actor;
+        };
+
+        test("asks for confirmation and repairs every box when confirmed", async () => {
+            const actor = damaged();
+            env.confirmAnswer = true;
+
+            await click(openSheet(actor), ".grid-repair", {});
+
+            expect(env.confirmations).toHaveLength(1);
+            expect(env.confirmations[0].content).toContain("IKRPG.Sheet.DamageGrid.Repair.Confirm");
+            expect(env.confirmations[0].defaultYes).toBe(false);
+            expect(lastGrid(actor).columns.flatMap(c => c.cells).some(c => c.destroyed)).toBe(false);
+        });
+
+        test("changes nothing when the confirmation is refused", async () => {
+            const actor = damaged();
+            env.confirmAnswer = false;
+
+            await click(openSheet(actor), ".grid-repair", {});
+
+            expect(env.confirmations).toHaveLength(1);
+            expect(actor.update).not.toHaveBeenCalled();
+        });
+
+        test("does not even ask when the sheet is read-only", async () => {
+            const handlers = openSheet(damaged());
+            handlers.sheet.isEditable = false;
+            env.confirmAnswer = true;
+
+            await click(handlers, ".grid-repair", {});
+
+            expect(env.confirmations).toHaveLength(0);
+        });
+
+        test("the button sits next to the edit button in the template", () => {
+            const html = fs.readFileSync(path.join(__dirname, "..", "templates", "sheets", "steamjack-sheet.html"), "utf8");
+            expect(html).toMatch(/class="grid-actions">\s*<button[^>]*class="grid-repair">[\s\S]*?<button[^>]*class="grid-edit-toggle"/);
+        });
+    });
+
     test("clicking a box destroys it and clicking again repairs it", async () => {
         const actor = jack();
         const handlers = openSheet(actor);

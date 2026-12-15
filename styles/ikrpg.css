@@ -734,3 +734,8 @@ button.item-create {
     text-align: center;
     font-weight: bold;
 }
+
+.steamjack-sheet .grid-actions {
+    display: flex;
+    gap: 0.3rem;
+}

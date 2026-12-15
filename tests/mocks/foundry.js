@@ -34,6 +34,8 @@ function installFoundry() {
         rolls: [],         // every roll created
         rollTotals: [],    // totals the next rolls will return
         dialogs: [],
+        confirmations: [],
+        confirmAnswer: false,
         dialogAnswer: {button: "roll", bonus: ""}, // null leaves the dialog open
         sheets: {actor: [], item: []},
         actors: new Map(),
@@ -105,6 +107,12 @@ function installFoundry() {
         constructor(config) {
             this.config = config;
             env.dialogs.push(this);
+        }
+
+        /** Resolves with `env.confirmAnswer`; the config is kept in `env.confirmations`. */
+        static async confirm(config) {
+            env.confirmations.push(config);
+            return env.confirmAnswer;
         }
 
         render() {
