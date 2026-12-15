@@ -407,12 +407,13 @@ describe("notes and manual fields in the templates", () => {
         expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
     });
 
-    test("the steamjack attributes and notes cards each take half of the row and resize together", () => {
+    test("the steamjack attributes card takes 60% of the row, the notes card 40%, and they resize together", () => {
         const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
         const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
 
-        for (const selector of [".steamjack-sheet .steamjack-bottom > .tabbed-area", ".steamjack-sheet .steamjack-notes"]) {
-            expect(rule(selector)).toMatch(/flex:\s*1 1 0;/);
+        const shares = {".steamjack-sheet .steamjack-bottom > .tabbed-area": 3, ".steamjack-sheet .steamjack-notes": 2};
+        for (const [selector, share] of Object.entries(shares)) {
+            expect(rule(selector)).toMatch(new RegExp(`flex:\\s*${share} 1 0;`));
             expect(rule(selector)).toMatch(/min-width:\s*0;/);
         }
     });

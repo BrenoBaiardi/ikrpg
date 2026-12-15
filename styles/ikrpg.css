@@ -756,7 +756,7 @@ button.item-create {
     margin: 0.25rem 0;
 }
 
-/* Steamjack: attributes take only the room they need and the notes fill the rest */
+/* Steamjack: the attributes card takes 60% of the row and the notes card 40% */
 .steamjack-sheet .steamjack-bottom {
     display: flex;
     align-items: stretch;
@@ -764,7 +764,7 @@ button.item-create {
 }
 
 .steamjack-sheet .steamjack-bottom > .tabbed-area {
-    flex: 1 1 0;
+    flex: 3 1 0;
     min-width: 0;
     max-height: none;
 }
@@ -791,7 +791,7 @@ button.item-create {
 }
 
 .steamjack-sheet .steamjack-notes {
-    flex: 1 1 0;
+    flex: 2 1 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
