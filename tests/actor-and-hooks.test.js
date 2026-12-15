@@ -53,10 +53,10 @@ describe("IKRPGActor", () => {
         expect(JSON.stringify(actor.system)).toBe(before);
     });
 
-    test("applyDamage subtracts ARM, updates HP and posts to chat", () => {
+    test("applyDamage subtracts ARM, updates HP and posts to chat", async () => {
         const actor = asActor(env.createActor());
 
-        const result = actor.applyDamage(9);
+        const result = await actor.applyDamage(9);
 
         expect(result).toEqual({originalHP: 10, armUsed: 6, damageInput: 9, damageApplied: 3, hpAfter: 7});
         expect(actor.update).toHaveBeenCalledWith({"system.hp.value": 7});
@@ -177,5 +177,79 @@ describe("chat buttons", () => {
     test("missing target shows an error", async () => {
         await render()[".apply-damage"](clickEvent({targetId: "x", damage: "1"}));
         expect(ui.notifications.error).toHaveBeenCalledWith("Target not found!");
+    });
+});
+
+describe("steamjack damage", () => {
+    const cell = (type = "blank", destroyed = false) => ({type, destroyed});
+    const sixColumns = () => ({columns: Array.from({length: 6}, (_, i) => ({
+        height: 3,
+        cells: [cell(), cell(i === 2 ? "M" : "blank"), cell(i === 2 ? "M" : "blank")]
+    }))});
+    const jack = (arm = 4) => asActor(env.createActor({
+        type: "steamjack",
+        system: {derivedAttributes: {ARM: arm}, damageGrid: sixColumns()}
+    }));
+
+    test("damage after ARM destroys boxes in the column given by the d6", async () => {
+        const actor = jack();
+        env.rollTotals = [3];
+
+        const result = await actor.applyDamage(9);
+
+        expect(env.rolls.map(r => r.formula)).toEqual(["1d6"]);
+        expect(result).toMatchObject({damageApplied: 5, boxesDestroyed: 5, column: 3, overflow: 0});
+        const grid = actor.system.damageGrid.columns;
+        expect(grid[2].cells.every(c => c.destroyed)).toBe(true);
+        expect(grid[3].cells.filter(c => c.destroyed)).toHaveLength(2);
+        expect(env.messages.at(-1).content).toContain("IKRPG.Chat.GridDamage.Applied");
+    });
+
+    test("never touches HP", async () => {
+        const actor = jack();
+        env.rollTotals = [1];
+        await actor.applyDamage(9);
+        expect(actor.update.mock.calls.flatMap(([changes]) => Object.keys(changes))).toEqual(["system.damageGrid"]);
+    });
+
+    test("damage that ARM absorbs does not roll or change the grid", async () => {
+        const actor = jack(10);
+
+        const result = await actor.applyDamage(6);
+
+        expect(result).toMatchObject({damageApplied: 0, boxesDestroyed: 0});
+        expect(env.rolls).toHaveLength(0);
+        expect(actor.update).not.toHaveBeenCalled();
+        expect(env.messages[0].content).toContain("IKRPG.Chat.GridDamage.Absorbed");
+    });
+
+    test("crippling a system is announced and fires the hook", async () => {
+        const actor = jack(0);
+        const listener = jest.fn();
+        Hooks.on("ikrpg.systemsCrippled", listener);
+        env.rollTotals = [3];
+
+        const result = await actor.applyDamage(1);
+        expect(result.newlyCrippled).toEqual([]);
+
+        env.rollTotals = [3];
+        const second = await actor.applyDamage(2);
+
+        expect(second.newlyCrippled).toEqual(["M"]);
+        expect(actor.crippledSystems).toEqual(["M"]);
+        expect(actor.isSystemCrippled("M")).toBe(true);
+        expect(actor.isSystemCrippled("C")).toBe(false);
+        expect(env.messages.at(-1).content).toContain("IKRPG.Chat.GridDamage.Crippled");
+        expect(listener).toHaveBeenCalledWith(actor, {crippled: ["M"], newlyCrippled: ["M"]});
+    });
+
+    test("characters and NPCs have no crippled systems", () => {
+        expect(asActor(env.createActor()).crippledSystems).toEqual([]);
+    });
+
+    test("steamjack tokens have no resource bar", () => {
+        const actor = {type: "steamjack", updateSource: jest.fn()};
+        env.callHook("preCreateActor", actor, {system: {}}, {}, "u");
+        expect(actor.updateSource.mock.calls[0][0].prototypeToken.bar1).toBeUndefined();
     });
 });

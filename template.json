@@ -367,10 +367,6 @@
       }
     },
     "steamjack": {
-      "hp": {
-        "value": 0,
-        "max": 0
-      },
       "damageGrid": {
         "columns": [
           {
@@ -463,9 +459,6 @@
       "notes": "",
       "prototypeToken": {
         "actorLink": true,
-        "bar1": {
-          "attribute": "system.hp"
-        },
         "displayName": 20,
         "displayBars": 40
       }

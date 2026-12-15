@@ -1,5 +1,7 @@
 import {
     calculateDamage,
+    dealDamageToGrid,
+    getCrippledSystems,
     calculateDerivedAttributes,
     getSnappedRotation,
     handleDamageRoll,
@@ -255,8 +257,7 @@ Hooks.on("preCreateActor", (actor, data, options, userId) => {
                 height: size,
                 actorLink: true,
                 displayName: CONST.TOKEN_DISPLAY_MODES.HOVER,
-                displayBars: CONST.TOKEN_DISPLAY_MODES.OWNER,
-                bar1: {attribute: "hp"}
+                displayBars: CONST.TOKEN_DISPLAY_MODES.OWNER
             }
         });
     }
@@ -427,11 +428,23 @@ class IKRPGActor extends Actor {
         return data;
     }
 
-    applyDamage(amount) {
+    /** Codes of the damage grid systems that are fully destroyed. Empty for actors without a grid. */
+    get crippledSystems() {
+        return this.type === "steamjack" ? getCrippledSystems(this.system.damageGrid) : [];
+    }
+
+    /** @param {string} system - A code from GRID_SYSTEMS. */
+    isSystemCrippled(system) {
+        return this.crippledSystems.includes(system);
+    }
+
+    async applyDamage(amount) {
+        if (this.type === "steamjack") return this.applyDamageToGrid(amount);
+
         const hp = foundry.utils.duplicate(this.system.hp);
         const arm = this.system.derivedAttributes?.ARM || 0;
         const {damageTaken, newHP} = calculateDamage(hp.value, arm, amount);
-        this.update({"system.hp.value": newHP});
+        await this.update({"system.hp.value": newHP});
 
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor: this}),
@@ -450,6 +463,53 @@ class IKRPGActor extends Actor {
             damageInput: amount,
             damageApplied: damageTaken,
             hpAfter: newHP
+        };
+    }
+
+    /**
+     * Steamjacks have no HP: the damage left after ARM destroys damage grid boxes, starting at a column
+     * chosen by a d6 and moving right when it fills up.
+     * Fires the `ikrpg.systemsCrippled` hook with (actor, {crippled, newlyCrippled}) when a system is crippled.
+     */
+    async applyDamageToGrid(amount) {
+        const arm = this.system.derivedAttributes?.ARM || 0;
+        const {damageTaken} = calculateDamage(0, arm, amount);
+        const speaker = ChatMessage.getSpeaker({actor: this});
+        const info = {name: this.name, damageInput: amount, armUsed: arm, damageTaken};
+
+        if (damageTaken === 0) {
+            ChatMessage.create({speaker, content: game.i18n.format("IKRPG.Chat.GridDamage.Absorbed", info)});
+            return {armUsed: arm, damageInput: amount, damageApplied: 0, boxesDestroyed: 0, overflow: 0, column: null, crippled: this.crippledSystems, newlyCrippled: []};
+        }
+
+        const roll = new Roll("1d6");
+        await roll.evaluate();
+        await roll.toMessage({speaker, flavor: game.i18n.format("IKRPG.Chat.GridDamage.ColumnRoll", info)});
+        const column = roll.total;
+
+        const result = dealDamageToGrid(this.system.damageGrid, damageTaken, column - 1);
+        await this.update({"system.damageGrid": result.grid});
+
+        let content = game.i18n.format("IKRPG.Chat.GridDamage.Applied", {...info, column, boxes: result.boxesDestroyed});
+        if (result.newlyCrippled.length) {
+            const systems = result.newlyCrippled.map(code => game.i18n.localize(`IKRPG.DamageGrid.System.${code}`)).join(", ");
+            content += `<br>${game.i18n.format("IKRPG.Chat.GridDamage.Crippled", {systems})}`;
+        }
+        ChatMessage.create({speaker, content});
+
+        if (result.newlyCrippled.length) {
+            Hooks.callAll("ikrpg.systemsCrippled", this, {crippled: result.crippled, newlyCrippled: result.newlyCrippled});
+        }
+
+        return {
+            armUsed: arm,
+            damageInput: amount,
+            damageApplied: damageTaken,
+            boxesDestroyed: result.boxesDestroyed,
+            overflow: result.overflow,
+            column,
+            crippled: result.crippled,
+            newlyCrippled: result.newlyCrippled
         };
     }
 }

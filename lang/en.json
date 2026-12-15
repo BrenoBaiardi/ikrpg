@@ -1,4 +1,12 @@
 {
+  "IKRPG.DamageGrid.System.L": "Left Arm",
+  "IKRPG.DamageGrid.System.R": "Right Arm",
+  "IKRPG.DamageGrid.System.M": "Movement",
+  "IKRPG.DamageGrid.System.C": "Cortex",
+  "IKRPG.Chat.GridDamage.ColumnRoll": "{name}: damage column",
+  "IKRPG.Chat.GridDamage.Applied": "💥 {name} took <strong>{damageTaken}</strong> damage ({damageInput} - {armUsed} ARM): <strong>{boxes}</strong> box(es) destroyed, starting at column {column}.",
+  "IKRPG.Chat.GridDamage.Absorbed": "🛡️ {name} absorbed the damage ({damageInput} - {armUsed} ARM).",
+  "IKRPG.Chat.GridDamage.Crippled": "⚠️ Crippled: <strong>{systems}</strong>",
   "TYPES.Actor.character": "Character",
   "TYPES.Actor.npc": "NPC",
   "TYPES.Actor.steamjack": "Steamjack",
