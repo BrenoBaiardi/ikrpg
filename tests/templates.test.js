@@ -14,3 +14,15 @@ describe("sheets", () => {
         }
     });
 });
+
+describe("buttons inside sheet forms", () => {
+    const fs = require("fs");
+    const path = require("path");
+    const dir = path.join(__dirname, "..", "templates", "sheets");
+
+    test.each(fs.readdirSync(dir))("%s: every button has a type, so Enter in a field does not click one", file => {
+        const html = fs.readFileSync(path.join(dir, file), "utf8");
+        const untyped = [...html.matchAll(/<button\b[^>]*>/g)].map(m => m[0]).filter(tag => !/\btype=/.test(tag));
+        expect(untyped).toEqual([]);
+    });
+});
