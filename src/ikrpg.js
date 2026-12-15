@@ -10,6 +10,7 @@ import {
     clearFocus,
     handleSpellRoll, handleItemRoll
 } from "./logic.js";
+import {IKRPGTokenRuler} from "./token-ruler.js";
 
 
 // ================================
@@ -17,6 +18,7 @@ import {
 // ================================
 Hooks.once("init", function () {
     CONFIG.Actor.documentClass = IKRPGActor;
+    CONFIG.Token.rulerClass = IKRPGTokenRuler;
 
     // Status effects
     CONFIG.statusEffects.push({

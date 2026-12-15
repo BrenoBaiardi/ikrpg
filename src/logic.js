@@ -26,6 +26,25 @@ export function calculateDerivedAttributes(data, armorBonuses) {
     };
 }
 
+export const MOVEMENT_COLORS = {
+    normal: 0x00FF00,
+    caution: 0xFFB733,
+    danger: 0xFF2222
+};
+
+/**
+ * Color for a distance moved: up to MOVE, up to twice MOVE, or beyond that.
+ *
+ * @param {number} cost - Distance moved so far.
+ * @param {number} move - The actor MOVE.
+ * @returns {number} A color from MOVEMENT_COLORS.
+ */
+export function getMovementColor(cost, move) {
+    if (cost <= move) return MOVEMENT_COLORS.normal;
+    if (cost <= move * 2) return MOVEMENT_COLORS.caution;
+    return MOVEMENT_COLORS.danger;
+}
+
 /**
  * Returns the rotation snapped to the grid.
  *
