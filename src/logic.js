@@ -128,7 +128,7 @@ export async function handleDamageRoll(event, message) {
 
     await damageRoll.toMessage({
         speaker: ChatMessage.getSpeaker({actor}),
-        flavor: `<h3> ${game.i18n.format("IKRPG.Chat.Damage.Description", {itemName: escapeText(item.name)})}</h3>`
+        flavor: `<h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Damage.Description", {itemName: escapeText(item.name)})}</h3>`
     });
 
     const targets = Array.from(game.user.targets);
@@ -141,7 +141,7 @@ export async function handleDamageRoll(event, message) {
 
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor}),
-            content: "<h3>"+game.i18n.format("IKRPG.Chat.Damage.Apply", {itemName: escapeText(item.name)}) + "</h3>" + buttons,
+            content: '<h3 class="ikrpg-chat-title">'+game.i18n.format("IKRPG.Chat.Damage.Apply", {itemName: escapeText(item.name)}) + "</h3>" + buttons,
         });
     }
 }
@@ -289,7 +289,7 @@ export async function regenerateFatigue(actor) {
     const t = (key, data) => game.i18n.format(key, data);
     const content = `
     <div class="ikrpg-chat-fatigue">
-      <h4>✨ ${t("IKRPG.Chat.Fatigue.Recover.Title")} ✨</h4>
+      <h4 class="ikrpg-chat-title">✨ ${t("IKRPG.Chat.Fatigue.Recover.Title")} ✨</h4>
       <p>${t("IKRPG.Chat.Fatigue.Recover.Body", {name: escapeText(actor.name), arc: actor.system.secondaryAttributes.ARC})}</p>
       <p>${t("IKRPG.Chat.Fatigue.Recover.Change", {before: current, after: newValue})}</p>
     </div>
@@ -315,7 +315,7 @@ export async function clearFocus(actor) {
 
     const content = `
     <div class="ikrpg-chat-fatigue">
-      <h4>✨ ${game.i18n.localize("IKRPG.Chat.Focus.Cleared.Title")} ✨</h4>
+      <h4 class="ikrpg-chat-title">✨ ${game.i18n.localize("IKRPG.Chat.Focus.Cleared.Title")} ✨</h4>
       <p>${game.i18n.format("IKRPG.Chat.Focus.Cleared.Body", {name: escapeText(actor.name)})}</p>
     </div>
   `;
@@ -331,7 +331,7 @@ export async function addFocus(actor) {
     await actor.update({"system.focus.value": actor.system.secondaryAttributes.ARC});
     const content = `
     <div class="ikrpg-chat-fatigue">
-      <h4>✨ ${game.i18n.localize("IKRPG.Chat.Focus.Gained.Title")} ✨</h4>
+      <h4 class="ikrpg-chat-title">✨ ${game.i18n.localize("IKRPG.Chat.Focus.Gained.Title")} ✨</h4>
       <p>${game.i18n.format("IKRPG.Chat.Focus.Gained.Body", {name: escapeText(actor.name), focus: actor.system.secondaryAttributes.ARC})}</p>
     </div>
   `;
@@ -357,7 +357,7 @@ export function findMilitarySkill(item, actor) {
 async function sendAttackToChat(roll, actor, item) {
     await roll.toMessage({
         speaker: ChatMessage.getSpeaker({actor}),
-        flavor: `<h3>${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>`
+        flavor: `<h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>`
     });
     return roll;
 }
@@ -453,7 +453,7 @@ export async function handleAttackRoll(event, message) {
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor}),
             content: `
-                <h3>${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>
+                <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>
                 ${results}
             `
         });
@@ -470,7 +470,7 @@ export async function handleItemRoll(item, actor) {
 
     const content = `
         <div class="chat-weapon-roll">
-            <h3>${escapeText(item.name)}</h3>
+            <h3 class="ikrpg-chat-title">${escapeText(item.name)}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
                 <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
@@ -498,7 +498,7 @@ export async function handleSpellRoll(item, actor) {
 
             const content = `
         <div class="chat-spell-roll">
-            <h3>${game.i18n.format("IKRPG.Chat.Card.Casting", {name: escapeText(item.name)})}</h3>
+            <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Card.Casting", {name: escapeText(item.name)})}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
                 <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>

@@ -30,6 +30,18 @@ describe("localization", () => {
         expect(fixed).toEqual([]);
     });
 
+    test("chat titles use the small title class instead of bare headings", () => {
+        const bare = sources
+            .filter(file => file.endsWith(".js"))
+            .flatMap(file => read(file).split("\n").map((line, i) => ({file, line, number: i + 1})))
+            .filter(({line}) => /<h[1-6]>/.test(line))
+            .map(({file, number}) => `${file}:${number}`);
+        expect(bare).toEqual([]);
+
+        const css = read("styles/ikrpg.css");
+        expect(css).toMatch(/\.ikrpg-chat-title\s*\{[^}]*font-size:\s*1\.05em/);
+    });
+
     // Foundry expands dotted keys into nested objects, so a key that is also the start of another
     // one cannot be expanded; the whole file then fails to load and every text shows its key.
     test.each([["en", en], ["pt-BR", ptBR]])("%s has no key that is the start of another key", (_, lang) => {

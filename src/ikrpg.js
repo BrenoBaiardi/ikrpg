@@ -918,7 +918,7 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
 
             const content = `
         <div class="chat-weapon-roll">
-            <h3>${game.i18n.format("IKRPG.Chat.Card.Attacking", {name: escapeText(item.name)})}</h3>
+            <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Card.Attacking", {name: escapeText(item.name)})}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
                 <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>

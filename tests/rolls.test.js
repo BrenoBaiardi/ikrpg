@@ -200,7 +200,7 @@ describe("a single target", () => {
         await logic.handleDamageRoll(clickEvent({itemId: "i"}), speakerOf(actor));
 
         expect(env.messages).toHaveLength(2);
-        expect(env.messages[1].content).toMatch(/^<h3>IKRPG\.Chat\.Damage\.Apply .*Rifle.*<\/h3>/);
+        expect(env.messages[1].content).toMatch(/^<h3 class="ikrpg-chat-title">IKRPG\.Chat\.Damage\.Apply .*Rifle.*<\/h3>/);
         expect(env.messages[1].content).toContain('data-target-id="t1" data-damage="9"');
     });
 

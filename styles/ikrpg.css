@@ -801,3 +801,12 @@ button.item-create {
     flex: 1;
     min-height: 8rem;
 }
+
+/* Titles of the chat messages: highlighted, but not larger than the text around them */
+.ikrpg-chat-title {
+    font-size: 1.05em;
+    font-weight: bold;
+    line-height: 1.25;
+    margin: 0 0 0.3rem;
+    padding-bottom: 0.15rem;
+}
