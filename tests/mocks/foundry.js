@@ -1,0 +1,194 @@
+// Dublê mínimo das APIs do Foundry usadas por src/ikrpg.js e src/logic.js.
+//
+// Regras para manter o dublê confiável:
+//  1. Só existe aqui o que o código usa, com o formato conferido no Foundry 14.365.
+//  2. O que não existe no Foundry não existe aqui (CONFIG.Grid, CONFIG.token,
+//     effect.data, token.toggleEffect), para o erro real aparecer no teste.
+//  3. Dados não são sorteados: cada teste informa o total de cada rolagem.
+//
+// Ele NÃO prova que o sistema funciona no Foundry. Só fixa o que o nosso código
+// pede ao Foundry. Renderização, permissões e validação completa exigem o jogo.
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+class Collection extends Map {
+    find(fn) { return [...this.values()].find(fn); }
+    filter(fn) { return [...this.values()].filter(fn); }
+    [Symbol.iterator]() { return this.values(); }
+}
+
+function setPath(target, path, value) {
+    const keys = path.split(".");
+    const last = keys.pop();
+    let node = target;
+    for (const key of keys) node = node[key] ??= {};
+    node[last] = value;
+}
+
+const getPath = (object, path) => path.split(".").reduce((node, key) => node?.[key], object);
+
+function installFoundry() {
+    const env = {
+        hooks: {},
+        messages: [],      // tudo que foi para o chat
+        rolls: [],         // toda rolagem criada
+        rollTotals: [],    // totais que as próximas rolagens vão devolver
+        dialogs: [],
+        dialogAnswer: {button: "roll", bonus: ""}, // null deixa o diálogo aberto
+        sheets: {actor: [], item: []},
+        actors: new Map(),
+        flush
+    };
+
+    const register = (name, fn) => (env.hooks[name] ??= []).push(fn);
+    global.Hooks = {on: register, once: register};
+    env.callHook = (name, ...args) => (env.hooks[name] ?? []).map(fn => fn(...args));
+
+    global.CONFIG = {Actor: {}, Combat: {}, statusEffects: []};
+    global.CONST = {TOKEN_DISPLAY_MODES: {NONE: 0, OWNER: 40, HOVER: 30}};
+    global.Handlebars = {helpers: {}, registerHelper(name, fn) { this.helpers[name] = fn; }};
+
+    global.game = {
+        user: {targets: new Set()},
+        modules: new Map(),
+        settings: {register: jest.fn()},
+        i18n: {
+            localize: key => key,
+            format: (key, data) => (data ? `${key} ${JSON.stringify(data)}` : key)
+        }
+    };
+    global.ui = {notifications: {warn: jest.fn(), error: jest.fn()}};
+    global.canvas = {
+        tokens: {placeables: [], get(id) { return this.placeables.find(t => t.id === id); }},
+        scene: {grid: {type: 1}}
+    };
+    global.foundry = {
+        utils: {
+            getProperty: getPath,
+            duplicate: value => JSON.parse(JSON.stringify(value)),
+            mergeObject: (a, b) => ({...a, ...b})
+        }
+    };
+
+    global.Roll = class {
+        constructor(formula, data = {}) {
+            this.formula = formula;
+            this.data = data;
+            env.rolls.push(this);
+        }
+
+        async evaluate() {
+            if (!env.rollTotals.length) throw new Error(`Teste não definiu o total da rolagem "${this.formula}"`);
+            this.total = env.rollTotals.shift();
+            return this;
+        }
+
+        async toMessage(messageData) {
+            env.messages.push({...messageData, roll: this});
+        }
+    };
+
+    global.ChatMessage = {
+        create: async data => { env.messages.push(data); },
+        getSpeaker: ({actor} = {}) => ({actor: actor?.id}),
+        getSpeakerActor: speaker => env.actors.get(speaker.actor) ?? null
+    };
+
+    global.Dialog = class {
+        constructor(config) {
+            this.config = config;
+            env.dialogs.push(this);
+        }
+
+        render() {
+            if (env.dialogAnswer) {
+                const {button, bonus} = env.dialogAnswer;
+                queueMicrotask(() => env.answer(this, button, bonus));
+            }
+            return this;
+        }
+    };
+    env.answer = (dialog, button, bonus = "") => {
+        if (button === "close") return dialog.config.close();
+        const html = {find: () => ({val: () => bonus})};
+        return dialog.config.buttons[button].callback(html);
+    };
+
+    global.Actor = class {
+        prepareData() {}
+        getRollData() { return {...this.system}; }
+    };
+    global.ActorSheet = class {
+        activateListeners() {}
+    };
+    global.ItemSheet = class {
+        activateListeners() {}
+    };
+    const sheetRegistry = list => ({
+        unregisterSheet: jest.fn(),
+        registerSheet: (scope, sheetClass, options) => list.push({scope, sheetClass, options})
+    });
+    global.Actors = sheetRegistry(env.sheets.actor);
+    global.Items = sheetRegistry(env.sheets.item);
+
+    // Só o necessário para os hooks; a HUD e as fichas não são cobertas aqui.
+    global.$ = jest.fn(() => ({remove: jest.fn()}));
+
+    env.createActor = (overrides = {}) => createActor(env, overrides);
+    env.createItem = (actor, item) => {
+        const created = {id: item.id ?? `item${actor.items.size + 1}`, name: "Item", type: "equipment", ...item};
+        created.system ??= {};
+        actor.items.set(created.id, created);
+        return created;
+    };
+    env.createToken = (id, actor, extra = {}) => {
+        const token = {id, name: actor?.name ?? id, actor, document: {update: jest.fn()}, ...extra};
+        global.canvas.tokens.placeables.push(token);
+        return token;
+    };
+    return env;
+}
+
+/** Ator com o mesmo formato de `system` do template.json. */
+function createActor(env, {id = `actor${env.actors.size + 1}`, type = "character", name = "Ator", system = {}} = {}) {
+    const actor = {
+        id,
+        type,
+        name,
+        uuid: `Actor.${id}`,
+        system: {
+            mainAttributes: {PHY: 6, AGL: 4, INT: 3},
+            secondaryAttributes: {STR: 5, SPD: 6, PRW: 4, PER: 3, ARC: 4},
+            derivedAttributes: {DEF: 13, ARM: 6},
+            movement: {base: 0, bonus: 0, penalty: 0, current: 0},
+            hp: {value: 10, max: 10},
+            fatigue: {enabled: false, value: 0, max: 8},
+            focus: {enabled: false, value: 0, max: 4},
+            militarySkills: []
+        },
+        items: new Collection(),
+        effects: new Collection(),
+        update: jest.fn(async changes => {
+            // No Foundry o valor só muda depois da resposta do servidor.
+            await Promise.resolve();
+            for (const [path, value] of Object.entries(changes)) setPath(actor, path, value);
+        }),
+        createEmbeddedDocuments: jest.fn(async (documentName, list) => {
+            // Na v14 o campo `name` do ActiveEffect é obrigatório.
+            if (documentName === "ActiveEffect" && list.some(data => !data.name)) {
+                throw new Error("ActiveEffect validation error: name may not be undefined");
+            }
+            return list;
+        })
+    };
+    for (const [key, value] of Object.entries(system)) {
+        actor.system[key] = {...actor.system[key], ...value};
+    }
+    env.actors.set(id, actor);
+    return actor;
+}
+
+/** Evento de clique num botão de card do chat. */
+const clickEvent = dataset => ({preventDefault: jest.fn(), currentTarget: {dataset}});
+
+module.exports = {installFoundry, clickEvent};
