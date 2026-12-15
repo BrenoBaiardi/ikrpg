@@ -1,5 +1,5 @@
 {
-  "IKRPG.Sheet.DamageGrid.Repair": "Full repair",
+  "IKRPG.Sheet.DamageGrid.Repair.Button": "Full repair",
   "IKRPG.Sheet.DamageGrid.Repair.Title": "Full repair",
   "IKRPG.Sheet.DamageGrid.Repair.Confirm": "Repair every destroyed box of this steamjack?",
   "IKRPG.Sheet.DamageGrid.Help.Paint": "Pick a box type below, then click boxes to paint them. Blank erases a box.",
