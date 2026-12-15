@@ -1,4 +1,7 @@
 {
+  "IKRPG.Sheet.DamageGrid.Title": "Damage Grid",
+  "IKRPG.Sheet.DamageGrid.Edit": "Edit grid",
+  "IKRPG.Sheet.DamageGrid.Done": "Done",
   "IKRPG.DamageGrid.System.L": "Left Arm",
   "IKRPG.DamageGrid.System.R": "Right Arm",
   "IKRPG.DamageGrid.System.M": "Movement",

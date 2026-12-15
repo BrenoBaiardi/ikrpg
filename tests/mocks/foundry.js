@@ -127,6 +127,7 @@ function installFoundry() {
     };
     global.ActorSheet = class {
         activateListeners() {}
+        getData() { return {}; }
     };
     global.ItemSheet = class {
         activateListeners() {}

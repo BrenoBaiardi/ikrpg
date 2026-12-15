@@ -1,4 +1,7 @@
 {
+  "IKRPG.Sheet.DamageGrid.Title": "Grade de Dano",
+  "IKRPG.Sheet.DamageGrid.Edit": "Editar grade",
+  "IKRPG.Sheet.DamageGrid.Done": "Concluir",
   "IKRPG.DamageGrid.System.L": "Braço esquerdo",
   "IKRPG.DamageGrid.System.R": "Braço direito",
   "IKRPG.DamageGrid.System.M": "Movimento",

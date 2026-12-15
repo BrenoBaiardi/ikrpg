@@ -2,6 +2,10 @@ import {
     calculateDamage,
     dealDamageToGrid,
     getCrippledSystems,
+    getGridView,
+    toggleCellDestroyed,
+    cycleCellTypeAt,
+    setColumnHeight,
     calculateDerivedAttributes,
     getSnappedRotation,
     handleDamageRoll,
@@ -831,11 +835,40 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         data.system = this.actor.system;
         data.isSteamjack = this.actor.type === "steamjack";
         data.items = this.actor.items;  // required by the template
+
+        data.editGrid = this._editGrid === true;
+        data.gridView = getGridView(this.actor.system.damageGrid);
+        for (const system of data.gridView.systems) {
+            system.name = game.i18n.localize(`IKRPG.DamageGrid.System.${system.code}`);
+        }
         return data;
+    }
+
+    async _updateGrid(change, ...args) {
+        if (this.isEditable === false) return;
+        await this.actor.update({"system.damageGrid": change(this.actor.system.damageGrid, ...args)});
     }
 
     activateListeners(html) {
         super.activateListeners(html);
+
+        // Damage grid: clicking a box destroys or repairs it, or changes its type while editing
+        html.find(".grid-edit-toggle").click(ev => {
+            ev.preventDefault();
+            this._editGrid = !this._editGrid;
+            this.render();
+        });
+
+        html.find(".grid-cell").click(ev => {
+            ev.preventDefault();
+            const {col, row} = ev.currentTarget.dataset;
+            return this._updateGrid(this._editGrid ? cycleCellTypeAt : toggleCellDestroyed, Number(col), Number(row));
+        });
+
+        html.find(".grid-height").change(ev => {
+            const {col} = ev.currentTarget.dataset;
+            return this._updateGrid(setColumnHeight, Number(col), ev.currentTarget.value);
+        });
 
         // Edit item
         html.find(".item-edit").click(ev => {

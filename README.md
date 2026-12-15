@@ -74,6 +74,11 @@ This system aims to provide a structured and automated experience for campaigns 
 - Dedicated actor type and sheet
 - Fields: chassis, cortex, imprint, height, weight, etc.
 - Chassis selector (Light/Heavy) changes token size in real time
+- **Damage grid:** six columns of boxes, each blank or part of a system (L, R, M or C)
+  - Click a box to destroy or repair it; use "Edit grid" to change box types and column heights
+  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right
+  - A system is crippled when all of its boxes are destroyed. Crippled systems are shown on the sheet and in chat,
+    and trigger the `ikrpg.systemsCrippled` hook (no further effects yet)
 - All tokens display front/rear directional arrows
 - Automated token size according to jack chassis type (light/heavy)
 
@@ -112,7 +117,7 @@ This system aims to provide a structured and automated experience for campaigns 
 ## 🛠 Planned Features
 
 - Status and condition tracking
-- Steamjack damage grid. 
+- Effects of crippled steamjack systems
 - Advanced ability/spell effects (area, duration, conditions)
 - No plans for official compendium creation (legal/maintenance constraints)
 
