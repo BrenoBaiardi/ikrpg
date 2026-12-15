@@ -84,11 +84,6 @@ Hooks.once("ready", () => {
             default: 0xFF2222 // Vermelho
         });
     }
-
-    CONFIG.Grid.gridDistance = 1;
-    CONFIG.token.MovementSpeed = {
-        formula: "@attributes.movement.current"
-    };
 });
 
 Hooks.on("updateToken", async (document, changes, options, userId) => {

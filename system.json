@@ -17,6 +17,7 @@
   "esmodules": [
     "src/ikrpg.js"
   ],
+  "grid": { "distance": 1, "units": "" },
   "actorTypes": ["character", "npc", "steamjack"],
   "styles": ["styles/ikrpg.css"],
   "languages": [

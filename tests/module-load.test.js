@@ -14,6 +14,10 @@ beforeEach(() => {
 const load = () => require("../src/ikrpg.js");
 
 describe("manifesto", () => {
+    test("cada quadrado do grid vale 1", () => {
+        expect(manifest.grid).toEqual({distance: 1, units: ""});
+    });
+
     test.each([...manifest.esmodules, ...manifest.scripts, ...manifest.styles, ...manifest.languages.map(l => l.path)])(
         "arquivo declarado existe: %s", file => {
             expect(fs.existsSync(path.join(root, file))).toBe(true);
@@ -54,8 +58,8 @@ describe("carga de src/ikrpg.js", () => {
         expect(env.sheets.item.map(s => s.sheetClass.name)).toEqual(["IKRPGItemSheet"]);
     });
 
-    test("BUG atual: ready lança TypeError porque CONFIG.Grid não existe", () => {
+    test("ready roda sem erros", () => {
         load();
-        expect(() => env.callHook("ready")).toThrow(TypeError);
+        expect(() => env.callHook("ready")).not.toThrow();
     });
 });
