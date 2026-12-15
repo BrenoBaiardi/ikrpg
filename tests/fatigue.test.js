@@ -97,6 +97,18 @@ describe("fatigueRoll", () => {
 });
 
 describe("applyExhaustedStatus", () => {
+    test("reminds the player once that the character must rest for 1 hour", async () => {
+        const actor = willWeaver(14);
+        const before = env.messages.length;
+
+        await logic.applyExhaustedStatus(actor);
+        await logic.applyExhaustedStatus(actor);
+
+        const reminders = env.messages.slice(before);
+        expect(reminders).toHaveLength(1);
+        expect(reminders[0].content).toContain("IKRPG.Chat.Exhausted.Rest");
+    });
+
     test("applies the exhausted status once", async () => {
         const actor = willWeaver(14);
 

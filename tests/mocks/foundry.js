@@ -56,6 +56,7 @@ function installFoundry() {
         settings: {register: jest.fn()},
         i18n: {
             localize: key => key,
+            has: () => true,
             format: (key, data) => (data ? `${key} ${JSON.stringify(data)}` : key)
         }
     };

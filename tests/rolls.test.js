@@ -226,3 +226,20 @@ describe("a single target", () => {
         expect(env.messages[0].content).not.toContain("IKRPG.Chat.Target.Empty");
     });
 });
+
+describe("skill names", () => {
+    const logic = require("../src/logic.js");
+
+    test("skillLabel translates a known id and keeps an unknown name", () => {
+        game.i18n.has = key => key === "IKRPG.Sheet.Skills.GreatWeapon";
+        expect(logic.skillLabel("GreatWeapon")).toBe("IKRPG.Sheet.Skills.GreatWeapon");
+        expect(logic.skillLabel("Great Weapon")).toBe("IKRPG.Sheet.Skills.GreatWeapon");
+        expect(logic.skillLabel("My Custom Skill")).toBe("My Custom Skill");
+        expect(logic.skillLabel(undefined)).toBe("");
+    });
+
+    test("an item finds the skill of a character saved with the old name", () => {
+        const actor = {system: {militarySkills: [{name: "Great Weapon", attr: "PRW", level: 2}]}};
+        expect(logic.findMilitarySkill({system: {skill: "GreatWeapon"}}, actor).level).toBe(2);
+    });
+});

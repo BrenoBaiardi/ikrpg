@@ -53,3 +53,25 @@ describe("localization", () => {
         expect([...usedKeys, ...typeKeys, ...gridKeys].filter(key => !(key in lang))).toEqual([]);
     });
 });
+
+describe("skills", () => {
+    const skills = ["occupationalSkills", "militarySkills"].flatMap(group => template.Actor.character[group].map(skill => skill.name));
+    const en = JSON.parse(read("lang/en.json"));
+    const pt = JSON.parse(read("lang/pt-BR.json"));
+
+    test("skills are stored by ids without spaces", () => {
+        expect(skills.filter(name => !/^[A-Za-z]+$/.test(name))).toEqual([]);
+    });
+
+    test.each([["en", en], ["pt-BR", pt]])("every skill has a name in %s", (_, lang) => {
+        expect(skills.filter(name => !lang[`IKRPG.Sheet.Skills.${name}`])).toEqual([]);
+    });
+
+    test("the weapon skill options use the same ids as the actor", () => {
+        const militarySkills = template.Actor.character.militarySkills.map(skill => skill.name);
+        const html = read("templates/sheets/item-sheet.html");
+        const options = [...html.matchAll(/<option value="([A-Za-z ]+)" \{\{#if \(eq system\.skill/g)].map(match => match[1]);
+        expect(options.length).toBeGreaterThan(0);
+        expect(options.filter(option => !militarySkills.includes(option))).toEqual([]);
+    });
+});

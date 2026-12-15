@@ -17,6 +17,7 @@ import {
     regenerateFatigue,
     promptBonus,
     escapeText,
+    skillLabel,
     addFocus,
     clearFocus,
     handleSpellRoll, handleItemRoll
@@ -45,6 +46,9 @@ Hooks.once("init", function () {
     Handlebars.registerHelper("t", (key) => {
         return game.i18n.localize(key);
     });
+
+    // Skills are stored by a stable id (for example "GreatWeapon") and shown translated
+    Handlebars.registerHelper("skillLabel", skillLabel);
 
     CONFIG.Combat.initiative = {
         formula: "2d6 + @init",
@@ -631,7 +635,7 @@ class IKRPGBaseSheet extends ActorSheet {
             await roll.evaluate();
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                flavor: `${game.i18n.format("IKRPG.Table.Header.Skill")}: ${skill.name}`
+                flavor: `${game.i18n.format("IKRPG.Table.Header.Skill")}: ${escapeText(skillLabel(skill.name))}`
             });
         });
 
@@ -652,7 +656,7 @@ class IKRPGBaseSheet extends ActorSheet {
 
             roll.toMessage({
                 speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                flavor: `${game.i18n.format("IKRPG.Table.Header.MilSkill")}: ${skill.name}`
+                flavor: `${game.i18n.format("IKRPG.Table.Header.MilSkill")}: ${escapeText(skillLabel(skill.name))}`
             });
         });
 

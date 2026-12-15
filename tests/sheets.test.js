@@ -294,10 +294,10 @@ describe("character sheet rolls", () => {
     });
 
     test.each([
-        [".roll-skill", 0, "2d6+3 + 2+0", "IKRPG.Table.Header.Skill: Lore"],
-        [".roll-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.Skill: Sneak"],
-        [".roll-military-skill", 0, "2d6+4 + 3+0", "IKRPG.Table.Header.MilSkill: Sword"],
-        [".roll-military-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.MilSkill: Dodge"]
+        [".roll-skill", 0, "2d6+3 + 2+0", "IKRPG.Table.Header.Skill: IKRPG.Sheet.Skills.Lore"],
+        [".roll-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.Skill: IKRPG.Sheet.Skills.Sneak"],
+        [".roll-military-skill", 0, "2d6+4 + 3+0", "IKRPG.Table.Header.MilSkill: IKRPG.Sheet.Skills.Sword"],
+        [".roll-military-skill", 1, "2d6+4 + 0+0", "IKRPG.Table.Header.MilSkill: IKRPG.Sheet.Skills.Dodge"]
     ])("%s %i rolls attribute plus skill level", async (selector, idx, formula, flavor) => {
         const handlers = openSheet(character());
         await handlers[selector](rollEvent({idx: String(idx)}));

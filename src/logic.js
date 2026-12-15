@@ -307,6 +307,15 @@ export async function applyExhaustedStatus(actor) {
 
     // Creates the effect from CONFIG.statusEffects and shows its icon on the tokens
     await actor.toggleStatusEffect("exhausted", {active: true});
+
+    // Reminder of the rule: an exhausted character must rest to recover
+    await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({actor}),
+        content: `<div class="ikrpg-chat-fatigue">
+      <h4 class="ikrpg-chat-title">😮‍💨 ${game.i18n.localize("IKRPG.Chat.Exhausted.Title")}</h4>
+      <p>${game.i18n.format("IKRPG.Chat.Exhausted.Rest", {name: escapeText(actor.name)})}</p>
+    </div>`
+    });
 }
 
 export async function clearFocus(actor) {
@@ -342,10 +351,18 @@ export async function addFocus(actor) {
     });
 }
 
+/** Translated name of a skill id. Unknown (custom or legacy) names are shown as they are. */
+export function skillLabel(name) {
+    const key = `IKRPG.Sheet.Skills.${String(name ?? "").replace(/\s+/g, "")}`;
+    return game.i18n.has?.(key) ? game.i18n.localize(key) : String(name ?? "");
+}
+
+const skillId = name => String(name ?? "").replace(/\s+/g, "");
+
 export function findMilitarySkill(item, actor) {
     const skillName = item.system.skill;
     const militarySkills = Object.values(actor.system.militarySkills || {});
-    let skill = militarySkills.find(s => s.name === skillName);
+    let skill = militarySkills.find(s => skillId(s.name) === skillId(skillName));
 
     if (!skill) {
         skill = {name: "undefined", attr: 0, level: 0}
