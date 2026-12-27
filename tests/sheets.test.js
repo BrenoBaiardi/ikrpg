@@ -439,6 +439,7 @@ describe("notes and manual fields in the templates", () => {
         expect(block).toMatch(/\{\{system\.hp\.value\}\} \/ \{\{system\.hp\.max\}\}/);
         expect(block).not.toMatch(/<input/);
         expect(html).not.toMatch(/name="system\.hp/);
+        expect(html).toMatch(/class="info-attribute integrity" data-tooltip="\{\{t "IKRPG\.Sheet\.Hint\.Integrity"\}\}"/);
     });
 
     test("the steamjack equipment card lists only melee and ranged weapons, with no armor", () => {
