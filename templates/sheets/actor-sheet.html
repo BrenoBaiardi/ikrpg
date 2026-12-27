@@ -18,24 +18,23 @@
                     </div>
                 </div>
 
-                <div class="header-side">
-                    <div class="details-grid">
-                        <div><label>{{t "IKRPG.Sheet.Labels.Player"}}:<input type="text" name="system.player" value="{{system.player}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Archetype"}}:<input type="text" name="system.archetype" value="{{system.archetype}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Race"}}:<input type="text" name="system.race" value="{{system.race}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Careers"}}:<input type="text" name="system.careers" value="{{system.careers}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Height"}}:<input type="text" name="system.height" value="{{system.height}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Weight"}}:<input type="text" name="system.weight" value="{{system.weight}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Gender"}}:<input type="text" name="system.sex" value="{{system.sex}}" /></label></div>
-                        <div><label>{{t "IKRPG.Sheet.Labels.Faith"}}:<input type="text" name="system.faith" value="{{system.faith}}" /></label></div>
-                    </div>
+                <div class="details-grid">
+                    <div><label>{{t "IKRPG.Sheet.Labels.Player"}}:<input type="text" name="system.player" value="{{system.player}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Archetype"}}:<input type="text" name="system.archetype" value="{{system.archetype}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Race"}}:<input type="text" name="system.race" value="{{system.race}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Careers"}}:<input type="text" name="system.careers" value="{{system.careers}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Height"}}:<input type="text" name="system.height" value="{{system.height}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Weight"}}:<input type="text" name="system.weight" value="{{system.weight}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Gender"}}:<input type="text" name="system.sex" value="{{system.sex}}" /></label></div>
+                    <div><label>{{t "IKRPG.Sheet.Labels.Faith"}}:<input type="text" name="system.faith" value="{{system.faith}}" /></label></div>
+                </div>
 
-                    <div class="caster-groups">
-                        <div class="caster-group">
-                            <label class="caster-toggle" for="system.fatigue.enabled">
-                                <input id="system.fatigue.enabled" type="checkbox" name="system.fatigue.enabled" {{checked system.fatigue.enabled}} />
-                                {{t "IKRPG.Sheet.Labels.Weaver"}}
-                            </label>
+                <div class="caster-groups">
+                    <div class="caster-group">
+                        <label class="caster-toggle" for="system.fatigue.enabled">
+                            <input id="system.fatigue.enabled" type="checkbox" name="system.fatigue.enabled" {{checked system.fatigue.enabled}} />
+                            {{t "IKRPG.Sheet.Labels.Weaver"}}
+                        </label>
                         {{#if system.fatigue.enabled}}
                         <div class="vital fatigue-control-frame">
                             <div class="vital-title">{{t "IKRPG.Sheet.Labels.Fatigue"}}</div>
@@ -47,12 +46,12 @@
                             <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.fatigue.max}}</strong></div>
                         </div>
                         {{/if}}
-                        </div>
-                        <div class="caster-group">
-                            <label class="caster-toggle" for="system.focus.enabled">
-                                <input id="system.focus.enabled" type="checkbox" name="system.focus.enabled" {{checked system.focus.enabled}} />
-                                {{t "IKRPG.Sheet.Labels.Focuser"}}
-                            </label>
+                    </div>
+                    <div class="caster-group">
+                        <label class="caster-toggle" for="system.focus.enabled">
+                            <input id="system.focus.enabled" type="checkbox" name="system.focus.enabled" {{checked system.focus.enabled}} />
+                            {{t "IKRPG.Sheet.Labels.Focuser"}}
+                        </label>
                         {{#if system.focus.enabled}}
                         <div class="vital focus-control-frame">
                             <div class="vital-title">{{t "IKRPG.Sheet.Labels.Focus"}}</div>
@@ -64,10 +63,9 @@
                             <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.focus.max}}</strong></div>
                         </div>
                         {{/if}}
-                        </div>
                     </div>
                 </div>
-            </div>
+        </div>
         </header>
 
         <nav aria-label="inventory-menu" class="sheet-item-tabs tabs" data-group="inventory">

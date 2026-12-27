@@ -398,6 +398,9 @@ describe("notes and manual fields in the templates", () => {
         }
         expect(at('class="character-name"')).toBeLessThan(at('id="img-profile"'));
         expect(at('id="img-profile"')).toBeLessThan(at('class="details-grid"'));
+        // Three columns below the name: portrait with HP, details, and the switches on the far right
+        expect(at('class="details-grid"')).toBeLessThan(at('class="caster-groups"'));
+        expect(html).not.toContain("header-side");
         expect(html).not.toContain("sheet-info-tabs");
         expect(html).not.toContain("info-tabs-body");
     });
@@ -509,15 +512,25 @@ describe("notes and manual fields in the templates", () => {
         expect(header).not.toMatch(/disabled/);
         expect(header.match(/class="vital /g)).toHaveLength(3);
 
-        // HP is right below the portrait; fatigue and focus sit to the right, each under its own switch
-        const column = header.slice(0, header.indexOf('class="header-side"'));
+        // HP is right below the portrait; fatigue and focus sit on the far right, each under its own switch
+        const column = header.slice(0, header.indexOf('class="details-grid"'));
         expect(column).toContain('id="img-profile"');
         expect(column.indexOf("img-profile")).toBeLessThan(column.indexOf('name="system.hp.value"'));
         expect(column).not.toContain("fatigue");
-        expect(header.slice(header.indexOf('class="header-side"'))).not.toContain('name="system.hp.value"');
+        expect(header.slice(header.indexOf('class="details-grid"'))).not.toContain('name="system.hp.value"');
         // Fatigue and focus only show when enabled
         expect(header).toMatch(/\{\{#if system\.fatigue\.enabled\}\}[\s\S]*fatigue-minus[\s\S]*\{\{\/if\}\}/);
         expect(header).toMatch(/\{\{#if system\.focus\.enabled\}\}[\s\S]*focus-minus[\s\S]*\{\{\/if\}\}/);
+    });
+
+    test("the header is a column so the name sits above the portrait, the details and the switches", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+        // Foundry lays out header.sheet-header as a row; the sheet overrides it
+        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-direction:\s*column;/);
+        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/align-items:\s*stretch;/);
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/flex-direction:\s*column;/);
+        expect(rule(".sheet-ikrpg .details-grid")).toMatch(/flex:\s*1 1 0;/);
     });
 
     test("each switch has its own group, and its tile appears under it only when on", () => {

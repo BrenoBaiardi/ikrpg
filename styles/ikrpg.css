@@ -938,8 +938,14 @@ button.item-create {
     box-sizing: border-box;
 }
 
-/* Character header: the name on top, then the portrait with the HP tile and, to its right, the details and the
-   Will Weaver and Focuser switches, each with its own tile when on */
+/* Foundry lays header.sheet-header out as a row; here it is a column, with the name above everything else */
+.sheet-ikrpg .sheet-header {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Character header: the name on top, then three columns: the portrait with the HP tile, the details, and on the far right
+   the Will Weaver and Focuser switches, each with its own tile when on */
 .sheet-ikrpg .sheet-header > .character-name {
     display: block;
     width: 100%;
@@ -952,28 +958,23 @@ button.item-create {
     align-items: flex-start;
 }
 
-.sheet-ikrpg .header-side {
+.sheet-ikrpg .details-grid {
     flex: 1 1 0;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.sheet-ikrpg .details-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: 0.3rem 0.8rem;
 }
 
 .sheet-ikrpg .caster-groups {
+    flex: 0 0 11rem;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 0.75rem;
 }
 
 .sheet-ikrpg .caster-group {
-    flex: 1 1 10rem;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
