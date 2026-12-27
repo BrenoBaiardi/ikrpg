@@ -389,22 +389,37 @@ describe("notes and manual fields in the templates", () => {
         expect(html).not.toContain('name="system.derivedAttributes');
     });
 
-    test("the character header has a details tab and a notes tab in the same space", () => {
+    test("the character header has the name on top, then the details next to the portrait", () => {
         const html = read("actor-sheet.html");
-        const body = html.slice(html.indexOf('class="info-tabs-body"'), html.indexOf('class="flexrow header-flex"'));
-
-        const details = body.slice(body.indexOf('data-tab="details"'), body.indexOf('data-tab="notes"'));
+        const at = text => html.indexOf(text);
+        const details = html.slice(at('class="details-grid"'), at('class="caster-groups"'));
         for (const field of ["player", "archetype", "race", "careers", "height", "weight", "sex", "faith"]) {
             expect(details).toContain(`name="system.${field}"`);
         }
-        expect(body.slice(body.indexOf('data-tab="notes"'))).toContain('name="system.notes"');
-        expect(html.indexOf('class="character-name"')).toBeLessThan(html.indexOf('class="sheet-info-tabs'));
+        expect(at('class="character-name"')).toBeLessThan(at('id="img-profile"'));
+        expect(at('id="img-profile"')).toBeLessThan(at('class="details-grid"'));
+        // Three columns below the name: portrait with HP, details, and the switches on the far right
+        expect(at('class="details-grid"')).toBeLessThan(at('class="caster-groups"'));
+        expect(html).not.toContain("header-side");
+        expect(html).not.toContain("sheet-info-tabs");
+        expect(html).not.toContain("info-tabs-body");
     });
 
-    test("the character sheet registers the header tab group", () => {
-        const {sheetClass} = env.sheets.actor.find(s => s.options.types.includes("character"));
-        const tabs = sheetClass.defaultOptions.tabs;
-        expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
+    test("the notes are a tab after the spells tab, and the header has no tab group", () => {
+        const html = read("actor-sheet.html");
+        const nav = html.slice(html.indexOf('class="sheet-item-tabs'), html.indexOf("</nav>", html.indexOf('class="sheet-item-tabs')));
+        const order = [...nav.matchAll(/data-tab="(\w+)"/g)].map(match => match[1]);
+        expect(order).toEqual(["weapons", "equipment", "spells", "notes"]);
+
+        const content = html.slice(html.indexOf('class="sheet-items'));
+        const notes = content.slice(content.indexOf('data-group="inventory" data-tab="notes"'));
+        expect(notes).toContain('name="system.notes"');
+        expect(content.indexOf('data-tab="spells"')).toBeLessThan(content.indexOf('data-group="inventory" data-tab="notes"'));
+        expect(html.match(/name="system\.notes"/g)).toHaveLength(1);
+
+        const {sheetClass} = env.sheets.actor.find(sheet => sheet.options.types.includes("character"));
+        const groups = sheetClass.defaultOptions.tabs.map(tab => tab.navSelector);
+        expect(groups).toEqual([".sheet-primary-tabs", ".sheet-item-tabs"]);
     });
 
     test("the steamjack attributes card takes 60% of the row, the notes card 40%, and they resize together", () => {
@@ -418,13 +433,145 @@ describe("notes and manual fields in the templates", () => {
         }
     });
 
+    test("the steamjack name is on top of the header and the integrity sits right below the portrait", () => {
+        const html = read("steamjack-sheet.html");
+        const at = text => html.indexOf(text);
+        expect(at('class="character-name"')).toBeGreaterThan(-1);
+        expect(at('class="character-name"')).toBeLessThan(at('id="img-profile"'));
+        expect(at('class="character-name"')).toBeLessThan(at('class="info-block"'));
+
+        const column = html.slice(at('class="portrait-column"'), at('class="chassis-radial"'));
+        expect(column).toContain('id="img-profile"');
+        expect(column.indexOf("img-profile")).toBeLessThan(column.indexOf("integrity"));
+        expect(html.slice(at('class="info-block"'), at('class="damage-grid card"'))).not.toContain("character-name");
+        expect(html.match(/name="name"/g)).toHaveLength(1);
+    });
+
     test("the steamjack header shows the integrity as text, not as a field", () => {
         const html = read("steamjack-sheet.html");
-        const block = html.slice(html.indexOf('integrity"'), html.indexOf("IKRPG.Sheet.Labels.Chassis\"}}"));
+        const block = html.slice(html.indexOf('integrity"'), html.indexOf('class="chassis-radial"'));
         expect(block).toContain("IKRPG.Sheet.Labels.Integrity");
         expect(block).toMatch(/\{\{system\.hp\.value\}\} \/ \{\{system\.hp\.max\}\}/);
         expect(block).not.toMatch(/<input/);
         expect(html).not.toMatch(/name="system\.hp/);
+        expect(html).toMatch(/class="info-attribute integrity" data-tooltip="\{\{t "IKRPG\.Sheet\.Hint\.Integrity"\}\}"/);
+    });
+
+    test("the character sheet can be resized horizontally without overflowing", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+
+        // The window itself is not locked: no resize: none and no maximum width
+        const windowRule = rule(".window-app.ikrpg.sheet.actor");
+        expect(windowRule).not.toMatch(/resize:\s*none/);
+        expect(windowRule).not.toMatch(/max-width/);
+        expect(windowRule).not.toMatch(/min-width:[^;]*!important/);
+        expect(css).not.toMatch(/max-width:\s*\d+px\s*!important/);
+
+        // The form follows the window width instead of being locked to a fixed size
+        expect(rule(".sheet-ikrpg")).toMatch(/width:\s*100%;/);
+        expect(rule(".sheet-ikrpg")).not.toMatch(/\d+px\s*!important/);
+        expect(rule(".sheet-ikrpg .attribute-section")).toMatch(/max-width:\s*none;/);
+        expect(rule(".sheet-ikrpg .skills-wrapper")).toMatch(/flex-wrap:\s*wrap;/);
+        expect(rule(".sheet-ikrpg .skills-wrapper > .skills-table")).toMatch(/flex:\s*1 1 22rem;/);
+
+        // The window is resizable and its minimum size is smaller than the default
+        const {sheetClass} = env.sheets.actor.find(s => s.options.types.includes("character"));
+        const options = sheetClass.defaultOptions;
+        expect(options.resizable).toBe(true);
+        expect(options.minWidth).toBeLessThan(options.width);
+        expect(options.minHeight).toBeLessThan(options.height);
+        expect(options.minWidth).toBeGreaterThanOrEqual(600);
+    });
+
+    test("feat points and gold sit side by side in smaller boxes", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+        expect(rule(".additional-fields")).toMatch(/flex-direction:\s*row;/);
+        expect(rule(".additional-fields")).toMatch(/flex-wrap:\s*wrap;/);
+        expect(rule("input.big-input")).toMatch(/font-size:\s*1\.2rem;/);
+        expect(rule("input.big-input")).toMatch(/width:\s*5ch;/);
+
+        const html = read("actor-sheet.html");
+        const fields = html.slice(html.indexOf('class="additional-fields"'));
+        expect(fields.indexOf('name="system.featPoints"')).toBeLessThan(fields.indexOf('name="system.gold"'));
+        expect(html.match(/class="additional-fields"/g)).toHaveLength(1);
+    });
+
+    test("the character vitals are tiles with a title, a value with -/+ buttons and the maximum", () => {
+        const html = read("actor-sheet.html");
+        const header = html.slice(html.indexOf('class="portrait-column"'), html.indexOf("</header>"));
+
+        for (const [name, button] of [["hp", "hp"], ["fatigue", "fatigue"], ["focus", "focus"]]) {
+            expect(header).toContain(`name="system.${name}.value"`);
+            expect(header).toContain(`class="${button}-minus control-button"`);
+            expect(header).toContain(`class="${button}-plus control-button"`);
+            expect(header).toMatch(new RegExp(`IKRPG\\.Sheet\\.Labels\\.Max"\\}\\}: <strong>\\{\\{system\\.${name}\\.max\\}\\}`));
+        }
+        // The maximums are shown as text, not as disabled fields
+        expect(header).not.toMatch(/disabled/);
+        expect(header.match(/class="vital /g)).toHaveLength(3);
+
+        // HP is right below the portrait; fatigue and focus sit on the far right, each under its own switch
+        const column = header.slice(0, header.indexOf('class="details-grid"'));
+        expect(column).toContain('id="img-profile"');
+        expect(column.indexOf("img-profile")).toBeLessThan(column.indexOf('name="system.hp.value"'));
+        expect(column).not.toContain("fatigue");
+        expect(header.slice(header.indexOf('class="details-grid"'))).not.toContain('name="system.hp.value"');
+        // Fatigue and focus only show when enabled
+        expect(header).toMatch(/\{\{#if system\.fatigue\.enabled\}\}[\s\S]*fatigue-minus[\s\S]*\{\{\/if\}\}/);
+        expect(header).toMatch(/\{\{#if system\.focus\.enabled\}\}[\s\S]*focus-minus[\s\S]*\{\{\/if\}\}/);
+    });
+
+    test("the name sits above the portrait and the details only, and the switches take the last third", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-direction:\s*row;/);
+        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-wrap:\s*wrap;/);
+        expect(rule(".sheet-ikrpg .header-main")).toMatch(/flex:\s*2 1 28rem;/);
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/flex:\s*1 1 11rem;/);
+        // The switches are centered vertically in the height of the header
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/align-self:\s*stretch;/);
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/justify-content:\s*center;/);
+        expect(rule(".sheet-ikrpg #img-profile")).toMatch(/width:\s*200px;/);
+        expect(rule(".sheet-ikrpg #img-profile")).toMatch(/height:\s*200px;/);
+
+        // The name is inside the left part, with the portrait and details; the switches are outside it
+        const html = read("actor-sheet.html");
+        const main = html.slice(html.indexOf('class="header-main"'), html.indexOf('class="caster-groups"'));
+        expect(main).toContain('class="character-name"');
+        expect(main).toContain('id="img-profile"');
+        expect(main).toContain('class="details-grid"');
+        expect(main).not.toContain("caster-toggle");
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/flex-direction:\s*column;/);
+        expect(rule(".sheet-ikrpg .details-grid")).toMatch(/flex:\s*1 1 0;/);
+    });
+
+    test("each switch has its own group, and its tile appears under it only when on", () => {
+        const html = read("actor-sheet.html");
+        const groups = html.slice(html.indexOf('class="caster-groups"'), html.indexOf("</header>"));
+        const [weaver, focuser] = groups.split('class="caster-group"').slice(1);
+
+        expect(weaver).toContain('name="system.fatigue.enabled"');
+        expect(weaver).toContain("IKRPG.Sheet.Labels.Weaver");
+        expect(weaver.indexOf("fatigue.enabled")).toBeLessThan(weaver.indexOf("{{#if system.fatigue.enabled}}"));
+        expect(weaver).toContain('name="system.fatigue.value"');
+        expect(weaver).not.toContain("focus");
+
+        expect(focuser).toContain('name="system.focus.enabled"');
+        expect(focuser).toContain("IKRPG.Sheet.Labels.Focuser");
+        expect(focuser.indexOf("focus.enabled")).toBeLessThan(focuser.indexOf("{{#if system.focus.enabled}}"));
+        expect(focuser).toContain('name="system.focus.value"');
+        expect(focuser).not.toContain("fatigue");
+    });
+
+    test("the vitals set their own dark text color so they stay readable on any theme", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+        for (const selector of [".sheet-ikrpg .vital", ".sheet-ikrpg .caster-toggle", ".sheet-ikrpg .vital-value"]) {
+            expect(rule(selector)).toMatch(/(^|[;\s])color:\s*#[0-9a-f]{3,6};/i);
+        }
+        expect(rule(".sheet-ikrpg .vital-value")).toMatch(/background:\s*#fff;/);
     });
 
     test("the steamjack equipment card lists only melee and ranged weapons, with no armor", () => {

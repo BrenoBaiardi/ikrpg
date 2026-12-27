@@ -1,5 +1,8 @@
+/* The character sheet fills the window, so it can be resized horizontally */
 .sheet-ikrpg {
-    width: 835px !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     height: auto;
     max-height: 95vh;
     overflow-y: auto;
@@ -36,11 +39,10 @@
     min-height: 150px;
 }
 
-/* Prevent window resizing */
+/* The character window can be resized; it only has a minimum size */
 .window-app.ikrpg.sheet.actor {
-    resize: none !important;
-    min-width: 850px !important;
-    max-width: 850px !important;
+    min-width: 700px;
+    min-height: 600px;
 }
 
 .tags-container {
@@ -71,22 +73,6 @@
 
 .info-block {
     padding: 0.5rem;
-}
-
-/* Stack status rows in a column */
-.stats-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-/* Each row has its fields side by side */
-.hp-row,
-.fatigue-row,
-.focus-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
 }
 
 .hp-control-frame {
@@ -149,11 +135,14 @@
     margin: 1rem;
 }
 
+/* Feat points and gold side by side; they wrap onto two lines when the sheet is narrow */
 .additional-fields {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 2rem;
+    gap: 0.5rem 1.5rem;
     margin-top: 1rem;
 }
 
@@ -172,11 +161,11 @@ label.big-label {
 }
 
 input.big-input {
-    font-size: 1.5rem;
-    width: 6ch;
-    height: 3ch;
+    font-size: 1.2rem;
+    width: 5ch;
+    height: 2.4ch;
     text-align: center;
-    padding: 0.5rem;
+    padding: 0.3rem;
     border-radius: 6px;
     border: 1px solid #bbb;
 }
@@ -589,10 +578,34 @@ button.item-create {
     gap: 0.5rem;
 }
 
-.steamjack-sheet .steamjack-top .header-flex {
+/* Header card: the name on top, then portrait with the integrity below it, chassis type and details */
+.steamjack-sheet .steamjack-top .steamjack-header {
     flex: 1 1 0;
     min-width: 0;
+}
+
+.steamjack-sheet .steamjack-header > .character-name {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.steamjack-sheet .steamjack-header .header-flex {
     flex-wrap: wrap;
+}
+
+.steamjack-sheet .portrait-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.steamjack-sheet .portrait-column .info-attribute {
+    width: auto;
+    justify-content: center;
 }
 
 .steamjack-sheet .damage-grid {
@@ -752,10 +765,6 @@ button.item-create {
     border-color: #b8860b;
 }
 
-.sheet-info-tabs {
-    margin: 0.25rem 0;
-}
-
 /* Steamjack: the attributes card takes 60% of the row and the notes card 40% */
 .steamjack-sheet .steamjack-bottom {
     display: flex;
@@ -815,4 +824,186 @@ button.item-create {
 .steamjack-sheet .integrity-value {
     font-weight: bold;
     font-size: 1.1em;
+}
+
+/* Character sheet: rows wrap and cards shrink instead of overflowing when the window is narrow */
+.sheet-ikrpg .sheet-container {
+    min-width: 0;
+}
+
+.sheet-ikrpg .header-flex {
+    flex-wrap: wrap;
+}
+
+.sheet-ikrpg .attribute-section {
+    max-width: none;
+}
+
+.sheet-ikrpg .attribute-section .flexrow {
+    flex-wrap: wrap;
+}
+
+.sheet-ikrpg .skills-wrapper {
+    flex-wrap: wrap;
+}
+
+.sheet-ikrpg .skills-wrapper > .skills-table {
+    flex: 1 1 22rem;
+    width: auto !important;
+    min-width: 0;
+}
+
+/* Vitals: one tile per resource (HP, Fatigue, Focus) with a title, big value with -/+ buttons, and the maximum */
+.sheet-ikrpg .vital {
+    flex: 1 1 9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    color: #222;
+}
+
+.sheet-ikrpg .vital-title {
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sheet-ikrpg .vital-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.sheet-ikrpg .vital-value {
+    width: 4ch;
+    height: 2rem;
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+    color: #111;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 6px;
+    padding: 0;
+}
+
+.sheet-ikrpg .vital .control-button {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: #222;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.sheet-ikrpg .vital-max {
+    font-size: 0.85rem;
+    color: #333;
+}
+
+.sheet-ikrpg .caster-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid #999;
+    border-radius: 999px;
+    background: #fff;
+    color: #222;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.sheet-ikrpg .caster-toggle input {
+    margin: 0;
+}
+
+/* Character sheet: the HP tile sits right below the portrait */
+.sheet-ikrpg .portrait-column {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    width: 200px;
+    flex: 0 0 auto;
+}
+
+/* A larger portrait than the other sheets */
+.sheet-ikrpg #img-profile {
+    width: 200px;
+    height: 200px;
+    min-width: 200px;
+}
+
+.sheet-ikrpg .portrait-column .vital {
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Header: two thirds for the name, portrait and details, one third for the Will Weaver and Focuser switches */
+.sheet-ikrpg .sheet-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.sheet-ikrpg .header-main {
+    flex: 2 1 28rem;
+    min-width: 0;
+}
+
+/* Character header, left part: the name on top, then the portrait with the HP tile and the details. The right third has
+   the Will Weaver and Focuser switches, each with its own tile when on */
+.sheet-ikrpg .header-main > .character-name {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.sheet-ikrpg .header-flex {
+    align-items: flex-start;
+}
+
+.sheet-ikrpg .details-grid {
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.3rem 0.8rem;
+}
+
+.sheet-ikrpg .caster-groups {
+    flex: 1 1 11rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+    gap: 0.75rem;
+}
+
+.sheet-ikrpg .caster-group {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.sheet-ikrpg .caster-group .vital {
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sheet-ikrpg .caster-toggle {
+    justify-content: center;
 }

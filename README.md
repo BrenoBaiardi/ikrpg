@@ -37,15 +37,17 @@ This system aims to provide a structured and automated experience for campaigns 
   <img src="./assets/character-actor-sheet.png" alt="char-sheet-a" />
   </p>
 
-1. Character information.
-2. Will Weaver toggle for magic casters.
-3. Focuser toggle for warcasters.
-4. Tabs for adding and managing weapons, equipment and spells.
-   1. Items may be used directly from sheet by clicking 🎲.
-   2. Item information will be thrown in chat by clicking 🔎.
-   3. Add items by clickint corresponding ➕ icon.
-5. Character atributes and derived values tab.
-6. Skills tab - military and ocupational.
+1. Character name.
+2. Portrait.
+3. Hit points, with buttons to adjust the current value.
+4. Character details.
+5. Will Weaver switch, which shows the Fatigue tracker.
+6. Focuser switch, which shows the Focus tracker.
+7. Item tabs: weapons, equipment, spells and notes.
+8. Item buttons: use (🎲), information (🔎), edit or delete (⚙️) and add (➕).
+9. Sheet tabs: attributes and skills.
+10. Attributes, which can be clicked to roll.
+11. Feat points and gold.
 
 ### Inventory & Combat
 - **Dynamic Inventory:** melee weapons, ranged weapons, armor, equipment tabs
@@ -69,7 +71,7 @@ This system aims to provide a structured and automated experience for campaigns 
 - Characters and NPCs have MOVE computed; on Steamjacks it is filled in manually
 - NPCs carry weapons, spells and armor. Their weapons have a fixed MAT or RAT value (set on the weapon) instead of using skills, and NPC spells need no focus or fatigue
 - NPC derived values (MOVE, INIT, DEF, ARM, WILL) are calculated; type a value in a field to replace it, or leave it blank to calculate
-- Characters have a Details/Notes tab pair in the header; steamjacks have a Notes card at the bottom
+- Character and steamjack sheets have fields for note keeping
 - In a started combat, the movement made during the turn adds up
 - Assumes a grid distance of 1 per square
 
@@ -83,9 +85,28 @@ This system aims to provide a structured and automated experience for campaigns 
   - Click a box to destroy or repair it; "Edit grid" opens a palette to paint box types and sets column heights
   - The sheet lists only the systems the steamjack has
   - "Full repair" repairs every destroyed box after a confirmation
-  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right
+  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right.
   - A system is crippled when all of its boxes are destroyed. Crippled systems are shown on the sheet and in chat,
     and trigger the `ikrpg.systemsCrippled` hook (no further effects yet)
+- **Integrity:** a read-only **estimate of HP**, shown below the portrait (for example `13 / 18`). Steamjacks do not use HP in the rules, so
+  this value does not affect any roll or damage. It exists to give players and the GM a quick sense of the state of the steamjack and to
+  help integration with modules that read the HP of tokens, such as health-monitor. It is stored in `system.hp`
+
+  <p align="center">
+  <img src="./assets/steamjack-actor-sheet.png" alt="steamjack-sheet" />
+  </p>
+
+1. Steamjack name.
+2. Portrait.
+3. Integrity: only an **estimate of HP**, since steamjacks do not use HP. It cannot be edited.
+4. Chassis type (light or heavy), which also sets the token size automatically.
+5. Chassis details.
+6. Damage grid.
+7. Grid controls: **Full repair** restores every box, and **Edit** opens the palette to change the grid.
+8. Weapons: melee and ranged.
+9. Attributes.
+10. Notes.
+
 - All tokens display front/rear directional arrows
 - Automated token size according to jack chassis type (light/heavy)
 
@@ -121,9 +142,10 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ## 🌐 Localization
 
-- **Supported languages:** pt-BR and en
+- **Supported languages:** English (`en`) and Brazilian Portuguese (`pt-BR`)
 - Open to addition of new json files for new languages. (not planned)
-- Some strings are still not translated. Expect a few English lines in chat and dialogs.
+- The translations follow the reference material of each language as closely as possible: the original text by Privateer Press for English,
+  and the Brazilian edition by Editora Jambô for Portuguese.
 
 ---
 

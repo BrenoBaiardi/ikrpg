@@ -4,44 +4,38 @@
 
 
         <div class="steamjack-top">
-        <div class="flexrow header-flex card">
-            <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="steamjack portrait"/>
+        <div class="steamjack-header card">
+            <input name="name" type="text" value="{{actor.name}}" placeholder='{{t "IKRPG.Sheet.Labels.Steamjack"}}' class="character-name"/>
+            <div class="flexrow header-flex">
+                <div class="portrait-column">
+                    <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="steamjack portrait"/>
+                    <div class="info-attribute integrity" data-tooltip="{{t "IKRPG.Sheet.Hint.Integrity"}}">
+                        <strong>{{t "IKRPG.Sheet.Labels.Integrity"}}:</strong>
+                        <span class="integrity-value">{{system.hp.value}} / {{system.hp.max}}</span>
+                    </div>
+                </div>
 
                 <div class="chassis-radial">
-                    <div class="chassis-radial">
-                        <label>
-                            <strong>{{t "IKRPG.Sheet.Labels.ChassisType"}}:</strong><br/>
-                            <label><input type="radio" name="system.chassisSize" value="light" {{#if (eq
-                                          system.chassisSize
-                                "light")}}checked{{/if}}> {{t "IKRPG.Sheet.Labels.Light"}}
-                            </label>
-                            <label><input type="radio" name="system.chassisSize" value="heavy" {{#if (eq
-                                          system.chassisSize
-                                "heavy")}}checked{{/if}}> {{t "IKRPG.Sheet.Labels.Heavy"}}</label>
+                    <label>
+                        <strong>{{t "IKRPG.Sheet.Labels.ChassisType"}}:</strong><br/>
+                        <label><input type="radio" name="system.chassisSize" value="light" {{#if (eq system.chassisSize "light")}}checked{{/if}}> {{t "IKRPG.Sheet.Labels.Light"}}
                         </label>
-                    </div>
+                        <label><input type="radio" name="system.chassisSize" value="heavy" {{#if (eq system.chassisSize "heavy")}}checked{{/if}}> {{t "IKRPG.Sheet.Labels.Heavy"}}</label>
+                    </label>
                 </div>
 
                 <div class="info-block">
-                    <label>
-                        <input name="name" type="text" value="{{actor.name}}" placeholder='{{t "IKRPG.Sheet.Labels.Steamjack"}}' class="character-name"/>
-                    </label>
-                    <div>
-                        <div class="info-attribute integrity">
-                            <strong>{{t "IKRPG.Sheet.Labels.Integrity"}}:</strong>
-                            <span class="integrity-value">{{system.hp.value}} / {{system.hp.max}}</span>
-                        </div>
-                        <div class="info-attribute"><label>{{t "IKRPG.Sheet.Labels.Chassis"}}:<input type="text" name="system.chassis" value="{{system.chassis}}"/></label></div>
-                        <div class="info-attribute">
-                            <label>{{t "IKRPG.Sheet.Labels.Cortex"}}:<input type="text" name="system.cortex" value="{{system.cortex}}"/></label>
-                            <label>{{t "IKRPG.Sheet.Labels.Imprint"}}:<input type="text" name="system.imprint" value="{{system.imprint}}"/></label>
-                        </div>
-                        <div class="info-attribute">
-                            <label>{{t "IKRPG.Sheet.Labels.Height"}}:<input type="text" name="system.height" value="{{system.height}}"/></label>
-                            <label>{{t "IKRPG.Sheet.Labels.Weight"}}:<input type="text" name="system.weight" value="{{system.weight}}"/></label>
-                        </div>
+                    <div class="info-attribute"><label>{{t "IKRPG.Sheet.Labels.Chassis"}}:<input type="text" name="system.chassis" value="{{system.chassis}}"/></label></div>
+                    <div class="info-attribute">
+                        <label>{{t "IKRPG.Sheet.Labels.Cortex"}}:<input type="text" name="system.cortex" value="{{system.cortex}}"/></label>
+                        <label>{{t "IKRPG.Sheet.Labels.Imprint"}}:<input type="text" name="system.imprint" value="{{system.imprint}}"/></label>
+                    </div>
+                    <div class="info-attribute">
+                        <label>{{t "IKRPG.Sheet.Labels.Height"}}:<input type="text" name="system.height" value="{{system.height}}"/></label>
+                        <label>{{t "IKRPG.Sheet.Labels.Weight"}}:<input type="text" name="system.weight" value="{{system.weight}}"/></label>
                     </div>
                 </div>
+            </div>
         </div>
         <div class="damage-grid card">
             <div class="damage-grid-header">
