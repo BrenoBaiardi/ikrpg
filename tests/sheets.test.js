@@ -485,7 +485,7 @@ describe("notes and manual fields in the templates", () => {
 
     test("the character vitals are tiles with a title, a value with -/+ buttons and the maximum", () => {
         const html = read("actor-sheet.html");
-        const header = html.slice(html.indexOf('class="stats-group"'), html.indexOf("</header>"));
+        const header = html.slice(html.indexOf('class="portrait-column"'), html.indexOf("</header>"));
 
         for (const [name, button] of [["hp", "hp"], ["fatigue", "fatigue"], ["focus", "focus"]]) {
             expect(header).toContain(`name="system.${name}.value"`);
@@ -496,6 +496,13 @@ describe("notes and manual fields in the templates", () => {
         // The maximums are shown as text, not as disabled fields
         expect(header).not.toMatch(/disabled/);
         expect(header.match(/class="vital /g)).toHaveLength(3);
+
+        // HP is right below the portrait; fatigue and focus stay next to it
+        const column = header.slice(0, header.indexOf('class="stats-group"'));
+        expect(column).toContain('id="img-profile"');
+        expect(column.indexOf("img-profile")).toBeLessThan(column.indexOf('name="system.hp.value"'));
+        expect(column).not.toContain("fatigue");
+        expect(header.slice(header.indexOf('class="stats-group"'))).not.toContain('name="system.hp.value"');
         // Fatigue and focus only show when enabled
         expect(header).toMatch(/\{\{#if system\.fatigue\.enabled\}\}[\s\S]*fatigue-minus[\s\S]*\{\{\/if\}\}/);
         expect(header).toMatch(/\{\{#if system\.focus\.enabled\}\}[\s\S]*focus-minus[\s\S]*\{\{\/if\}\}/);

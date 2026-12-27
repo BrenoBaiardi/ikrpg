@@ -33,19 +33,21 @@
             </div>
 
             <div class="flexrow header-flex">
-                <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="character portrait" />
+                <div class="portrait-column">
+                    <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="character portrait" />
+                    <div class="vital hp-control-frame">
+                        <div class="vital-title">{{t "IKRPG.Sheet.Labels.HP"}}</div>
+                        <div class="vital-controls">
+                            <button type="button" class="hp-minus control-button" aria-label="-">–</button>
+                            <input type="number" name="system.hp.value" value="{{system.hp.value}}" class="vital-value" />
+                            <button type="button" class="hp-plus control-button" aria-label="+">+</button>
+                        </div>
+                        <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.hp.max}}</strong></div>
+                    </div>
+                </div>
 
                 <div class="stats-group">
                     <div class="vitals">
-                        <div class="vital hp-control-frame">
-                            <div class="vital-title">{{t "IKRPG.Sheet.Labels.HP"}}</div>
-                            <div class="vital-controls">
-                                <button type="button" class="hp-minus control-button" aria-label="-">–</button>
-                                <input type="number" name="system.hp.value" value="{{system.hp.value}}" class="vital-value" />
-                                <button type="button" class="hp-plus control-button" aria-label="+">+</button>
-                            </div>
-                            <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.hp.max}}</strong></div>
-                        </div>
                         {{#if system.fatigue.enabled}}
                         <div class="vital fatigue-control-frame">
                             <div class="vital-title">{{t "IKRPG.Sheet.Labels.Fatigue"}}</div>
