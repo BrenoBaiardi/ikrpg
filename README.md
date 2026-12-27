@@ -96,19 +96,16 @@ This system aims to provide a structured and automated experience for campaigns 
   <img src="./assets/steamjack-actor-sheet.png" alt="steamjack-sheet" />
   </p>
 
-1. Name, at the top of the header card.
-2. Portrait. Click it to change the image.
-3. Integrity, below the portrait: only an **estimate of HP**, since steamjacks do not use HP. It cannot be edited.
-4. Chassis type (Light or Heavy). It also sets the token size.
-5. Chassis details: chassis, cortex, imprint, height and weight.
-6. Damage grid. Click a box to destroy or repair it. Systems are shown by letter.
-7. Grid actions: **Full repair** restores every box, and **Edit** opens the palette to paint box types and set column heights.
-8. Weapons card, with melee and ranged weapons.
-   1. Use a weapon directly from the sheet by clicking 🎲.
-   2. Post its information to the chat by clicking 🔎.
-   3. Edit or delete it with ⚙️, and add weapons with the corresponding ➕ button.
-9. Attributes card: primary, secondary and derived attributes. Steamjack values are filled in by hand.
-10. Notes card.
+1. Steamjack name.
+2. Portrait.
+3. Integrity: only an **estimate of HP**, since steamjacks do not use HP. It cannot be edited.
+4. Chassis type (light or heavy), which also sets the token size automatically.
+5. Chassis details.
+6. Damage grid.
+7. Grid controls: **Full repair** restores every box, and **Edit** opens the palette to change the grid.
+8. Weapons: melee and ranged.
+9. Attributes.
+10. Notes.
 
 - All tokens display front/rear directional arrows
 - Automated token size according to jack chassis type (light/heavy)
