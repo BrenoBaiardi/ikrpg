@@ -36,71 +36,50 @@
                 <img class="img-profile" id="img-profile" src="{{actor.img}}" data-edit="img" alt="character portrait" />
 
                 <div class="stats-group">
-                    <!-- Row 1: HP and Max HP -->
-                    <div class="hp-row hp-control-frame">
-                        <!-- HP controls -->
-                        <div class="editable-group">
-                            <button type="button" class="hp-minus control-button">–</button>
-                            <label>
-                                {{t "IKRPG.Sheet.Labels.HP"}}
-                                <input type="number" name="system.hp.value" value="{{system.hp.value}}" class="small-field" />
-                            </label>
-                            <button type="button" class="hp-plus control-button">+</button>
+                    <div class="vitals">
+                        <div class="vital hp-control-frame">
+                            <div class="vital-title">{{t "IKRPG.Sheet.Labels.HP"}}</div>
+                            <div class="vital-controls">
+                                <button type="button" class="hp-minus control-button" aria-label="-">–</button>
+                                <input type="number" name="system.hp.value" value="{{system.hp.value}}" class="vital-value" />
+                                <button type="button" class="hp-plus control-button" aria-label="+">+</button>
+                            </div>
+                            <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.hp.max}}</strong></div>
                         </div>
-                        <!-- Max HP -->
-                        <div class="hp-max">
-                            <label>
-                                {{t "IKRPG.Sheet.Labels.Max"}}
-                                <input type="number" name="system.hp.max" value="{{system.hp.max}}" disabled class="small-field" />
-                            </label>
+                        {{#if system.fatigue.enabled}}
+                        <div class="vital fatigue-control-frame">
+                            <div class="vital-title">{{t "IKRPG.Sheet.Labels.Fatigue"}}</div>
+                            <div class="vital-controls">
+                                <button type="button" class="fatigue-minus control-button" aria-label="-">–</button>
+                                <input type="number" name="system.fatigue.value" value="{{system.fatigue.value}}" min="0" class="vital-value" />
+                                <button type="button" class="fatigue-plus control-button" aria-label="+">+</button>
+                            </div>
+                            <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.fatigue.max}}</strong></div>
                         </div>
+                        {{/if}}
+                        {{#if system.focus.enabled}}
+                        <div class="vital focus-control-frame">
+                            <div class="vital-title">{{t "IKRPG.Sheet.Labels.Focus"}}</div>
+                            <div class="vital-controls">
+                                <button type="button" class="focus-minus control-button" aria-label="-">–</button>
+                                <input type="number" name="system.focus.value" value="{{system.focus.value}}" min="0" class="vital-value" />
+                                <button type="button" class="focus-plus control-button" aria-label="+">+</button>
+                            </div>
+                            <div class="vital-max">{{t "IKRPG.Sheet.Labels.Max"}}: <strong>{{system.focus.max}}</strong></div>
+                        </div>
+                        {{/if}}
                     </div>
-
-                    {{#if system.fatigue.enabled}}
-                    <div class="fatigue-row fatigue-control-frame">
-                        <div class="editable-group">
-                            <button type="button" class="fatigue-minus control-button">-</button>
-                            <label>
-                                {{t "IKRPG.Sheet.Labels.Fatigue"}}
-                                <input id="system.fatigue.value" name="system.fatigue.value" type="number" value="{{system.fatigue.value}}" min="0" class="small-field" />
-                            </label>
-                            <button type="button" class="fatigue-plus control-button">+</button>
-                        </div>
-                        <div class="fatigue-max">
-                            <label>
-                                {{t "IKRPG.Sheet.Labels.Max"}}
-                                <input id="system.fatigue.max" name="system.fatigue.max" type="number" value="{{system.fatigue.max}}" min="0" disabled class="small-field" />
-                            </label>
-                        </div>
+                    <div class="caster-toggles">
+                        <label class="caster-toggle" for="system.fatigue.enabled">
+                            <input id="system.fatigue.enabled" type="checkbox" name="system.fatigue.enabled" {{checked system.fatigue.enabled}} />
+                            {{t "IKRPG.Sheet.Labels.Weaver"}}
+                        </label>
+                        <label class="caster-toggle" for="system.focus.enabled">
+                            <input id="system.focus.enabled" type="checkbox" name="system.focus.enabled" {{checked system.focus.enabled}} />
+                            {{t "IKRPG.Sheet.Labels.Focuser"}}
+                        </label>
                     </div>
-                    {{/if}}
-                    {{#if system.focus.enabled}}
-                    <div class="focus-row focus-control-frame">
-                        <div class="editable-group">
-                            <button type="button" class="focus-minus control-button">-</button>
-                            <label>
-                                {{t "IKRPG.Sheet.Labels.Focus"}}
-                                <input id="system.focus.value" name="system.focus.value" type="number" value="{{system.focus.value}}" min="0" class="small-field" />
-                            </label>
-                            <button type="button" class="focus-plus control-button">+</button>
-                        </div>
-                        <div class="focus-max">
-                            <label>
-                                {{t "IKRPG.Sheet.Labels.Max"}}
-                                <input id="system.focus.max" name="system.focus.max" type="number" value="{{system.focus.max}}" min="0" disabled class="small-field" />
-                            </label>
-                        </div>
-                    </div>
-                    {{/if}}
                 </div>
-                <label for="system.fatigue.enabled">
-                    <input id="system.fatigue.enabled" type="checkbox" name="system.fatigue.enabled" {{checked system.fatigue.enabled}} />
-                    {{t "IKRPG.Sheet.Labels.Weaver"}}
-                </label>
-                <label for="system.focus.enabled">
-                    <input id="system.focus.enabled" type="checkbox" name="system.focus.enabled" {{checked system.focus.enabled}} />
-                    {{t "IKRPG.Sheet.Labels.Focuser"}}
-                </label>
             </div>
         </header>
 

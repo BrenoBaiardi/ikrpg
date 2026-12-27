@@ -483,6 +483,43 @@ describe("notes and manual fields in the templates", () => {
         expect(html.match(/class="additional-fields"/g)).toHaveLength(1);
     });
 
+    test("the character vitals are tiles with a title, a value with -/+ buttons and the maximum", () => {
+        const html = read("actor-sheet.html");
+        const header = html.slice(html.indexOf('class="stats-group"'), html.indexOf("</header>"));
+
+        for (const [name, button] of [["hp", "hp"], ["fatigue", "fatigue"], ["focus", "focus"]]) {
+            expect(header).toContain(`name="system.${name}.value"`);
+            expect(header).toContain(`class="${button}-minus control-button"`);
+            expect(header).toContain(`class="${button}-plus control-button"`);
+            expect(header).toMatch(new RegExp(`IKRPG\\.Sheet\\.Labels\\.Max"\\}\\}: <strong>\\{\\{system\\.${name}\\.max\\}\\}`));
+        }
+        // The maximums are shown as text, not as disabled fields
+        expect(header).not.toMatch(/disabled/);
+        expect(header.match(/class="vital /g)).toHaveLength(3);
+        // Fatigue and focus only show when enabled
+        expect(header).toMatch(/\{\{#if system\.fatigue\.enabled\}\}[\s\S]*fatigue-minus[\s\S]*\{\{\/if\}\}/);
+        expect(header).toMatch(/\{\{#if system\.focus\.enabled\}\}[\s\S]*focus-minus[\s\S]*\{\{\/if\}\}/);
+    });
+
+    test("the Will Weaver and Focuser switches are labelled pills under the vitals", () => {
+        const html = read("actor-sheet.html");
+        const toggles = html.slice(html.indexOf('class="caster-toggles"'), html.indexOf("</header>"));
+        expect(toggles).toContain('name="system.fatigue.enabled"');
+        expect(toggles).toContain('name="system.focus.enabled"');
+        expect(toggles).toContain("IKRPG.Sheet.Labels.Weaver");
+        expect(toggles).toContain("IKRPG.Sheet.Labels.Focuser");
+        expect(html.indexOf('class="vitals"')).toBeLessThan(html.indexOf('class="caster-toggles"'));
+    });
+
+    test("the vitals set their own dark text color so they stay readable on any theme", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+        for (const selector of [".sheet-ikrpg .vital", ".sheet-ikrpg .caster-toggle", ".sheet-ikrpg .vital-value"]) {
+            expect(rule(selector)).toMatch(/(^|[;\s])color:\s*#[0-9a-f]{3,6};/i);
+        }
+        expect(rule(".sheet-ikrpg .vital-value")).toMatch(/background:\s*#fff;/);
+    });
+
     test("the steamjack equipment card lists only melee and ranged weapons, with no armor", () => {
         const html = read("steamjack-sheet.html");
         expect(html).not.toMatch(/armor/i);

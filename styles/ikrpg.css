@@ -82,15 +82,6 @@
     gap: 0.5rem;
 }
 
-/* Each row has its fields side by side */
-.hp-row,
-.fatigue-row,
-.focus-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
 .hp-control-frame {
     background-color: #d6ead6;
     border-radius: 0.5rem;
@@ -852,10 +843,7 @@ button.item-create {
 }
 
 .sheet-ikrpg .header-flex,
-.sheet-ikrpg .info-tabs-body .flexrow,
-.sheet-ikrpg .hp-row,
-.sheet-ikrpg .fatigue-row,
-.sheet-ikrpg .focus-row {
+.sheet-ikrpg .info-tabs-body .flexrow {
     flex-wrap: wrap;
 }
 
@@ -880,4 +868,87 @@ button.item-create {
     flex: 1 1 22rem;
     width: auto !important;
     min-width: 0;
+}
+
+/* Vitals: one tile per resource (HP, Fatigue, Focus) with a title, big value with -/+ buttons, and the maximum */
+.sheet-ikrpg .vitals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sheet-ikrpg .vital {
+    flex: 1 1 9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    color: #222;
+}
+
+.sheet-ikrpg .vital-title {
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sheet-ikrpg .vital-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.sheet-ikrpg .vital-value {
+    width: 4ch;
+    height: 2rem;
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+    color: #111;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 6px;
+    padding: 0;
+}
+
+.sheet-ikrpg .vital .control-button {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: #222;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.sheet-ikrpg .vital-max {
+    font-size: 0.85rem;
+    color: #333;
+}
+
+/* Will Weaver and Focuser switches */
+.sheet-ikrpg .caster-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.sheet-ikrpg .caster-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid #999;
+    border-radius: 999px;
+    background: #fff;
+    color: #222;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.sheet-ikrpg .caster-toggle input {
+    margin: 0;
 }
