@@ -83,10 +83,12 @@ This system aims to provide a structured and automated experience for campaigns 
   - Click a box to destroy or repair it; "Edit grid" opens a palette to paint box types and sets column heights
   - The sheet lists only the systems the steamjack has
   - "Full repair" repairs every destroyed box after a confirmation
-  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right. The Integrity field counts the boxes that still work
+  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right.
   - A system is crippled when all of its boxes are destroyed. Crippled systems are shown on the sheet and in chat,
     and trigger the `ikrpg.systemsCrippled` hook (no further effects yet)
-- **Integrity:** read-only count of the damage grid boxes that still work, such as `13 / 18`, shown below the portrait
+- **Integrity:** a read-only **estimate of HP**, shown below the portrait (for example `13 / 18`). Steamjacks do not use HP in the rules, so
+  this value does not affect any roll or damage. It exists to give players and the GM a quick sense of the state of the steamjack and to
+  help integration with modules that read the HP of tokens, such as health-monitor. It is stored in `system.hp`
 
   <p align="center">
   <img src="./assets/steamjack-actor-sheet.png" alt="steamjack-sheet" />
@@ -94,7 +96,7 @@ This system aims to provide a structured and automated experience for campaigns 
 
 1. Name, at the top of the header card.
 2. Portrait. Click it to change the image.
-3. Integrity, below the portrait: the boxes of the damage grid that still work, out of the total. It cannot be edited.
+3. Integrity, below the portrait: only an **estimate of HP**, since steamjacks do not use HP. It cannot be edited.
 4. Chassis type (Light or Heavy). It also sets the token size.
 5. Chassis details: chassis, cortex, imprint, height and weight.
 6. Damage grid. Click a box to destroy or repair it. Systems are shown by letter.
@@ -141,9 +143,10 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ## 🌐 Localization
 
-- **Supported languages:** pt-BR and en
+- **Supported languages:** English (`en`) and Brazilian Portuguese (`pt-BR`)
 - Open to addition of new json files for new languages. (not planned)
-- Sheets, chat messages, dialogs and notifications are translated. Skill names are stored by id and shown in the selected language.
+- The translations follow the reference material of each language as closely as possible: the original text by Privateer Press for English,
+  and the Brazilian edition by Editora Jambô for Portuguese.
 
 ---
 
