@@ -107,7 +107,7 @@
                 {{#if (eq item.type "meleeWeapon")}}
                 <tr class="item text-center" data-item-id="{{item._id}}">
                     <td>{{item.name}}</td>
-                    <td>{{item.system.skill}}</td>
+                    <td>{{skillLabel item.system.skill}}</td>
                     <td>
                         <div class="tags-container">
                             {{#each item.system.tags}}
@@ -157,7 +157,7 @@
                 {{#if (eq item.type "rangedWeapon")}}
                 <tr class="item text-center" data-item-id="{{item._id}}">
                     <td>{{item.name}}</td>
-                    <td>{{item.system.skill}}</td>
+                    <td>{{skillLabel item.system.skill}}</td>
                     <td class="text-center">
                         {{#each item.system.tags}}
                         <span class="tag">{{this}}</span>
@@ -184,52 +184,6 @@
             </table>
             <div class="add-item">
                 <button type="button" class="item-create" data-type="rangedWeapon" title='{{t "IKRPG.Button.Add.RangedWeapon"}}'>➕🏹
-                </button>
-            </div>
-
-            <table class="item-table">
-                <thead>
-                <tr>
-                    <th class="col-name">{{t "IKRPG.Table.Header.Name"}}</th>
-                    <th>{{t "IKRPG.Table.Header.Equipped"}}</th>
-                    <th>{{t "IKRPG.Table.Header.ARM"}}</th>
-                    <th>{{t "IKRPG.Table.Header.DEF"}}</th>
-                    <th>{{t "IKRPG.Table.Header.SPD"}}</th>
-                    <th class="col-item-info">🔎</th>
-                    <th class="col-manage">⚙️</th>
-                </tr>
-                </thead>
-                <tbody>
-                {{#each items as |item|}}
-                {{#if (eq item.type "armor")}}
-                <tr class="item text-center" data-item-id="{{item._id}}">
-                    <td>{{item.name}}</td>
-                    <td>
-                        {{#if item.system.isEquipped}}
-                        ✔️
-                        {{else}}
-                        ⚪
-                        {{/if}}
-                    </td>
-                    <td>{{item.system.armorBonus}}</td>
-                    <td>{{item.system.defPenalty}}</td>
-                    <td>{{item.system.spdPenalty}}</td>
-                    <td>
-                        <button type="button" class="item-info info-button">🔎</button>
-                    </td>
-                    <td class="action-buttons">
-                        <div class="button-group">
-                            <button type="button" class="item-edit edit-button">✎</button>
-                            <button type="button" class="item-delete trash-button">🗑️</button>
-                        </div>
-                    </td>
-                </tr>
-                {{/if}}
-                {{/each}}
-                </tbody>
-            </table>
-            <div class="add-item">
-                <button type="button" class="item-create" data-type="armor" title='{{t "IKRPG.Button.Add.Armor"}}'>➕🛡️
                 </button>
             </div>
         </div>

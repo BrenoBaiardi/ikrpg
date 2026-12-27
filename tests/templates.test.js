@@ -26,3 +26,11 @@ describe("buttons inside sheet forms", () => {
         expect(untyped).toEqual([]);
     });
 });
+
+describe("skill ids in the sheets", () => {
+    test.each(["actor-sheet.html", "steamjack-sheet.html", "npc-sheet.html"])("%s never prints a raw skill id", file => {
+        const html = fs.readFileSync(path.join(dir, file), "utf8");
+        expect(html).not.toMatch(/\{\{\s*item\.system\.skill\s*\}\}/);
+        expect(html).not.toMatch(/\{\{\s*this\.name\s*\}\}\s*\n\s*<input type="hidden" name="system\.(occupational|military)Skills/);
+    });
+});
