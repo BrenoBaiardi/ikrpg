@@ -469,6 +469,20 @@ describe("notes and manual fields in the templates", () => {
         expect(options.minWidth).toBeGreaterThanOrEqual(600);
     });
 
+    test("feat points and gold sit side by side in smaller boxes", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+        expect(rule(".additional-fields")).toMatch(/flex-direction:\s*row;/);
+        expect(rule(".additional-fields")).toMatch(/flex-wrap:\s*wrap;/);
+        expect(rule("input.big-input")).toMatch(/font-size:\s*1\.2rem;/);
+        expect(rule("input.big-input")).toMatch(/width:\s*5ch;/);
+
+        const html = read("actor-sheet.html");
+        const fields = html.slice(html.indexOf('class="additional-fields"'));
+        expect(fields.indexOf('name="system.featPoints"')).toBeLessThan(fields.indexOf('name="system.gold"'));
+        expect(html.match(/class="additional-fields"/g)).toHaveLength(1);
+    });
+
     test("the steamjack equipment card lists only melee and ranged weapons, with no armor", () => {
         const html = read("steamjack-sheet.html");
         expect(html).not.toMatch(/armor/i);
