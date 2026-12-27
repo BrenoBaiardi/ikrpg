@@ -37,15 +37,24 @@ This system aims to provide a structured and automated experience for campaigns 
   <img src="./assets/character-actor-sheet.png" alt="char-sheet-a" />
   </p>
 
-1. Character information.
-2. Will Weaver toggle for magic casters.
-3. Focuser toggle for warcasters.
-4. Tabs for adding and managing weapons, equipment and spells.
-   1. Items may be used directly from sheet by clicking 🎲.
-   2. Item information will be thrown in chat by clicking 🔎.
-   3. Add items by clickint corresponding ➕ icon.
-5. Character atributes and derived values tab.
-6. Skills tab - military and ocupational.
+1. Name, at the top of the header.
+2. Portrait. Click it to change the image.
+3. HP, below the portrait. Use the − and + buttons or type the current value. The maximum is calculated (PHY + AGL + INT).
+4. Character details: player, archetype, race, careers, height, weight, gender and faith.
+5. **Will Weaver** switch, for magic casters. When on, a **Fatigue** tile appears below it, with its own − and + buttons. The maximum is ARC × 2,
+   and ARC is recovered at the start of each turn in combat.
+6. **Focuser** switch, for warcasters. When on, a **Focus** tile appears below it. The maximum is ARC. Focus is refilled at the start of the
+   turn and cleared at its end.
+7. Item tabs: Weapons, Equipment, Spells and Notes. Notes is a free text field for the character.
+8. Item list buttons.
+   1. Use an item directly from the sheet by clicking 🎲.
+   2. Post the item information to the chat by clicking 🔎.
+   3. Edit or delete it with ⚙️, and add items with the corresponding ➕ button.
+9. Sheet tabs: Attributes and Skills.
+   1. The Skills tab lists the occupational and the military skills. Click 🎲 to roll a skill, and use **Show All Skills** to also list
+      the skills at level 0.
+10. Attributes tab: primary, secondary and derived attributes. Click an attribute name to roll 2d6 + that attribute.
+11. Feat Points and Gold.
 
 ### Inventory & Combat
 - **Dynamic Inventory:** melee weapons, ranged weapons, armor, equipment tabs
