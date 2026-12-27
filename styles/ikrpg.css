@@ -1,5 +1,8 @@
+/* The character sheet fills the window, so it can be resized horizontally */
 .sheet-ikrpg {
-    width: 835px !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     height: auto;
     max-height: 95vh;
     overflow-y: auto;
@@ -839,4 +842,40 @@ button.item-create {
 .steamjack-sheet .integrity-value {
     font-weight: bold;
     font-size: 1.1em;
+}
+
+/* Character sheet: rows wrap and cards shrink instead of overflowing when the window is narrow */
+.sheet-ikrpg .sheet-container {
+    min-width: 0;
+}
+
+.sheet-ikrpg .header-flex,
+.sheet-ikrpg .info-tabs-body .flexrow,
+.sheet-ikrpg .hp-row,
+.sheet-ikrpg .fatigue-row,
+.sheet-ikrpg .focus-row {
+    flex-wrap: wrap;
+}
+
+.sheet-ikrpg .stats-group {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.sheet-ikrpg .attribute-section {
+    max-width: none;
+}
+
+.sheet-ikrpg .attribute-section .flexrow {
+    flex-wrap: wrap;
+}
+
+.sheet-ikrpg .skills-wrapper {
+    flex-wrap: wrap;
+}
+
+.sheet-ikrpg .skills-wrapper > .skills-table {
+    flex: 1 1 22rem;
+    width: auto !important;
+    min-width: 0;
 }

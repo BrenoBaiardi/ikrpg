@@ -789,8 +789,8 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
             resizable: true,
             dragDrop: [],
             scrollY: [".sheet-body"],
-            minWidth: 1000,
-            minHeight: 1000,
+            minWidth: 700,
+            minHeight: 600,
             tabs: [
                 {
                     navSelector: ".sheet-primary-tabs",

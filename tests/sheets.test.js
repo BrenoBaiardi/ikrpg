@@ -442,6 +442,26 @@ describe("notes and manual fields in the templates", () => {
         expect(html).toMatch(/class="info-attribute integrity" data-tooltip="\{\{t "IKRPG\.Sheet\.Hint\.Integrity"\}\}"/);
     });
 
+    test("the character sheet can be resized horizontally without overflowing", () => {
+        const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
+        const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
+
+        // The form follows the window width instead of being locked to a fixed size
+        expect(rule(".sheet-ikrpg")).toMatch(/width:\s*100%;/);
+        expect(rule(".sheet-ikrpg")).not.toMatch(/\d+px\s*!important/);
+        expect(rule(".sheet-ikrpg .attribute-section")).toMatch(/max-width:\s*none;/);
+        expect(rule(".sheet-ikrpg .skills-wrapper")).toMatch(/flex-wrap:\s*wrap;/);
+        expect(rule(".sheet-ikrpg .skills-wrapper > .skills-table")).toMatch(/flex:\s*1 1 22rem;/);
+
+        // The window is resizable and its minimum size is smaller than the default
+        const {sheetClass} = env.sheets.actor.find(s => s.options.types.includes("character"));
+        const options = sheetClass.defaultOptions;
+        expect(options.resizable).toBe(true);
+        expect(options.minWidth).toBeLessThan(options.width);
+        expect(options.minHeight).toBeLessThan(options.height);
+        expect(options.minWidth).toBeGreaterThanOrEqual(600);
+    });
+
     test("the steamjack equipment card lists only melee and ranged weapons, with no armor", () => {
         const html = read("steamjack-sheet.html");
         expect(html).not.toMatch(/armor/i);
