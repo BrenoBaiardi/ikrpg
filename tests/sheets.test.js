@@ -427,6 +427,15 @@ describe("notes and manual fields in the templates", () => {
         expect(html).not.toMatch(/name="system\.hp/);
     });
 
+    test("the steamjack equipment card lists only melee and ranged weapons, with no armor", () => {
+        const html = read("steamjack-sheet.html");
+        expect(html).not.toMatch(/armor/i);
+        expect(html).not.toContain("IKRPG.Table.Header.ARM");
+        expect(html).toContain('data-type="meleeWeapon"');
+        expect(html).toContain('data-type="rangedWeapon"');
+        expect(html.match(/<table class="item-table">/g)).toHaveLength(2);
+    });
+
     test("the steamjack attributes and notes cards share one row", () => {
         const html = read("steamjack-sheet.html");
         const row = html.slice(html.indexOf('class="steamjack-bottom"'), html.indexOf("</form>"));
