@@ -69,7 +69,7 @@ This system aims to provide a structured and automated experience for campaigns 
 - Characters and NPCs have MOVE computed; on Steamjacks it is filled in manually
 - NPCs carry weapons, spells and armor. Their weapons have a fixed MAT or RAT value (set on the weapon) instead of using skills, and NPC spells need no focus or fatigue
 - NPC derived values (MOVE, INIT, DEF, ARM, WILL) are calculated; type a value in a field to replace it, or leave it blank to calculate
-- Characters have a Details/Notes tab pair in the header; steamjacks have a Notes card at the bottom
+- Characters have a Notes tab after the Spells tab; steamjacks have a Notes card at the bottom
 - In a started combat, the movement made during the turn adds up
 - Assumes a grid distance of 1 per square
 

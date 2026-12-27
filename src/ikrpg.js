@@ -801,11 +801,6 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
                     navSelector: ".sheet-item-tabs",
                     contentSelector: ".sheet-items",
                     initial: "melee"
-                },
-                {
-                    navSelector: ".sheet-info-tabs",
-                    contentSelector: ".info-tabs-body",
-                    initial: "details"
                 }
             ]
         });

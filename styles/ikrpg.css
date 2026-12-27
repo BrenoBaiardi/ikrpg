@@ -75,13 +75,6 @@
     padding: 0.5rem;
 }
 
-/* Stack status rows in a column */
-.stats-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
 .hp-control-frame {
     background-color: #d6ead6;
     border-radius: 0.5rem;
@@ -772,10 +765,6 @@ button.item-create {
     border-color: #b8860b;
 }
 
-.sheet-info-tabs {
-    margin: 0.25rem 0;
-}
-
 /* Steamjack: the attributes card takes 60% of the row and the notes card 40% */
 .steamjack-sheet .steamjack-bottom {
     display: flex;
@@ -842,14 +831,8 @@ button.item-create {
     min-width: 0;
 }
 
-.sheet-ikrpg .header-flex,
-.sheet-ikrpg .info-tabs-body .flexrow {
+.sheet-ikrpg .header-flex {
     flex-wrap: wrap;
-}
-
-.sheet-ikrpg .stats-group {
-    flex: 1 1 0;
-    min-width: 0;
 }
 
 .sheet-ikrpg .attribute-section {
@@ -871,12 +854,6 @@ button.item-create {
 }
 
 /* Vitals: one tile per resource (HP, Fatigue, Focus) with a title, big value with -/+ buttons, and the maximum */
-.sheet-ikrpg .vitals {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
 .sheet-ikrpg .vital {
     flex: 1 1 9rem;
     display: flex;
@@ -928,14 +905,6 @@ button.item-create {
     color: #333;
 }
 
-/* Will Weaver and Focuser switches */
-.sheet-ikrpg .caster-toggles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-}
-
 .sheet-ikrpg .caster-toggle {
     display: inline-flex;
     align-items: center;
@@ -967,4 +936,56 @@ button.item-create {
     flex: 0 0 auto;
     width: 100%;
     box-sizing: border-box;
+}
+
+/* Character header: the name on top, then the portrait with the HP tile and, to its right, the details and the
+   Will Weaver and Focuser switches, each with its own tile when on */
+.sheet-ikrpg .sheet-header > .character-name {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.sheet-ikrpg .header-flex {
+    align-items: flex-start;
+}
+
+.sheet-ikrpg .header-side {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sheet-ikrpg .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.3rem 0.8rem;
+}
+
+.sheet-ikrpg .caster-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.sheet-ikrpg .caster-group {
+    flex: 1 1 10rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.sheet-ikrpg .caster-group .vital {
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sheet-ikrpg .caster-toggle {
+    justify-content: center;
 }

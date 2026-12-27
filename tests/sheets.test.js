@@ -389,22 +389,34 @@ describe("notes and manual fields in the templates", () => {
         expect(html).not.toContain('name="system.derivedAttributes');
     });
 
-    test("the character header has a details tab and a notes tab in the same space", () => {
+    test("the character header has the name on top, then the details next to the portrait", () => {
         const html = read("actor-sheet.html");
-        const body = html.slice(html.indexOf('class="info-tabs-body"'), html.indexOf('class="flexrow header-flex"'));
-
-        const details = body.slice(body.indexOf('data-tab="details"'), body.indexOf('data-tab="notes"'));
+        const at = text => html.indexOf(text);
+        const details = html.slice(at('class="details-grid"'), at('class="caster-groups"'));
         for (const field of ["player", "archetype", "race", "careers", "height", "weight", "sex", "faith"]) {
             expect(details).toContain(`name="system.${field}"`);
         }
-        expect(body.slice(body.indexOf('data-tab="notes"'))).toContain('name="system.notes"');
-        expect(html.indexOf('class="character-name"')).toBeLessThan(html.indexOf('class="sheet-info-tabs'));
+        expect(at('class="character-name"')).toBeLessThan(at('id="img-profile"'));
+        expect(at('id="img-profile"')).toBeLessThan(at('class="details-grid"'));
+        expect(html).not.toContain("sheet-info-tabs");
+        expect(html).not.toContain("info-tabs-body");
     });
 
-    test("the character sheet registers the header tab group", () => {
-        const {sheetClass} = env.sheets.actor.find(s => s.options.types.includes("character"));
-        const tabs = sheetClass.defaultOptions.tabs;
-        expect(tabs).toContainEqual({navSelector: ".sheet-info-tabs", contentSelector: ".info-tabs-body", initial: "details"});
+    test("the notes are a tab after the spells tab, and the header has no tab group", () => {
+        const html = read("actor-sheet.html");
+        const nav = html.slice(html.indexOf('class="sheet-item-tabs'), html.indexOf("</nav>", html.indexOf('class="sheet-item-tabs')));
+        const order = [...nav.matchAll(/data-tab="(\w+)"/g)].map(match => match[1]);
+        expect(order).toEqual(["weapons", "equipment", "spells", "notes"]);
+
+        const content = html.slice(html.indexOf('class="sheet-items'));
+        const notes = content.slice(content.indexOf('data-group="inventory" data-tab="notes"'));
+        expect(notes).toContain('name="system.notes"');
+        expect(content.indexOf('data-tab="spells"')).toBeLessThan(content.indexOf('data-group="inventory" data-tab="notes"'));
+        expect(html.match(/name="system\.notes"/g)).toHaveLength(1);
+
+        const {sheetClass} = env.sheets.actor.find(sheet => sheet.options.types.includes("character"));
+        const groups = sheetClass.defaultOptions.tabs.map(tab => tab.navSelector);
+        expect(groups).toEqual([".sheet-primary-tabs", ".sheet-item-tabs"]);
     });
 
     test("the steamjack attributes card takes 60% of the row, the notes card 40%, and they resize together", () => {
@@ -497,25 +509,33 @@ describe("notes and manual fields in the templates", () => {
         expect(header).not.toMatch(/disabled/);
         expect(header.match(/class="vital /g)).toHaveLength(3);
 
-        // HP is right below the portrait; fatigue and focus stay next to it
-        const column = header.slice(0, header.indexOf('class="stats-group"'));
+        // HP is right below the portrait; fatigue and focus sit to the right, each under its own switch
+        const column = header.slice(0, header.indexOf('class="header-side"'));
         expect(column).toContain('id="img-profile"');
         expect(column.indexOf("img-profile")).toBeLessThan(column.indexOf('name="system.hp.value"'));
         expect(column).not.toContain("fatigue");
-        expect(header.slice(header.indexOf('class="stats-group"'))).not.toContain('name="system.hp.value"');
+        expect(header.slice(header.indexOf('class="header-side"'))).not.toContain('name="system.hp.value"');
         // Fatigue and focus only show when enabled
         expect(header).toMatch(/\{\{#if system\.fatigue\.enabled\}\}[\s\S]*fatigue-minus[\s\S]*\{\{\/if\}\}/);
         expect(header).toMatch(/\{\{#if system\.focus\.enabled\}\}[\s\S]*focus-minus[\s\S]*\{\{\/if\}\}/);
     });
 
-    test("the Will Weaver and Focuser switches are labelled pills under the vitals", () => {
+    test("each switch has its own group, and its tile appears under it only when on", () => {
         const html = read("actor-sheet.html");
-        const toggles = html.slice(html.indexOf('class="caster-toggles"'), html.indexOf("</header>"));
-        expect(toggles).toContain('name="system.fatigue.enabled"');
-        expect(toggles).toContain('name="system.focus.enabled"');
-        expect(toggles).toContain("IKRPG.Sheet.Labels.Weaver");
-        expect(toggles).toContain("IKRPG.Sheet.Labels.Focuser");
-        expect(html.indexOf('class="vitals"')).toBeLessThan(html.indexOf('class="caster-toggles"'));
+        const groups = html.slice(html.indexOf('class="caster-groups"'), html.indexOf("</header>"));
+        const [weaver, focuser] = groups.split('class="caster-group"').slice(1);
+
+        expect(weaver).toContain('name="system.fatigue.enabled"');
+        expect(weaver).toContain("IKRPG.Sheet.Labels.Weaver");
+        expect(weaver.indexOf("fatigue.enabled")).toBeLessThan(weaver.indexOf("{{#if system.fatigue.enabled}}"));
+        expect(weaver).toContain('name="system.fatigue.value"');
+        expect(weaver).not.toContain("focus");
+
+        expect(focuser).toContain('name="system.focus.enabled"');
+        expect(focuser).toContain("IKRPG.Sheet.Labels.Focuser");
+        expect(focuser.indexOf("focus.enabled")).toBeLessThan(focuser.indexOf("{{#if system.focus.enabled}}"));
+        expect(focuser).toContain('name="system.focus.value"');
+        expect(focuser).not.toContain("fatigue");
     });
 
     test("the vitals set their own dark text color so they stay readable on any theme", () => {
