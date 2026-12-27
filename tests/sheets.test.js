@@ -418,9 +418,23 @@ describe("notes and manual fields in the templates", () => {
         }
     });
 
+    test("the steamjack name is on top of the header and the integrity sits right below the portrait", () => {
+        const html = read("steamjack-sheet.html");
+        const at = text => html.indexOf(text);
+        expect(at('class="character-name"')).toBeGreaterThan(-1);
+        expect(at('class="character-name"')).toBeLessThan(at('id="img-profile"'));
+        expect(at('class="character-name"')).toBeLessThan(at('class="info-block"'));
+
+        const column = html.slice(at('class="portrait-column"'), at('class="chassis-radial"'));
+        expect(column).toContain('id="img-profile"');
+        expect(column.indexOf("img-profile")).toBeLessThan(column.indexOf("integrity"));
+        expect(html.slice(at('class="info-block"'), at('class="damage-grid card"'))).not.toContain("character-name");
+        expect(html.match(/name="name"/g)).toHaveLength(1);
+    });
+
     test("the steamjack header shows the integrity as text, not as a field", () => {
         const html = read("steamjack-sheet.html");
-        const block = html.slice(html.indexOf('integrity"'), html.indexOf("IKRPG.Sheet.Labels.Chassis\"}}"));
+        const block = html.slice(html.indexOf('integrity"'), html.indexOf('class="chassis-radial"'));
         expect(block).toContain("IKRPG.Sheet.Labels.Integrity");
         expect(block).toMatch(/\{\{system\.hp\.value\}\} \/ \{\{system\.hp\.max\}\}/);
         expect(block).not.toMatch(/<input/);

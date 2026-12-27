@@ -589,10 +589,34 @@ button.item-create {
     gap: 0.5rem;
 }
 
-.steamjack-sheet .steamjack-top .header-flex {
+/* Header card: the name on top, then portrait with the integrity below it, chassis type and details */
+.steamjack-sheet .steamjack-top .steamjack-header {
     flex: 1 1 0;
     min-width: 0;
+}
+
+.steamjack-sheet .steamjack-header > .character-name {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.steamjack-sheet .steamjack-header .header-flex {
     flex-wrap: wrap;
+}
+
+.steamjack-sheet .portrait-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.steamjack-sheet .portrait-column .info-attribute {
+    width: auto;
+    justify-content: center;
 }
 
 .steamjack-sheet .damage-grid {

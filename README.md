@@ -86,24 +86,25 @@ This system aims to provide a structured and automated experience for campaigns 
   - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right. The Integrity field counts the boxes that still work
   - A system is crippled when all of its boxes are destroyed. Crippled systems are shown on the sheet and in chat,
     and trigger the `ikrpg.systemsCrippled` hook (no further effects yet)
-- **Integrity:** read-only count of the damage grid boxes that still work, such as `13 / 18`, shown next to the portrait
+- **Integrity:** read-only count of the damage grid boxes that still work, such as `13 / 18`, shown below the portrait
 
   <p align="center">
   <img src="./assets/steamjack-actor-sheet.png" alt="steamjack-sheet" />
   </p>
 
-1. Portrait. Click it to change the image.
-2. Chassis type (Light or Heavy). It also sets the token size.
-3. Name and chassis details: chassis, cortex, imprint, height and weight.
-4. Integrity: the boxes of the damage grid that still work, out of the total. It cannot be edited.
-5. Damage grid. Click a box to destroy or repair it. Systems are shown by letter.
-6. Grid actions: **Full repair** restores every box, and **Edit** opens the palette to paint box types and set column heights.
-7. Weapons card, with melee and ranged weapons.
+1. Name, at the top of the header card.
+2. Portrait. Click it to change the image.
+3. Integrity, below the portrait: the boxes of the damage grid that still work, out of the total. It cannot be edited.
+4. Chassis type (Light or Heavy). It also sets the token size.
+5. Chassis details: chassis, cortex, imprint, height and weight.
+6. Damage grid. Click a box to destroy or repair it. Systems are shown by letter.
+7. Grid actions: **Full repair** restores every box, and **Edit** opens the palette to paint box types and set column heights.
+8. Weapons card, with melee and ranged weapons.
    1. Use a weapon directly from the sheet by clicking 🎲.
    2. Post its information to the chat by clicking 🔎.
    3. Edit or delete it with ⚙️, and add weapons with the corresponding ➕ button.
-8. Attributes card: primary, secondary and derived attributes. Steamjack values are filled in by hand.
-9. Notes card.
+9. Attributes card: primary, secondary and derived attributes. Steamjack values are filled in by hand.
+10. Notes card.
 
 - All tokens display front/rear directional arrows
 - Automated token size according to jack chassis type (light/heavy)
