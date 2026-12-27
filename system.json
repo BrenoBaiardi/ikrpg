@@ -2,7 +2,7 @@
   "id": "ikrpg",
   "name": "ikrpg",
   "title": "Iron Kingdoms RPG - Core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "authors": [
     {
       "name": "Breno Baiardi",
@@ -28,6 +28,6 @@
   },
   "url": "https://github.com/BrenoBaiardi/ikrpg",
   "manifest": "https://raw.githubusercontent.com/BrenoBaiardi/ikrpg/refs/heads/main/system.json",
-  "download": "https://github.com/BrenoBaiardi/ikrpg/releases/download/0.2.0/system.zip",
+  "download": "https://github.com/BrenoBaiardi/ikrpg/releases/download/0.2.1/system.zip",
   "license": "MIT"
 }
