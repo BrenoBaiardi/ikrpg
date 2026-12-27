@@ -107,7 +107,7 @@
                 {{#if (eq item.type "meleeWeapon")}}
                 <tr class="item text-center" data-item-id="{{item._id}}">
                     <td>{{item.name}}</td>
-                    <td>{{item.system.skill}}</td>
+                    <td>{{skillLabel item.system.skill}}</td>
                     <td>
                         <div class="tags-container">
                             {{#each item.system.tags}}
@@ -157,7 +157,7 @@
                 {{#if (eq item.type "rangedWeapon")}}
                 <tr class="item text-center" data-item-id="{{item._id}}">
                     <td>{{item.name}}</td>
-                    <td>{{item.system.skill}}</td>
+                    <td>{{skillLabel item.system.skill}}</td>
                     <td class="text-center">
                         {{#each item.system.tags}}
                         <span class="tag">{{this}}</span>
