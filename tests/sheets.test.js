@@ -446,6 +446,13 @@ describe("notes and manual fields in the templates", () => {
         const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
         const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
 
+        // The window itself is not locked: no resize: none and no maximum width
+        const windowRule = rule(".window-app.ikrpg.sheet.actor");
+        expect(windowRule).not.toMatch(/resize:\s*none/);
+        expect(windowRule).not.toMatch(/max-width/);
+        expect(windowRule).not.toMatch(/min-width:[^;]*!important/);
+        expect(css).not.toMatch(/max-width:\s*\d+px\s*!important/);
+
         // The form follows the window width instead of being locked to a fixed size
         expect(rule(".sheet-ikrpg")).toMatch(/width:\s*100%;/);
         expect(rule(".sheet-ikrpg")).not.toMatch(/\d+px\s*!important/);

@@ -39,11 +39,10 @@
     min-height: 150px;
 }
 
-/* Prevent window resizing */
+/* The character window can be resized; it only has a minimum size */
 .window-app.ikrpg.sheet.actor {
-    resize: none !important;
-    min-width: 850px !important;
-    max-width: 850px !important;
+    min-width: 700px;
+    min-height: 600px;
 }
 
 .tags-container {
