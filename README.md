@@ -83,9 +83,28 @@ This system aims to provide a structured and automated experience for campaigns 
   - Click a box to destroy or repair it; "Edit grid" opens a palette to paint box types and sets column heights
   - The sheet lists only the systems the steamjack has
   - "Full repair" repairs every destroyed box after a confirmation
-  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right
+  - Steamjacks have no HP: damage left after ARM destroys boxes, starting at a d6 column and moving right. The Integrity field counts the boxes that still work
   - A system is crippled when all of its boxes are destroyed. Crippled systems are shown on the sheet and in chat,
     and trigger the `ikrpg.systemsCrippled` hook (no further effects yet)
+- **Integrity:** read-only count of the damage grid boxes that still work, such as `13 / 18`, shown next to the portrait
+
+  <p align="center">
+  <img src="./assets/steamjack-actor-sheet.png" alt="steamjack-sheet" />
+  </p>
+
+1. Portrait. Click it to change the image.
+2. Chassis type (Light or Heavy). It also sets the token size.
+3. Name and chassis details: chassis, cortex, imprint, height and weight.
+4. Integrity: the boxes of the damage grid that still work, out of the total. It cannot be edited.
+5. Damage grid. Click a box to destroy or repair it. Systems are shown by letter.
+6. Grid actions: **Full repair** restores every box, and **Edit** opens the palette to paint box types and set column heights.
+7. Weapons card, with melee and ranged weapons.
+   1. Use a weapon directly from the sheet by clicking 🎲.
+   2. Post its information to the chat by clicking 🔎.
+   3. Edit or delete it with ⚙️, and add weapons with the corresponding ➕ button.
+8. Attributes card: primary, secondary and derived attributes. Steamjack values are filled in by hand.
+9. Notes card.
+
 - All tokens display front/rear directional arrows
 - Automated token size according to jack chassis type (light/heavy)
 
@@ -123,7 +142,7 @@ This system aims to provide a structured and automated experience for campaigns 
 
 - **Supported languages:** pt-BR and en
 - Open to addition of new json files for new languages. (not planned)
-- Some strings are still not translated. Expect a few English lines in chat and dialogs.
+- Sheets, chat messages, dialogs and notifications are translated. Skill names are stored by id and shown in the selected language.
 
 ---
 
