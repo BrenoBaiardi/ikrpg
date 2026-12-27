@@ -530,6 +530,9 @@ describe("notes and manual fields in the templates", () => {
         expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-wrap:\s*wrap;/);
         expect(rule(".sheet-ikrpg .header-main")).toMatch(/flex:\s*2 1 28rem;/);
         expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/flex:\s*1 1 11rem;/);
+        // The switches are centered vertically in the height of the header
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/align-self:\s*stretch;/);
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/justify-content:\s*center;/);
         expect(rule(".sheet-ikrpg #img-profile")).toMatch(/width:\s*200px;/);
         expect(rule(".sheet-ikrpg #img-profile")).toMatch(/height:\s*200px;/);
 
