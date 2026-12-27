@@ -523,12 +523,23 @@ describe("notes and manual fields in the templates", () => {
         expect(header).toMatch(/\{\{#if system\.focus\.enabled\}\}[\s\S]*focus-minus[\s\S]*\{\{\/if\}\}/);
     });
 
-    test("the header is a column so the name sits above the portrait, the details and the switches", () => {
+    test("the name sits above the portrait and the details only, and the switches take the last third", () => {
         const css = fs.readFileSync(path.join(__dirname, "..", "styles", "ikrpg.css"), "utf8");
         const rule = selector => css.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")}\\s*\\{([^}]*)\\}`))[1];
-        // Foundry lays out header.sheet-header as a row; the sheet overrides it
-        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-direction:\s*column;/);
-        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/align-items:\s*stretch;/);
+        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-direction:\s*row;/);
+        expect(rule(".sheet-ikrpg .sheet-header")).toMatch(/flex-wrap:\s*wrap;/);
+        expect(rule(".sheet-ikrpg .header-main")).toMatch(/flex:\s*2 1 28rem;/);
+        expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/flex:\s*1 1 11rem;/);
+        expect(rule(".sheet-ikrpg #img-profile")).toMatch(/width:\s*200px;/);
+        expect(rule(".sheet-ikrpg #img-profile")).toMatch(/height:\s*200px;/);
+
+        // The name is inside the left part, with the portrait and details; the switches are outside it
+        const html = read("actor-sheet.html");
+        const main = html.slice(html.indexOf('class="header-main"'), html.indexOf('class="caster-groups"'));
+        expect(main).toContain('class="character-name"');
+        expect(main).toContain('id="img-profile"');
+        expect(main).toContain('class="details-grid"');
+        expect(main).not.toContain("caster-toggle");
         expect(rule(".sheet-ikrpg .caster-groups")).toMatch(/flex-direction:\s*column;/);
         expect(rule(".sheet-ikrpg .details-grid")).toMatch(/flex:\s*1 1 0;/);
     });
