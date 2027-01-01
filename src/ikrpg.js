@@ -1,11 +1,11 @@
-import {chassisTokenSize, isOverrideSet, getSnappedRotation} from "./rules.js";
+import {chassisTokenSize, getSnappedRotation} from "./rules.js";
 import {escapeText} from "./chat-cards.js";
 import {regenerateFatigue, clearFocus, addFocus} from "./fatigue-focus.js";
 import {handleDamageRoll, skillLabel, handleAttackRoll, handleItemRoll, handleSpellRoll} from "./roll-handlers.js";
 import {IKRPGActor} from "./actor.js";
-import {IKRPGBaseSheet} from "./sheets/base-sheet.js";
 import {IKRPGActorSheet} from "./sheets/character-sheet.js";
 import {IKRPGSteamjackSheet} from "./sheets/steamjack-sheet.js";
+import {IKRPGBasicNPCSheet} from "./sheets/npc-sheet.js";
 import {IKRPGItemSheet} from "./sheets/item-sheet.js";
 import {IKRPGTokenRuler} from "./token-ruler.js";
 
@@ -345,51 +345,3 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
     });
 
 });
-
-// ================================
-//             Sheets
-// ================================
-// ================================
-// 🧟 NPC SHEET
-// ================================
-class IKRPGBasicNPCSheet extends IKRPGBaseSheet {
-    static get defaultOptions() {
-        return foundry.utils.mergeObject(super.defaultOptions, {
-            classes: ["ikrpg", "sheet", "npc"],
-            template: "systems/ikrpg/templates/sheets/npc-sheet.html",
-            width: 700,
-            height: 750,
-            dragDrop: [],
-            resizable: true,
-            minWidth: 600,
-            minHeight: 500,
-            scrollY: [".sheet-body"]
-        });
-    }
-
-    getData() {
-        const data = super.getData();
-        data.system = this.actor.system;
-        data.isNPC = this.actor.type === "npc";
-
-        const ofTypes = (...types) => this.actor.items.filter(item => types.includes(item.type));
-        const overrides = this.actor.system.derivedOverrides ?? {};
-        const computed = this.actor.computedDerived ?? this.actor.system.derivedAttributes ?? {};
-        data.derivedRows = Object.keys(this.actor.system.derivedAttributes ?? {}).map(key => ({
-            key,
-            computed: computed[key],
-            override: isOverrideSet(overrides[key]) ? overrides[key] : "",
-            overridden: isOverrideSet(overrides[key])
-        }));
-        data.weapons = ofTypes("meleeWeapon", "rangedWeapon");
-        data.spells = ofTypes("spell");
-        data.armors = ofTypes("armor");
-        return data;
-    }
-
-    activateListeners(html) {
-        super.activateListeners(html);
-
-        this._activateItemRolls(html);
-    }
-}
