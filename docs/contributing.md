@@ -46,7 +46,7 @@ sheet bases come from `foundry.appv1.sheets`, chat buttons use `renderChatMessag
 exhausted status uses `toggleStatusEffect`, and `Roll#evaluate` is called without `async`.
 
 Two things stop working in v16: the ApplicationV1 sheets (`foundry.appv1`) and `template.json` (see
-[the data model migration analysis](datamodel-migration.md)).
+[the data model migration issue](https://github.com/BrenoBaiardi/ikrpg/issues/40)).
 
 ## Releases
 
