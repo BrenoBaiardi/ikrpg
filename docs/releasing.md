@@ -14,7 +14,11 @@ Because of that, `main` must always have the version and download link of the la
 
 ## Steps
 
-1. **Prepare the release commit** on `main`, in `system.json`:
+`system.json` is the source of truth for the version. `package.json` (and `package-lock.json`) repeat it, and
+`scripts/check-release.js` fails when they differ.
+
+1. **Prepare the release commit** on `main`. Run `npm version <version> --no-git-tag-version` to update
+   `package.json` and `package-lock.json`, then edit `system.json`:
    - `version`: the new number, for example `0.2.0`;
    - `download`: `https://github.com/BrenoBaiardi/ikrpg/releases/download/<version>/system.zip`;
    - `compatibility`: `minimum` and `verified` for the Foundry versions you tested.

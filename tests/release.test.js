@@ -44,6 +44,11 @@ describe("check-release script", () => {
         expect(result.stderr).toContain("download");
     });
 
+    test("package.json and system.json have the same version", () => {
+        const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+        expect(packageJson.version).toBe(manifest.version);
+    });
+
     test("requires its two arguments", () => {
         expect(run().status).toBe(2);
     });
