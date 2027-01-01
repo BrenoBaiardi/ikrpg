@@ -12,6 +12,7 @@ import {regenerateFatigue, clearFocus, addFocus} from "./fatigue-focus.js";
 import {handleDamageRoll, skillLabel, handleAttackRoll, handleItemRoll, handleSpellRoll} from "./roll-handlers.js";
 import {IKRPGActor} from "./actor.js";
 import {IKRPGBaseSheet} from "./sheets/base-sheet.js";
+import {IKRPGActorSheet} from "./sheets/character-sheet.js";
 import {IKRPGItemSheet} from "./sheets/item-sheet.js";
 import {IKRPGTokenRuler} from "./token-ruler.js";
 
@@ -355,51 +356,6 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
 // ================================
 //             Sheets
 // ================================
-class IKRPGActorSheet extends IKRPGBaseSheet {
-    static get defaultOptions() {
-        return foundry.utils.mergeObject(super.defaultOptions, {
-            classes: ["ikrpg", "sheet", "actor"],
-            template: "systems/ikrpg/templates/sheets/actor-sheet.html",
-            width: 1000,
-            height: 1000,
-            resizable: true,
-            dragDrop: [],
-            scrollY: [".sheet-body"],
-            minWidth: 700,
-            minHeight: 600,
-            tabs: [
-                {
-                    navSelector: ".sheet-primary-tabs",
-                    contentSelector: ".sheet-body",
-                    initial: "attributes"
-                },
-                {
-                    navSelector: ".sheet-item-tabs",
-                    contentSelector: ".sheet-items",
-                    initial: "melee"
-                }
-            ]
-        });
-    }
-
-    getData() {
-        const data = super.getData();
-        data.system = this.actor.system;
-        data.isCharacter = this.actor.type === "character";
-        return data;
-    }
-
-    activateListeners(html) {
-        super.activateListeners(html);
-
-        const showAll = this.actor.getFlag("ikrpg", "showAllSkills") || false;
-        html.find(".skills-wrapper").toggleClass("skill-show-all", showAll);
-        html.find(".toggle-zero-skills").text(showAll ? game.i18n.localize("IKRPG.Table.Header.HideSkills") : game.i18n.localize("IKRPG.Table.Header.ShowSkills"));
-
-        this._activateItemRolls(html);
-    }
-}
-
 class IKRPGSteamjackSheet extends IKRPGBaseSheet {
     static get defaultOptions() {
         return foundry.utils.mergeObject(super.defaultOptions, {
