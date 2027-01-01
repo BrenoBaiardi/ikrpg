@@ -86,3 +86,46 @@ export function sendAttackResults({actor, item, targets, roll}) {
             `
     });
 }
+
+/** Posts the name, description and filled in fields of an item. */
+export function sendItemInfoCard(item, actor) {
+    // Name and description
+    let content = `<strong>${escapeText(item.name)}</strong>`;
+    if (item.system.description) {
+        content += `<br>${escapeText(item.system.description)}`;
+    }
+
+    // List of fields in order they will appear
+    const fieldLabels = {
+        skill: game.i18n.format("IKRPG.Table.Header.MilSkill"),
+        cost: game.i18n.format("IKRPG.Table.Header.Cost"),
+        pow: game.i18n.format("IKRPG.Table.Header.POW"),
+        attackMod: game.i18n.format("IKRPG.Table.Header.AttackMod"),
+        tags: game.i18n.format("IKRPG.Table.Header.Tags"),
+        effectiveRange: game.i18n.format("IKRPG.Table.Header.EffectiveRange"),
+        extremeRange: game.i18n.format("IKRPG.Table.Header.ExtremeRange"),
+        AOE: game.i18n.format("IKRPG.Table.Header.AoE"),
+        ammo: game.i18n.format("IKRPG.Table.Header.Ammo"),
+        upkeep: game.i18n.format("IKRPG.Table.Header.Upkeep"),
+        offensive: game.i18n.format("IKRPG.Table.Header.Offensive"),
+        armorBonus: game.i18n.format("IKRPG.Sheet.Labels.ARM"),
+        defPenalty: game.i18n.format("IKRPG.Sheet.Labels.DEF"),
+        spdPenalty: game.i18n.format("IKRPG.Sheet.Labels.SPD")
+    };
+
+    // Attribute table
+    let attrTable = `<table class="ikrpg ikrpg-chat-table">`;
+    for (const [key, label] of Object.entries(fieldLabels)) {
+        if (item.system[key] !== undefined && item.system[key] !== null && item.system[key] !== "") {
+            attrTable += `<tr><td><strong>${label}:</strong></td><td>${escapeText(item.system[key])}</td></tr>`;
+        }
+    }
+    attrTable += `</table>`;
+
+    content += attrTable;
+
+    ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content
+    });
+}
