@@ -1,4 +1,4 @@
-import {getMovementColor} from "./logic.js";
+import {getMovementColor} from "./rules.js";
 
 /**
  * Native token ruler that colors the path and the grid spaces by how far an actor has moved.
