@@ -134,6 +134,38 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ---
 
+## 🗂 Code structure
+
+```
+src/
+├── ikrpg.js             entry point: only imports, the init hook and hook registration
+├── rules.js             pure rules (derived attributes, damage, rotation, token size)
+├── damage-grid.js       steamjack damage grid, plain data
+├── chat-cards.js        HTML of the chat messages
+├── dialogs.js           dialogs
+├── fatigue-focus.js     Fatigue and Focus
+├── token-ruler.js       movement ruler
+├── roll-handlers.js     attack, damage, item and spell rolls
+├── actor.js             IKRPGActor
+├── hooks.js             actor, combat and chat hooks
+├── hud.js               token HUD
+├── token-indicators.js  front and rear arrows
+└── sheets/              base, character, NPC, steamjack and item sheets
+```
+
+Dependencies only point downwards in this list of layers, so there are no import cycles:
+
+1. `rules.js`, `damage-grid.js`
+2. `fatigue-focus.js`, `chat-cards.js`, `dialogs.js`, `token-ruler.js`
+3. `roll-handlers.js`
+4. `actor.js`, `sheets/`, `hooks.js`, `hud.js`, `token-indicators.js`
+5. `ikrpg.js`
+
+Only `ikrpg.js` is listed in `system.json`; the other files are loaded through imports. Run the tests with
+`npm ci` and `npm test`.
+
+---
+
 ## ✅ Foundry compatibility
 
 - Minimum and verified Foundry VTT version: v14.
