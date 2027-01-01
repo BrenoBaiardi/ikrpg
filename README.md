@@ -146,7 +146,6 @@ https://raw.githubusercontent.com/BrenoBaiardi/ikrpg/refs/heads/main/system.json
 ## ✅ Foundry compatibility
 
 - Minimum and verified Foundry VTT version: v14.
-- The sheets still use ApplicationV1, which Foundry removes in v16, so the system needs an update before it can run there.
 
 ---
 
