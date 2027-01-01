@@ -21,6 +21,7 @@ import {
     skillLabel,
     addFocus,
     clearFocus,
+    sendRollCard,
     chassisTokenSize,
     getAttributeValue,
     handleSpellRoll, handleItemRoll
@@ -908,29 +909,8 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
         });
 
         this._onItemButton(html, ".item-roll", item => {
-            // Identify targets
-            const targets = Array.from(game.user.targets);
-
-            const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
-            let targetInfo = targets.length > 0
-                ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
-                : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
-
-            const content = `
-        <div class="chat-weapon-roll">
-            <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Card.Attacking", {name: escapeText(item.name)})}</h3>
-            ${targetInfo}
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
-                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
-            </div>
-        </div>
-    `;
-
-            ChatMessage.create({
-                speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                content: content
-            });
+            const title = game.i18n.format("IKRPG.Chat.Card.Attacking", {name: escapeText(item.name)});
+            sendRollCard({actor: this.actor, item, cssClass: "chat-weapon-roll", title});
         });
     }
 }

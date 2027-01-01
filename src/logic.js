@@ -495,17 +495,26 @@ export async function handleAttackRoll(event, message) {
     }
 }
 
-export async function handleItemRoll(item, actor) {
+/**
+ * Posts the card of a weapon or spell: title, targeted tokens and the Attack and Damage buttons.
+ *
+ * @param {object} card
+ * @param {Actor} card.actor - In whose name the message is sent.
+ * @param {Item} card.item
+ * @param {string} card.cssClass - "chat-weapon-roll" or "chat-spell-roll".
+ * @param {string} card.title - Already escaped HTML.
+ */
+export function sendRollCard({actor, item, cssClass, title}) {
     const targets = Array.from(game.user.targets);
 
     const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
-    let targetInfo = targets.length > 0
+    const targetInfo = targets.length > 0
         ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
         : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
 
     const content = `
-        <div class="chat-weapon-roll">
-            <h3 class="ikrpg-chat-title">${escapeText(item.name)}</h3>
+        <div class="${cssClass}">
+            <h3 class="ikrpg-chat-title">${title}</h3>
             ${targetInfo}
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
                 <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
@@ -520,32 +529,16 @@ export async function handleItemRoll(item, actor) {
     });
 }
 
-export async function handleSpellRoll(item, actor) {
-    const targets = Array.from(game.user.targets);
+export async function handleItemRoll(item, actor) {
+    sendRollCard({actor, item, cssClass: "chat-weapon-roll", title: escapeText(item.name)});
+}
 
+export async function handleSpellRoll(item, actor) {
     // NPCs have no focus or fatigue to spend, so they can always cast
     if (actor.type === "npc" || checkFocus(actor, item.system.cost) || actor.system.fatigue.enabled){
         if (item.system.offensive) {
-            const formattedTargets = targets.map(t => `<strong>${escapeText(t.name)}</strong>`).join(", ");
-            let targetInfo = targets.length > 0
-                ? `<p>${game.i18n.format("IKRPG.Chat.Target.List", {formattedTargets: formattedTargets})}</p>`
-                : `<p>${game.i18n.format("IKRPG.Chat.Target.Empty")}</p>`;
-
-            const content = `
-        <div class="chat-spell-roll">
-            <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Card.Casting", {name: escapeText(item.name)})}</h3>
-            ${targetInfo}
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
-                <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
-            </div>
-        </div>
-    `;
-
-            ChatMessage.create({
-                speaker: ChatMessage.getSpeaker({actor: actor}),
-                content: content
-            });
+            const title = game.i18n.format("IKRPG.Chat.Card.Casting", {name: escapeText(item.name)});
+            sendRollCard({actor, item, cssClass: "chat-spell-roll", title});
         }
     }
 
