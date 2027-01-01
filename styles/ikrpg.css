@@ -1076,3 +1076,62 @@ button.item-create {
 .ikrpg.ikrpg-bonus input[type="text"] {
     width: 100%;
 }
+
+/* NPC sheet */
+.ikrpg.npc .sheet-header {
+    padding: 0.5rem;
+}
+
+.ikrpg.npc .npc-identity {
+    align-items: center;
+    gap: 1rem;
+}
+
+.ikrpg.npc img.npc-portrait {
+    width: 128px;
+    height: 128px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.ikrpg.npc .name-hp input.char-name-input {
+    text-align: center;
+    font-size: 1.5rem;
+    width: 100%;
+    margin-bottom: 0.5rem;
+}
+
+.ikrpg.npc .hp-bar .npc-hp {
+    width: fit-content;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.ikrpg.npc .npc-hp button.control-button {
+    width: 5px;
+    height: 30px;
+}
+
+.ikrpg.npc .npc-hp input[type="number"] {
+    width: 4ch;
+}
+
+.ikrpg.npc .sheet-body {
+    padding: 1rem;
+}
+
+.ikrpg.npc .npc-attributes {
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+.ikrpg.npc .npc-attributes .attribute-block {
+    flex: 1;
+}
+
+.ikrpg.npc .grid.attributes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
