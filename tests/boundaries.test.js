@@ -70,30 +70,30 @@ describe("damage start column validation", () => {
     test.each([[0, [1, 0, 0, 0, 0, 0]], [5, [0, 0, 0, 0, 0, 1]], [3, [0, 0, 0, 1, 0, 0]]])(
         "a valid start column %i is used", (start, expected) => {
             const random = jest.spyOn(Math, "random");
-            expect(destroyedPerColumn(logic.applyDamageToGrid(grid(), 1, start))).toEqual(expected);
+            expect(destroyedPerColumn(logic.applyDamageToGridData(grid(), 1, start))).toEqual(expected);
             expect(random).not.toHaveBeenCalled();
         });
 
     test.each([[-1], [6], [7], [1.5], [NaN], ["2"], [null], [undefined]])(
         "an invalid start column %p falls back to a random column", start => {
             jest.spyOn(Math, "random").mockReturnValue(0.99); // the last column
-            expect(destroyedPerColumn(logic.applyDamageToGrid(grid(), 1, start))).toEqual([0, 0, 0, 0, 0, 1]);
+            expect(destroyedPerColumn(logic.applyDamageToGridData(grid(), 1, start))).toEqual([0, 0, 0, 0, 0, 1]);
         });
 
     test("an empty grid or zero damage returns the grid unchanged", () => {
         const empty = {columns: []};
-        expect(logic.applyDamageToGrid(empty, 3)).toEqual({columns: []});
-        expect(logic.applyDamageToGrid({}, 3)).toEqual({});
+        expect(logic.applyDamageToGridData(empty, 3)).toEqual({columns: []});
+        expect(logic.applyDamageToGridData({}, 3)).toEqual({});
 
         const full = grid();
-        logic.applyDamageToGrid(full, 0, 0);
-        logic.applyDamageToGrid(full, -2, 0);
-        logic.applyDamageToGrid(full, 0.9, 0);
+        logic.applyDamageToGridData(full, 0, 0);
+        logic.applyDamageToGridData(full, -2, 0);
+        logic.applyDamageToGridData(full, 0.9, 0);
         expect(destroyedPerColumn(full)).toEqual([0, 0, 0, 0, 0, 0]);
     });
 
     test("fractional damage is floored", () => {
-        expect(destroyedPerColumn(logic.applyDamageToGrid(grid(), 2.9, 0))).toEqual([2, 0, 0, 0, 0, 0]);
+        expect(destroyedPerColumn(logic.applyDamageToGridData(grid(), 2.9, 0))).toEqual([2, 0, 0, 0, 0, 0]);
     });
 });
 

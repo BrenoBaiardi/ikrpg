@@ -5,8 +5,8 @@ import {
     findMilitarySkill,
     buildHitResult,
     getAttackValues,
-    updateDamageGrid,
-    applyDamageToGrid,
+    normalizeDamageGrid,
+    applyDamageToGridData,
     updateIsGridDestroyed,
     areAllCellsOfTypeDestroyed,
     shouldRollFatigue,
@@ -517,7 +517,7 @@ describe("damageGrid management", () => {
                     }
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid); // compares results
             expect(startGrid).toEqual(targetGrid); // grid should be muted instead of copied
 
@@ -572,7 +572,7 @@ describe("damageGrid management", () => {
                     }
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -619,7 +619,7 @@ describe("damageGrid management", () => {
                     }
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -664,7 +664,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -715,7 +715,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -753,7 +753,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -824,7 +824,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -870,7 +870,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const initialized = updateDamageGrid(startGrid)
+            const initialized = normalizeDamageGrid(startGrid)
             expect(initialized).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
 
@@ -934,7 +934,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const damaged = applyDamageToGrid(startGrid, 5, 3);
+            const damaged = applyDamageToGridData(startGrid, 5, 3);
             expect(damaged).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
         });
@@ -996,7 +996,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const damaged = applyDamageToGrid(startGrid, 3, 5);
+            const damaged = applyDamageToGridData(startGrid, 3, 5);
             expect(damaged).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
         });
@@ -1058,7 +1058,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const damaged = applyDamageToGrid(startGrid, 12, 5);
+            const damaged = applyDamageToGridData(startGrid, 12, 5);
             expect(damaged).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
         });
@@ -1120,7 +1120,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const damaged = applyDamageToGrid(startGrid, 4, 1);
+            const damaged = applyDamageToGridData(startGrid, 4, 1);
             expect(damaged).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
         });
@@ -1188,7 +1188,7 @@ describe("damageGrid management", () => {
                     },
                 ]
             };
-            const damaged = applyDamageToGrid(startGrid, 2, 2);
+            const damaged = applyDamageToGridData(startGrid, 2, 2);
             expect(damaged).toEqual(targetGrid);
             expect(startGrid).toEqual(targetGrid);
         });
