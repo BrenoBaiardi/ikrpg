@@ -1,6 +1,10 @@
 const {installFoundry} = require("./mocks/foundry");
 const {installFakeJQuery} = require("./mocks/jquery");
-const logic = require("../src/logic.js");
+const logic = {
+    ...require("../src/chat-cards.js"),
+    ...require("../src/fatigue-focus.js"),
+    ...require("../src/roll-handlers.js")
+};
 
 const EVIL = "<img src=x onerror=alert(1)>";
 const SAFE = "&lt;img src=x onerror=alert(1)&gt;";

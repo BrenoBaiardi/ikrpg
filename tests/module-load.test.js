@@ -18,6 +18,12 @@ describe("manifest", () => {
         expect(manifest.compatibility.minimum).toBe("14");
     });
 
+    test("declares the same actor types as template.json", () => {
+        const template = JSON.parse(fs.readFileSync(path.join(root, "template.json"), "utf8"));
+        expect(Object.keys(manifest.documentTypes.Actor).sort()).toEqual([...template.Actor.types].sort());
+        expect(manifest.actorTypes).toBeUndefined();
+    });
+
     test("each grid square is worth 1", () => {
         expect(manifest.grid).toEqual({distance: 1, units: ""});
     });
@@ -28,12 +34,13 @@ describe("manifest", () => {
         });
 
     test("relative imports in src/ point to existing files and have an extension", () => {
-        for (const file of fs.readdirSync(path.join(root, "src"))) {
-            const source = fs.readFileSync(path.join(root, "src", file), "utf8");
+        const src = path.join(root, "src");
+        for (const file of fs.readdirSync(src, {recursive: true}).filter(name => name.endsWith(".js"))) {
+            const source = fs.readFileSync(path.join(src, file), "utf8");
             for (const [, target] of source.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
                 // The browser does not add the extension the way Jest does.
                 expect(target).toMatch(/\.js$/);
-                expect(fs.existsSync(path.join(root, "src", target))).toBe(true);
+                expect(fs.existsSync(path.resolve(src, path.dirname(file), target))).toBe(true);
             }
         }
     });

@@ -1,5 +1,8 @@
 const {installFoundry, clickEvent} = require("./mocks/foundry");
-const logic = require("../src/logic.js");
+const logic = {
+    ...require("../src/dialogs.js"),
+    ...require("../src/roll-handlers.js")
+};
 
 let env;
 beforeEach(() => {
@@ -228,7 +231,10 @@ describe("a single target", () => {
 });
 
 describe("skill names", () => {
-    const logic = require("../src/logic.js");
+    const logic = {
+        ...require("../src/dialogs.js"),
+        ...require("../src/roll-handlers.js")
+    };
 
     test("skillLabel translates a known id and keeps an unknown name", () => {
         game.i18n.has = key => key === "IKRPG.Sheet.Skills.GreatWeapon";

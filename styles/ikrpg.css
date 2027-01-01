@@ -10,7 +10,8 @@
     flex-direction: column;
 }
 
-.card {
+/* The system class is inside :where() to scope these generic names without raising their specificity */
+:where(.ikrpg) .card {
     background: #fffef6;
     border-radius: 0.5rem;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -20,20 +21,20 @@
 
 
 /* Inline toggle + label */
-.inline-group {
+:where(.ikrpg) .inline-group {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
 }
 /* Standardize inputs */
-.sheet-body .form-group input[type="number"] {
+:where(.ikrpg) .sheet-body .form-group input[type="number"] {
     width: 4ch;
     padding: 0.25rem;
 }
 
 /* Scrollable content section */
-.sheet-body, .sheet-items {
+:where(.ikrpg) .sheet-body, :where(.ikrpg) .sheet-items {
     flex: 1;
     overflow-y: auto;
     min-height: 150px;
@@ -1006,4 +1007,146 @@ button.item-create {
 
 .sheet-ikrpg .caster-toggle {
     justify-content: center;
+}
+
+/* Token HUD. It is added to the page body, so it carries the system class itself */
+.ikrpg.ikrpg-hud {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    padding: 8px;
+    border-radius: 10px;
+    z-index: 100;
+    min-width: 300px;
+    font-family: sans-serif;
+    color: white;
+}
+
+.ikrpg.ikrpg-hud .hud-section {
+    margin-bottom: 6px;
+}
+
+.ikrpg.ikrpg-hud .hud-header {
+    cursor: pointer;
+    font-weight: bold;
+    padding: 4px 6px;
+    background: #222;
+    border-radius: 4px;
+}
+
+.ikrpg.ikrpg-hud .hud-items {
+    margin-top: 4px;
+}
+
+/* Hover and focus are listed so that the button keeps these colors over Foundry's own button states */
+.ikrpg.ikrpg-hud button.hud-item,
+.ikrpg.ikrpg-hud button.hud-item:hover,
+.ikrpg.ikrpg-hud button.hud-item:focus {
+    background: #444;
+    border: none;
+    color: white;
+    padding: 4px 6px;
+    margin: 2px 0;
+    border-radius: 4px;
+    width: 100%;
+    text-align: left;
+}
+
+/* Item information posted to the chat */
+.ikrpg.ikrpg-chat-table {
+    margin-top: 0.5em;
+}
+
+/* Chat cards and dialogs are outside the sheets, so their elements carry the system class themselves */
+.ikrpg.ikrpg-chat-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.ikrpg.ikrpg-hit {
+    color: green;
+}
+
+.ikrpg.ikrpg-miss {
+    color: red;
+}
+
+.ikrpg.ikrpg-bonus input[type="text"] {
+    width: 100%;
+}
+
+/* NPC sheet */
+.ikrpg.npc .sheet-header {
+    padding: 0.5rem;
+}
+
+.ikrpg.npc .npc-identity {
+    align-items: center;
+    gap: 1rem;
+}
+
+.ikrpg.npc img.npc-portrait {
+    width: 128px;
+    height: 128px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.ikrpg.npc .name-hp input.char-name-input {
+    text-align: center;
+    font-size: 1.5rem;
+    width: 100%;
+    margin-bottom: 0.5rem;
+}
+
+.ikrpg.npc .hp-bar .npc-hp {
+    width: fit-content;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.ikrpg.npc .npc-hp button.control-button {
+    width: 5px;
+    height: 30px;
+}
+
+.ikrpg.npc .npc-hp input[type="number"] {
+    width: 4ch;
+}
+
+.ikrpg.npc .sheet-body {
+    padding: 1rem;
+}
+
+.ikrpg.npc .npc-attributes {
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+.ikrpg.npc .npc-attributes .attribute-block {
+    flex: 1;
+}
+
+.ikrpg.npc .grid.attributes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+/* Item sheet */
+.ikrpg.item-sheet input.item-name-input {
+    width: 90%;
+}
+
+.ikrpg.item-sheet .sheet-body {
+    padding: 0.5rem;
+}
+
+.ikrpg.item-sheet input.armor-field[type="number"] {
+    width: 4ch;
+    text-align: center;
 }

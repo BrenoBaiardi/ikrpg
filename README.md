@@ -22,6 +22,16 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ---
 
+## 📦 Installation
+
+In Foundry, open **Game Systems**, choose **Install System** and paste this address in **Manifest URL**:
+
+```
+https://raw.githubusercontent.com/BrenoBaiardi/ikrpg/refs/heads/main/system.json
+```
+
+---
+
 ## 🧰 Features
 
 ### Character Sheets
@@ -130,15 +140,14 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### ⚙️ Other Improvements
 - **Deletion Confirmation:** dialogs before deleting any item
-- **Unit Tests with Jest:** coverage for core logic (attacks, spells, damage, fatigue regen)
 
 ---
 
 ## ✅ Foundry compatibility
 
 - Minimum and verified Foundry VTT version: v14.
-- The system avoids APIs that are deprecated for removal in v15: sheets are registered through `DocumentSheetConfig`, the sheet bases come from `foundry.appv1.sheets`, chat buttons use `renderChatMessageHTML`, dialogs use `DialogV2`, the exhausted status uses `toggleStatusEffect`, and `Roll#evaluate` is called without `async`.
-- The sheets are still ApplicationV1 (`foundry.appv1`), which Foundry removes in v16.
+
+---
 
 ## 🌐 Localization
 
@@ -183,6 +192,6 @@ No proprietary text, images or compendium entries are distributed with the modul
 ## 💡 Contributions & Feedback
 
 This project is a work in progress. If you'd like to contribute code, help test, or provide feedback, feel free to fork
-or contact the author.
+or contact the author. Developers can start with the [contributing guide](docs/contributing.md).
 
 ---

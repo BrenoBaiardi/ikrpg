@@ -83,7 +83,7 @@ describe("token HUD", () => {
 });
 
 describe("direction indicator", () => {
-    const logic = require("../src/logic.js");
+    const logic = require("../src/rules.js");
 
     function graphics() {
         return class {

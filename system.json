@@ -15,7 +15,9 @@
     "src/ikrpg.js"
   ],
   "grid": { "distance": 1, "units": "" },
-  "actorTypes": ["character", "npc", "steamjack"],
+  "documentTypes": {
+    "Actor": {"character": {}, "npc": {}, "steamjack": {}}
+  },
   "styles": ["styles/ikrpg.css"],
   "languages": [
     { "lang": "en",    "name": "English",           "path": "lang/en.json"    },
