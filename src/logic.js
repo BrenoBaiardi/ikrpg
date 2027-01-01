@@ -44,6 +44,11 @@ export function getAttributeValue(actorSystem, key, {derived = true} = {}) {
         ?? 0;
 }
 
+/** Width and height, in grid squares, of the token of a steamjack with this chassis. */
+export function chassisTokenSize(chassisSize) {
+    return chassisSize === "heavy" ? 3 : 2;
+}
+
 /** True when an override field was filled in. Zero counts as filled in; blank, null and NaN do not. */
 export function isOverrideSet(value) {
     if (value === null || value === undefined || value === "") return false;

@@ -21,6 +21,7 @@ import {
     skillLabel,
     addFocus,
     clearFocus,
+    chassisTokenSize,
     getAttributeValue,
     handleSpellRoll, handleItemRoll
 } from "./logic.js";
@@ -259,7 +260,7 @@ Hooks.on("preCreateActor", (actor, data, options, userId) => {
 
     if (actor.type === "steamjack") {
         const chassisSize = data.system?.chassisSize ?? "light";
-        const size = chassisSize === "heavy" ? 3 : 2;
+        const size = chassisTokenSize(chassisSize);
 
         actor.updateSource({
             prototypeToken: {
@@ -289,7 +290,7 @@ Hooks.on("updateActor", async (actor, updateData, options, userId) => {
     const newSize = foundry.utils.getProperty(updateData, "system.chassisSize");
     if (!newSize) return;
 
-    const size = newSize === "heavy" ? 3 : 2;
+    const size = chassisTokenSize(newSize);
 
     actor.update({
         "prototypeToken.width": size,
