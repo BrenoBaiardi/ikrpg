@@ -548,6 +548,31 @@ class IKRPGActor extends Actor {
 //             Sheets
 // ================================
 class IKRPGBaseSheet extends ActorSheet {
+    /**
+     * Rolls 2d6 + attribute + level of the skill at the index held by the clicked button.
+     *
+     * @param {Event} ev
+     * @param {"occupationalSkills"|"militarySkills"} listKey - Which list of `system` holds the skill.
+     * @param {string} labelKey - Translation key of the kind of skill.
+     */
+    async _rollSkill(ev, listKey, labelKey) {
+        ev.preventDefault();
+        const idx = Number(ev.currentTarget.dataset.idx);
+        const skill = this.actor.system[listKey]?.[idx];
+
+        const attrValue = getAttributeValue(this.actor.system, skill.attr, {derived: false});
+        const level = skill.level || 0;
+
+        const formula = await promptBonus(`${attrValue} + ${level}`);
+
+        const roll = new Roll(formula);
+        await roll.evaluate();
+        roll.toMessage({
+            speaker: ChatMessage.getSpeaker({actor: this.actor}),
+            flavor: `${game.i18n.format(labelKey)}: ${escapeText(skillLabel(skill.name))}`
+        });
+    }
+
     activateListeners(html) {
         super.activateListeners(html);
 
@@ -637,43 +662,8 @@ class IKRPGBaseSheet extends ActorSheet {
         });
 
         // Roll skills
-        html.find(".roll-skill").click(async ev => {
-            ev.preventDefault();
-            const idx = Number(ev.currentTarget.dataset.idx);
-            const skill = this.actor.system.occupationalSkills?.[idx];
-
-            const attrValue = getAttributeValue(this.actor.system, skill.attr, {derived: false});
-            const level = skill.level || 0;
-
-            const formula = await promptBonus(`${attrValue} + ${level}`);
-
-            const roll = new Roll(formula);
-
-            await roll.evaluate();
-            roll.toMessage({
-                speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                flavor: `${game.i18n.format("IKRPG.Table.Header.Skill")}: ${escapeText(skillLabel(skill.name))}`
-            });
-        });
-
-        html.find(".roll-military-skill").click(async ev => {
-            ev.preventDefault();
-            const idx = Number(ev.currentTarget.dataset.idx);
-            const skill = this.actor.system.militarySkills?.[idx];
-
-            const attrValue = getAttributeValue(this.actor.system, skill.attr, {derived: false});
-            const level = skill.level || 0;
-
-            let formula = await promptBonus(`${attrValue} + ${level}`);
-
-            const roll = new Roll(formula);
-            await roll.evaluate();
-
-            roll.toMessage({
-                speaker: ChatMessage.getSpeaker({actor: this.actor}),
-                flavor: `${game.i18n.format("IKRPG.Table.Header.MilSkill")}: ${escapeText(skillLabel(skill.name))}`
-            });
-        });
+        html.find(".roll-skill").click(ev => this._rollSkill(ev, "occupationalSkills", "IKRPG.Table.Header.Skill"));
+        html.find(".roll-military-skill").click(ev => this._rollSkill(ev, "militarySkills", "IKRPG.Table.Header.MilSkill"));
 
         html.find(".item-info").click(ev => {
             const li = ev.currentTarget.closest(".item");
