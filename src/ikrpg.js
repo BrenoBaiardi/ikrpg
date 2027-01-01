@@ -548,6 +548,23 @@ class IKRPGActor extends Actor {
 //             Sheets
 // ================================
 class IKRPGBaseSheet extends ActorSheet {
+    /** Runs `action` with the item of the row whose `selector` button was clicked. */
+    _onItemButton(html, selector, action) {
+        html.find(selector).click(ev => {
+            ev.preventDefault();
+            const li = ev.currentTarget.closest(".item");
+            const item = this.actor.items.get(li.dataset.itemId);
+            if (!item) return;
+            action(item);
+        });
+    }
+
+    /** The 🎲 buttons of weapons and spells on the character and NPC sheets. */
+    _activateItemRolls(html) {
+        this._onItemButton(html, ".item-roll", item => handleItemRoll(item, this.actor));
+        this._onItemButton(html, ".spell-roll", item => handleSpellRoll(item, this.actor));
+    }
+
     /**
      * Rolls 2d6 + attribute + level of the skill at the index held by the clicked button.
      *
@@ -805,22 +822,7 @@ class IKRPGActorSheet extends IKRPGBaseSheet {
         html.find(".skills-wrapper").toggleClass("skill-show-all", showAll);
         html.find(".toggle-zero-skills").text(showAll ? game.i18n.localize("IKRPG.Table.Header.HideSkills") : game.i18n.localize("IKRPG.Table.Header.ShowSkills"));
 
-        html.find(".item-roll").click(async ev => {
-            ev.preventDefault();
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            if (!item) return;
-
-            handleItemRoll(item, this.actor)
-        });
-
-        html.find(".spell-roll").click(async ev => {
-            ev.preventDefault();
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            if (!item) return;
-            handleSpellRoll(item, this.actor)
-        });
+        this._activateItemRolls(html);
     }
 }
 
@@ -905,13 +907,7 @@ class IKRPGSteamjackSheet extends IKRPGBaseSheet {
             return this._updateGrid(setColumnHeight, Number(col), ev.currentTarget.value);
         });
 
-        html.find(".item-roll").click(async ev => {
-            ev.preventDefault();
-
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            if (!item) return;
-
+        this._onItemButton(html, ".item-roll", item => {
             // Identify targets
             const targets = Array.from(game.user.targets);
 
@@ -980,20 +976,6 @@ class IKRPGBasicNPCSheet extends IKRPGBaseSheet {
     activateListeners(html) {
         super.activateListeners(html);
 
-        html.find(".item-roll").click(ev => {
-            ev.preventDefault();
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            if (!item) return;
-            handleItemRoll(item, this.actor);
-        });
-
-        html.find(".spell-roll").click(ev => {
-            ev.preventDefault();
-            const li = ev.currentTarget.closest(".item");
-            const item = this.actor.items.get(li.dataset.itemId);
-            if (!item) return;
-            handleSpellRoll(item, this.actor);
-        });
+        this._activateItemRolls(html);
     }
 }
