@@ -18,6 +18,12 @@ describe("manifest", () => {
         expect(manifest.compatibility.minimum).toBe("14");
     });
 
+    test("declares the same actor types as template.json", () => {
+        const template = JSON.parse(fs.readFileSync(path.join(root, "template.json"), "utf8"));
+        expect(Object.keys(manifest.documentTypes.Actor).sort()).toEqual([...template.Actor.types].sort());
+        expect(manifest.actorTypes).toBeUndefined();
+    });
+
     test("each grid square is worth 1", () => {
         expect(manifest.grid).toEqual({distance: 1, units: ""});
     });
