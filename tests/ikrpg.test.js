@@ -1,20 +1,28 @@
 import {
     calculateDamage,
     calculateDerivedAttributes,
-    getSnappedRotation,
-    findMilitarySkill,
-    buildHitResult,
-    getAttackValues,
+    getSnappedRotation
+} from "../src/rules.js";
+import {
     normalizeDamageGrid,
     applyDamageToGridData,
     updateIsGridDestroyed,
-    areAllCellsOfTypeDestroyed,
+    areAllCellsOfTypeDestroyed
+} from "../src/damage-grid.js";
+import {
+    buildHitResult
+} from "../src/chat-cards.js";
+import {
     shouldRollFatigue,
     regenerateFatigue,
     addFocus,
     clearFocus,
-    useFocus,
-} from "../src/logic.js";
+    useFocus
+} from "../src/fatigue-focus.js";
+import {
+    findMilitarySkill,
+    getAttackValues
+} from "../src/roll-handlers.js";
 
 // Provides game, foundry.utils and the other globals the logic reads (translations return their keys)
 const {installFoundry} = require("./mocks/foundry");

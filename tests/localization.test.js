@@ -1,5 +1,5 @@
 const fs = require("fs");
-const {GRID_SYSTEMS} = require("../src/logic.js");
+const {GRID_SYSTEMS} = require("../src/damage-grid.js");
 const path = require("path");
 
 const root = path.join(__dirname, "..");

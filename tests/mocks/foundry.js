@@ -1,4 +1,4 @@
-// Minimal fake of the Foundry APIs used by src/ikrpg.js and src/logic.js.
+// Minimal fake of the Foundry APIs used by the code in src/.
 //
 // Rules that keep the fake trustworthy:
 //  1. It only contains what the code uses, shaped as checked on Foundry 14.365.

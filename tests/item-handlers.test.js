@@ -1,5 +1,5 @@
 const {installFoundry} = require("./mocks/foundry");
-const logic = require("../src/logic.js");
+const logic = require("../src/roll-handlers.js");
 
 let env;
 beforeEach(() => {

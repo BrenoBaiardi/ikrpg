@@ -1,4 +1,4 @@
-const logic = require("../src/logic.js");
+const logic = require("../src/damage-grid.js");
 
 const cell = (type = "blank", destroyed = false) => ({type, destroyed});
 const column = (...cells) => ({height: cells.length, cells});
