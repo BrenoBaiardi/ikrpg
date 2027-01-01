@@ -409,8 +409,8 @@ export function buildHitResult(targets, roll) {
         const targetDef = targetActor?.system?.derivedAttributes?.DEF ?? 0;
         const success = roll.total >= targetDef;
         const verdict = success
-            ? `<strong style="color: green;">${game.i18n.localize("IKRPG.Chat.Attack.Hit")}</strong>`
-            : `<strong style="color: red;">${game.i18n.localize("IKRPG.Chat.Attack.Miss")}</strong>`;
+            ? `<strong class="ikrpg ikrpg-hit">${game.i18n.localize("IKRPG.Chat.Attack.Hit")}</strong>`
+            : `<strong class="ikrpg ikrpg-miss">${game.i18n.localize("IKRPG.Chat.Attack.Miss")}</strong>`;
         return `${verdict} ${game.i18n.format("IKRPG.Chat.Attack.Versus", {name: escapeText(t.name), def: targetDef})}`;
     }).join("<br>");
 }
@@ -520,7 +520,7 @@ export function sendRollCard({actor, item, cssClass, title}) {
         <div class="${cssClass}">
             <h3 class="ikrpg-chat-title">${title}</h3>
             ${targetInfo}
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+            <div class="ikrpg ikrpg-chat-buttons">
                 <button type="button" class="attack-roll" data-item-id="${item.id}">🎯 ${game.i18n.localize("IKRPG.Chat.Button.Attack")}</button>
                 <button type="button" class="damage-roll" data-item-id="${item.id}">💥 ${game.i18n.localize("IKRPG.Chat.Button.Damage")}</button>
             </div>
@@ -828,9 +828,9 @@ export async function promptBonus(defaultModifiers) {
     const formula = await foundry.applications.api.DialogV2.wait({
         window: {title: t("IKRPG.Dialog.Bonus.Title")},
         content: `
-        <div>
+        <div class="ikrpg ikrpg-bonus">
           <label>${t("IKRPG.Dialog.Bonus.Label")}
-            <input type="text" name="bonus" value="" placeholder="0" style="width:100%;" autofocus />
+            <input type="text" name="bonus" value="" placeholder="0" autofocus />
           </label>
         </div>
       `,

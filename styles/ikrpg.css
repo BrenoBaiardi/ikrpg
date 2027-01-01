@@ -1057,3 +1057,22 @@ button.item-create {
 .ikrpg.ikrpg-chat-table {
     margin-top: 0.5em;
 }
+
+/* Chat cards and dialogs are outside the sheets, so their elements carry the system class themselves */
+.ikrpg.ikrpg-chat-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.ikrpg.ikrpg-hit {
+    color: green;
+}
+
+.ikrpg.ikrpg-miss {
+    color: red;
+}
+
+.ikrpg.ikrpg-bonus input[type="text"] {
+    width: 100%;
+}
