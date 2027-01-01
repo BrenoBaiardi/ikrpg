@@ -91,14 +91,14 @@ function normalizeColumn(column) {
 }
 
 /**
- * Guarantees that damage grid follows these rules:
+ * Normalizes the grid so that it follows these rules. Mutates the argument.
  * 1. Ensures grid size format
  * 2. For each column, updates height
  *
  * @param {object} damageGrid - {{ columns: { cells: { type: string, destroyed: boolean }[] }[] }}
- * @returns {object} the modified in place damageGrid object
+ * @returns {object} the same damageGrid object
  */
-export function updateDamageGrid(damageGrid) {
+export function normalizeDamageGrid(damageGrid) {
     ensureColumnsArray(damageGrid);
     ensureColumnCount(damageGrid.columns);
     damageGrid.columns.forEach(normalizeColumn);
@@ -181,7 +181,7 @@ function distributeDamageCircular(columns, remaining, startIdx) {
 }
 
 /**
- * Applies damage to the grid by marking cells as destroyed.
+ * Applies damage to the grid by marking cells as destroyed. Mutates the argument.
  *
  * @param {{ columns: Array<{ cells: { destroyed: boolean }[] }> }} damageGrid
  *   The damage grid to modify in-place.
@@ -189,9 +189,9 @@ function distributeDamageCircular(columns, remaining, startIdx) {
  *   Total damage points to apply.
  * @param {number} [startColumn]
  *   Optional column index at which to begin applying damage. Uses random number if not given.
- * @returns {{ columns: Array }} The updated damageGrid.
+ * @returns {{ columns: Array }} The same damageGrid object.
  */
-export function applyDamageToGrid(damageGrid, damageValue, startColumn) {
+export function applyDamageToGridData(damageGrid, damageValue, startColumn) {
     const columns = getColumns(damageGrid);
     const remainingDamage = normalizeDamageValue(damageValue);
     if (columns.length === 0 || remainingDamage === 0) {
@@ -203,7 +203,7 @@ export function applyDamageToGrid(damageGrid, damageValue, startColumn) {
 }
 
 /**
- * Checks whether every cell in every column is destroyed.
+ * Checks whether every cell in every column is destroyed. Does not change the argument.
  *
  * @param {{ columns?: Array<{ cells?: { destroyed: boolean }[] }> }} damageGrid
  *   The grid to inspect.
@@ -218,15 +218,19 @@ export function isAllDestroyed(damageGrid) {
 }
 
 /**
+ * Normalizes the grid (mutates the argument) and checks whether every box is destroyed.
+ *
  * @param {{ columns?: { cells?: { destroyed: boolean }[] }[] }} damageGrid
  * @returns {boolean}
  */
 export function updateIsGridDestroyed(damageGrid) {
-    updateDamageGrid(damageGrid);
+    normalizeDamageGrid(damageGrid);
     return isAllDestroyed(damageGrid);
 }
 
 /**
+ * Whether the grid has boxes of the type and all of them are destroyed. Does not change the argument.
+ *
  * @param {{ columns: { cells: { type: string, destroyed: boolean }[] }[] }} damageGrid
  * @param {string} targetType
  * @returns {boolean}
@@ -260,7 +264,7 @@ function isBlankType(type) {
 }
 
 function withCell(grid, columnIndex, rowIndex, change) {
-    const copy = updateDamageGrid(cloneGrid(grid));
+    const copy = normalizeDamageGrid(cloneGrid(grid));
     const cell = copy.columns[columnIndex]?.cells[rowIndex];
     if (cell) change(cell);
     return copy;
@@ -273,7 +277,7 @@ export function toggleCellDestroyed(grid, columnIndex, rowIndex) {
 
 /** Returns a copy of the grid with every box repaired. The given grid is not changed. */
 export function repairAllCells(grid) {
-    const copy = updateDamageGrid(cloneGrid(grid));
+    const copy = normalizeDamageGrid(cloneGrid(grid));
     for (const column of copy.columns) {
         for (const cell of column.cells) cell.destroyed = false;
     }
@@ -295,7 +299,7 @@ export function setCellTypeAt(grid, columnIndex, rowIndex, type) {
  * Damage also fills a column from the top.
  */
 export function setColumnHeight(grid, columnIndex, height) {
-    const copy = updateDamageGrid(cloneGrid(grid));
+    const copy = normalizeDamageGrid(cloneGrid(grid));
     const column = copy.columns[columnIndex];
     if (!column || !Number.isFinite(Number(height))) return copy;
 
@@ -309,7 +313,7 @@ export function setColumnHeight(grid, columnIndex, height) {
     return copy;
 }
 
-/** @returns {number} How many boxes are destroyed. */
+/** @returns {number} How many boxes are destroyed. Does not change the argument. */
 export function countDestroyedCells(grid) {
     return (grid?.columns ?? []).reduce((total, column) =>
         total + (column.cells ?? []).filter(cell => cell.destroyed === true).length, 0);
@@ -317,13 +321,14 @@ export function countDestroyedCells(grid) {
 
 /**
  * Systems whose boxes are all destroyed. A system with no boxes in the grid is never crippled.
+ * Does not change the argument.
  *
  * @param {object} grid
  * @returns {string[]} Codes from GRID_SYSTEMS.
  */
 export function getCrippledSystems(grid) {
     if (!Array.isArray(grid?.columns)) return [];
-    const normalized = updateDamageGrid(cloneGrid(grid));
+    const normalized = normalizeDamageGrid(cloneGrid(grid));
     return GRID_SYSTEMS.filter(system => areAllCellsOfTypeDestroyed(normalized, system));
 }
 
@@ -336,9 +341,9 @@ export function getCrippledSystems(grid) {
  * @returns {{grid: object, boxesDestroyed: number, overflow: number, crippled: string[], newlyCrippled: string[]}}
  */
 export function dealDamageToGrid(grid, damage, startColumn) {
-    const before = updateDamageGrid(cloneGrid(grid));
+    const before = normalizeDamageGrid(cloneGrid(grid));
     const crippledBefore = getCrippledSystems(before);
-    const after = applyDamageToGrid(cloneGrid(before), damage, startColumn);
+    const after = applyDamageToGridData(cloneGrid(before), damage, startColumn);
     const boxesDestroyed = countDestroyedCells(after) - countDestroyedCells(before);
     const crippled = getCrippledSystems(after);
 
@@ -376,13 +381,13 @@ export function getGridPalette() {
  * @returns {{active: number, total: number}} boxes not destroyed yet, and all boxes
  */
 export function countGridBoxes(grid) {
-    const {columns} = updateDamageGrid(cloneGrid(grid ?? {}));
+    const {columns} = normalizeDamageGrid(cloneGrid(grid ?? {}));
     const boxes = columns.flatMap(column => column.cells);
     return {active: boxes.filter(cell => cell.destroyed !== true).length, total: boxes.length};
 }
 
 export function getGridView(grid) {
-    const normalized = updateDamageGrid(cloneGrid(grid ?? {}));
+    const normalized = normalizeDamageGrid(cloneGrid(grid ?? {}));
     const crippled = getCrippledSystems(normalized);
     return {
         columns: normalized.columns.map((column, index) => ({
