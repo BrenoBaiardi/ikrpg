@@ -29,6 +29,21 @@ export function calculateDerivedAttributes(data, armorBonuses) {
     };
 }
 
+/**
+ * Value of an attribute by its key, looking in the main, secondary and (optionally) derived attributes.
+ * Unknown keys are worth 0.
+ *
+ * @param {object} actorSystem - The actor `system` data.
+ * @param {string} key - For example "PHY" or "DEF".
+ * @param {{derived?: boolean}} [options] - Skill and attack rolls do not look at derived attributes.
+ */
+export function getAttributeValue(actorSystem, key, {derived = true} = {}) {
+    return actorSystem.mainAttributes?.[key]
+        ?? actorSystem.secondaryAttributes?.[key]
+        ?? (derived ? actorSystem.derivedAttributes?.[key] : undefined)
+        ?? 0;
+}
+
 /** True when an override field was filled in. Zero counts as filled in; blank, null and NaN do not. */
 export function isOverrideSet(value) {
     if (value === null || value === undefined || value === "") return false;
@@ -418,9 +433,7 @@ export function getAttackValues(actor, item) {
         return {attr: item.system?.attackValue ?? 0, skill: 0};
     } else if (isCharacter && isWeapon) {
         const skill = findMilitarySkill(item, actor);
-        const attrValue = actor.system.mainAttributes?.[skill.attr]
-            ?? actor.system.secondaryAttributes?.[skill.attr]
-            ?? 0;
+        const attrValue = getAttributeValue(actor.system, skill.attr, {derived: false});
         return {attr: attrValue, skill: skill.level || 0};
     } else if (isSpell) {
         return {attr: actor.system.secondaryAttributes.ARC ?? 0, skill: 0};

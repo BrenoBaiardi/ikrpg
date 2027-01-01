@@ -21,6 +21,7 @@ import {
     skillLabel,
     addFocus,
     clearFocus,
+    getAttributeValue,
     handleSpellRoll, handleItemRoll
 } from "./logic.js";
 import {IKRPGTokenRuler} from "./token-ruler.js";
@@ -622,10 +623,7 @@ class IKRPGBaseSheet extends ActorSheet {
             ev.preventDefault();
 
             const attr = ev.currentTarget.dataset.attr;
-            const value = this.actor.system.mainAttributes?.[attr]
-                ?? this.actor.system.secondaryAttributes?.[attr]
-                ?? this.actor.system.derivedAttributes?.[attr]
-                ?? 0;
+            const value = getAttributeValue(this.actor.system, attr);
 
             const formula = await promptBonus(`${value}`);
 
@@ -643,9 +641,7 @@ class IKRPGBaseSheet extends ActorSheet {
             const idx = Number(ev.currentTarget.dataset.idx);
             const skill = this.actor.system.occupationalSkills?.[idx];
 
-            const attrValue = this.actor.system.mainAttributes?.[skill.attr]
-                ?? this.actor.system.secondaryAttributes?.[skill.attr]
-                ?? 0;
+            const attrValue = getAttributeValue(this.actor.system, skill.attr, {derived: false});
             const level = skill.level || 0;
 
             const formula = await promptBonus(`${attrValue} + ${level}`);
@@ -664,9 +660,7 @@ class IKRPGBaseSheet extends ActorSheet {
             const idx = Number(ev.currentTarget.dataset.idx);
             const skill = this.actor.system.militarySkills?.[idx];
 
-            const attrValue = this.actor.system.mainAttributes?.[skill.attr]
-                ?? this.actor.system.secondaryAttributes?.[skill.attr]
-                ?? 0;
+            const attrValue = getAttributeValue(this.actor.system, skill.attr, {derived: false});
             const level = skill.level || 0;
 
             let formula = await promptBonus(`${attrValue} + ${level}`);
