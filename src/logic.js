@@ -391,10 +391,14 @@ export function findMilitarySkill(item, actor) {
     return skill;
 }
 
+/** Title shown on both messages of an attack: the dice and the result against each target. */
+const attackTitle = item =>
+    `<h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>`;
+
 async function sendAttackToChat(roll, actor, item) {
     await roll.toMessage({
         speaker: ChatMessage.getSpeaker({actor}),
-        flavor: `<h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>`
+        flavor: attackTitle(item)
     });
     return roll;
 }
@@ -488,7 +492,7 @@ export async function handleAttackRoll(event, message) {
         ChatMessage.create({
             speaker: ChatMessage.getSpeaker({actor}),
             content: `
-                <h3 class="ikrpg-chat-title">${game.i18n.format("IKRPG.Chat.Attack.Result", {itemName: escapeText(item.name)})}</h3>
+                ${attackTitle(item)}
                 ${results}
             `
         });
