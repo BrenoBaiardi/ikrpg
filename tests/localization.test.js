@@ -9,7 +9,7 @@ const ptBR = JSON.parse(read("lang/pt-BR.json"));
 const template = JSON.parse(read("template.json"));
 
 const sources = [
-    ...fs.readdirSync(path.join(root, "src")).map(f => `src/${f}`),
+    ...fs.readdirSync(path.join(root, "src"), {recursive: true}).filter(f => f.endsWith(".js")).map(f => `src/${f}`),
     ...fs.readdirSync(path.join(root, "templates/sheets")).map(f => `templates/sheets/${f}`)
 ];
 const usedKeys = new Set(sources.flatMap(f => [...read(f).matchAll(/["'](IKRPG\.[\w.]*\w)["']/g)].map(m => m[1])));
