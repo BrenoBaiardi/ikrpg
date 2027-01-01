@@ -12,7 +12,6 @@ import {IKRPGTokenRuler} from "./token-ruler.js";
 // The sheet bases and the sheet registry live under the foundry namespace since v13
 const {ActorSheet, ItemSheet} = foundry.appv1.sheets;
 
-
 // ================================
 // 📦 SYSTEM CONFIGURATION
 // ================================
@@ -34,6 +33,8 @@ Hooks.once("init", function () {
 
     // Skills are stored by a stable id (for example "GreatWeapon") and shown translated
     Handlebars.registerHelper("skillLabel", skillLabel);
+
+    Handlebars.registerHelper("tagsToString", tags => Array.isArray(tags) ? tags.join(", ") : "");
 
     CONFIG.Combat.initiative = {
         formula: "2d6 + @init",
@@ -64,26 +65,12 @@ Hooks.on("updateToken", onUpdateToken);
 
 Hooks.on("controlToken", onControlToken);
 
-// =======================
-//  Helpers
-// =======================
-Handlebars.registerHelper('tagsToString', function (tags) {
-    if (Array.isArray(tags)) {
-        return tags.join(", ");
-    }
-    return "";
-});
-
 Hooks.on("refreshToken", addDirectionIndicator);
 
-// ================================
-//             Actors
-// ================================
 Hooks.on("preCreateActor", onPreCreateActor);
 
 Hooks.on("updateActor", onUpdateActor);
 
 Hooks.on("updateCombat", onUpdateCombat);
-
 
 Hooks.on("renderChatMessageHTML", onRenderChatMessage);
