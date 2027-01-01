@@ -370,14 +370,8 @@ export function getGridPalette() {
 }
 
 /**
- * Prepares the grid for the sheet template. `systems` lists only the systems this grid has boxes for.
- *
- * @param {object} grid
- * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
- *            systems: {code: string, crippled: boolean}[]}}
- */
-/**
  * Counts the boxes of a damage grid. Every box counts, whatever its system type.
+ * Does not change the argument.
  * @returns {{active: number, total: number}} boxes not destroyed yet, and all boxes
  */
 export function countGridBoxes(grid) {
@@ -386,6 +380,14 @@ export function countGridBoxes(grid) {
     return {active: boxes.filter(cell => cell.destroyed !== true).length, total: boxes.length};
 }
 
+/**
+ * Prepares the grid for the sheet template. `systems` lists only the systems this grid has boxes for.
+ * Does not change the argument.
+ *
+ * @param {object} grid
+ * @returns {{columns: {index: number, number: number, height: number, cells: {row: number, type: string, letter: string, destroyed: boolean}[]}[],
+ *            systems: {code: string, crippled: boolean}[]}}
+ */
 export function getGridView(grid) {
     const normalized = normalizeDamageGrid(cloneGrid(grid ?? {}));
     const crippled = getCrippledSystems(normalized);
