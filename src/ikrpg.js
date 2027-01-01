@@ -99,11 +99,7 @@ Hooks.on("controlToken", (token, controlled) => {
 
     const actor = token.actor;
     const hud = $(`
-    <div id="ikrpg-token-hud" style="
-      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.8); padding: 8px; border-radius: 10px;
-      z-index: 100; min-width: 300px; font-family: sans-serif; color: white;
-    "></div>
+    <div id="ikrpg-token-hud" class="ikrpg ikrpg-hud"></div>
   `).appendTo(document.body);
 
     // Group items by type
@@ -128,11 +124,11 @@ Hooks.on("controlToken", (token, controlled) => {
         if (!items || items.length === 0) continue;
 
         const section = $(`
-      <div class="hud-section" style="margin-bottom: 6px;">
-        <div class="hud-header" style="cursor: pointer; font-weight: bold; padding: 4px 6px; background: #222; border-radius: 4px;">
+      <div class="hud-section">
+        <div class="hud-header">
           ▶ ${cat.label}
         </div>
-        <div class="hud-items" style="display: none; margin-top: 4px;"></div>
+        <div class="hud-items" style="display: none;"></div>
       </div>
     `);
 
@@ -140,7 +136,7 @@ Hooks.on("controlToken", (token, controlled) => {
 
         for (const item of items) {
             const btn = $(`
-        <button style="background: #444; border: none; color: white; padding: 4px 6px; margin: 2px 0; border-radius: 4px; width: 100%; text-align: left;">
+        <button class="hud-item">
           ${escapeText(item.name)}
         </button>
       `);
@@ -712,7 +708,7 @@ class IKRPGBaseSheet extends ActorSheet {
             };
 
             // Attribute table
-            let attrTable = `<table style="margin-top: 0.5em;">`;
+            let attrTable = `<table class="ikrpg ikrpg-chat-table">`;
             for (const [key, label] of Object.entries(fieldLabels)) {
                 if (item.system[key] !== undefined && item.system[key] !== null && item.system[key] !== "") {
                     attrTable += `<tr><td><strong>${label}:</strong></td><td>${escapeText(item.system[key])}</td></tr>`;

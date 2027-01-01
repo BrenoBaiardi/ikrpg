@@ -1007,3 +1007,53 @@ button.item-create {
 .sheet-ikrpg .caster-toggle {
     justify-content: center;
 }
+
+/* Token HUD. It is added to the page body, so it carries the system class itself */
+.ikrpg.ikrpg-hud {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    padding: 8px;
+    border-radius: 10px;
+    z-index: 100;
+    min-width: 300px;
+    font-family: sans-serif;
+    color: white;
+}
+
+.ikrpg.ikrpg-hud .hud-section {
+    margin-bottom: 6px;
+}
+
+.ikrpg.ikrpg-hud .hud-header {
+    cursor: pointer;
+    font-weight: bold;
+    padding: 4px 6px;
+    background: #222;
+    border-radius: 4px;
+}
+
+.ikrpg.ikrpg-hud .hud-items {
+    margin-top: 4px;
+}
+
+/* Hover and focus are listed so that the button keeps these colors over Foundry's own button states */
+.ikrpg.ikrpg-hud button.hud-item,
+.ikrpg.ikrpg-hud button.hud-item:hover,
+.ikrpg.ikrpg-hud button.hud-item:focus {
+    background: #444;
+    border: none;
+    color: white;
+    padding: 4px 6px;
+    margin: 2px 0;
+    border-radius: 4px;
+    width: 100%;
+    text-align: left;
+}
+
+/* Item information posted to the chat */
+.ikrpg.ikrpg-chat-table {
+    margin-top: 0.5em;
+}
