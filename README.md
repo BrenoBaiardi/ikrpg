@@ -22,6 +22,16 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ---
 
+## 📦 Installation
+
+In Foundry, open **Game Systems**, choose **Install System** and paste this address in **Manifest URL**:
+
+```
+https://raw.githubusercontent.com/BrenoBaiardi/ikrpg/refs/heads/main/system.json
+```
+
+---
+
 ## 🧰 Features
 
 ### Character Sheets
@@ -130,47 +140,15 @@ This system aims to provide a structured and automated experience for campaigns 
 
 ### ⚙️ Other Improvements
 - **Deletion Confirmation:** dialogs before deleting any item
-- **Unit Tests with Jest:** coverage for core logic (attacks, spells, damage, fatigue regen)
-
----
-
-## 🗂 Code structure
-
-```
-src/
-├── ikrpg.js             entry point: only imports, the init hook and hook registration
-├── rules.js             pure rules (derived attributes, damage, rotation, token size)
-├── damage-grid.js       steamjack damage grid, plain data
-├── chat-cards.js        HTML of the chat messages
-├── dialogs.js           dialogs
-├── fatigue-focus.js     Fatigue and Focus
-├── token-ruler.js       movement ruler
-├── roll-handlers.js     attack, damage, item and spell rolls
-├── actor.js             IKRPGActor
-├── hooks.js             actor, combat and chat hooks
-├── hud.js               token HUD
-├── token-indicators.js  front and rear arrows
-└── sheets/              base, character, NPC, steamjack and item sheets
-```
-
-Dependencies only point downwards in this list of layers, so there are no import cycles:
-
-1. `rules.js`, `damage-grid.js`
-2. `fatigue-focus.js`, `chat-cards.js`, `dialogs.js`, `token-ruler.js`
-3. `roll-handlers.js`
-4. `actor.js`, `sheets/`, `hooks.js`, `hud.js`, `token-indicators.js`
-5. `ikrpg.js`
-
-Only `ikrpg.js` is listed in `system.json`; the other files are loaded through imports. Run the tests with
-`npm ci` and `npm test`.
 
 ---
 
 ## ✅ Foundry compatibility
 
 - Minimum and verified Foundry VTT version: v14.
-- The system avoids APIs that are deprecated for removal in v15: sheets are registered through `DocumentSheetConfig`, the sheet bases come from `foundry.appv1.sheets`, chat buttons use `renderChatMessageHTML`, dialogs use `DialogV2`, the exhausted status uses `toggleStatusEffect`, and `Roll#evaluate` is called without `async`.
-- The sheets are still ApplicationV1 (`foundry.appv1`), which Foundry removes in v16.
+- The sheets still use ApplicationV1, which Foundry removes in v16, so the system needs an update before it can run there.
+
+---
 
 ## 🌐 Localization
 
@@ -215,6 +193,6 @@ No proprietary text, images or compendium entries are distributed with the modul
 ## 💡 Contributions & Feedback
 
 This project is a work in progress. If you'd like to contribute code, help test, or provide feedback, feel free to fork
-or contact the author.
+or contact the author. Developers can start with the [contributing guide](docs/contributing.md).
 
 ---
