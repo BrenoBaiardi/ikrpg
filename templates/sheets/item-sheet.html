@@ -1,9 +1,9 @@
 <form class="ikrpg item-sheet" autocomplete="off">
     <header class="sheet-header">
-        <h1><input name="name" type="text" value="{{item.name}}" placeholder='{{t "IKRPG.Sheet.Placeholder.ItemName"}}' style="width:90%" /></h1>
+        <h1><input name="name" type="text" value="{{item.name}}" placeholder='{{t "IKRPG.Sheet.Placeholder.ItemName"}}' class="item-name-input" /></h1>
     </header>
 
-    <section class="sheet-body" style="padding: 0.5rem;">
+    <section class="sheet-body">
         <div class="form-group">
             <label>{{t "IKRPG.Table.Header.Type"}}</label>
             <input type="text" value="{{item.type}}" disabled />
@@ -104,7 +104,7 @@
         {{#if (eq item.type "armor")}}
         <div class="form-group">
             <label>{{t "IKRPG.Sheet.Item.Armor"}}</label>
-            <input type="number" name="system.armorBonus" value="{{system.armorBonus}}" style="width: 4ch; text-align: center;" />
+            <input type="number" name="system.armorBonus" value="{{system.armorBonus}}" class="armor-field" />
         </div>
         <div>
             <label>{{t "IKRPG.Table.Header.Equipped"}}:</label>
@@ -112,11 +112,11 @@
         </div>
         <div class="form-group">
             <label>{{t "IKRPG.Sheet.Item.DefPenalty"}}:</label>
-            <input type="number" name="system.defPenalty" value="{{item.system.defPenalty}}" oninput="this.value = Math.abs(this.value) * -1" style="width: 4ch; text-align: center;" />
+            <input type="number" name="system.defPenalty" value="{{item.system.defPenalty}}" oninput="this.value = Math.abs(this.value) * -1" class="armor-field" />
         </div>
         <div class="form-group">
             <label>{{t "IKRPG.Sheet.Item.SpdPenalty"}}:</label>
-            <input type="number" name="system.spdPenalty" value="{{item.system.spdPenalty}}" oninput="this.value = Math.abs(this.value) * -1" style="width: 4ch; text-align: center;" />
+            <input type="number" name="system.spdPenalty" value="{{item.system.spdPenalty}}" oninput="this.value = Math.abs(this.value) * -1" class="armor-field" />
         </div>
         {{/if}}
 

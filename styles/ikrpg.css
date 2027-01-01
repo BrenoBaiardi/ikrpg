@@ -1135,3 +1135,17 @@ button.item-create {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
 }
+
+/* Item sheet */
+.ikrpg.item-sheet input.item-name-input {
+    width: 90%;
+}
+
+.ikrpg.item-sheet .sheet-body {
+    padding: 0.5rem;
+}
+
+.ikrpg.item-sheet input.armor-field[type="number"] {
+    width: 4ch;
+    text-align: center;
+}
