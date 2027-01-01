@@ -1,9 +1,9 @@
+// What happens when a roll button is clicked.
+
 import {getAttributeValue} from "./rules.js";
 import {useFocus, checkFocus, increaseFatigue} from "./fatigue-focus.js";
 import {escapeText, sendApplyDamageCard, sendAttackToChat, sendRollCard, sendAttackResults} from "./chat-cards.js";
 import {promptBonus} from "./dialogs.js";
-
-// What happens when a roll button is clicked.
 
 export async function handleDamageRoll(event, message) {
     event.preventDefault();

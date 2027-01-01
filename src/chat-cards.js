@@ -3,14 +3,11 @@
 /** Escapes names and free text before they go into chat HTML. */
 export const escapeText = value => foundry.utils.escapeHTML(String(value ?? ""));
 
-// this file is supposed to be testable because it will not have any
-// foundry dependency that would fail to compile in jest
-
 /** One "apply damage" button for each targeted token. */
 export function sendApplyDamageCard({actor, item, targets, total}) {
     const buttons = targets.map(t => `
         <button type="button" class="apply-damage" data-target-id="${t.id}" data-damage="${total}">
-        ${game.i18n.format("IKRPG.Chat.Damage.Total", {total: total, name: escapeText(t.name)})}
+            ${game.i18n.format("IKRPG.Chat.Damage.Total", {total: total, name: escapeText(t.name)})}
         </button>`).join("<br>");
 
     ChatMessage.create({
