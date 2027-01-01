@@ -12,6 +12,7 @@ import {regenerateFatigue, clearFocus, addFocus} from "./fatigue-focus.js";
 import {handleDamageRoll, skillLabel, handleAttackRoll, handleItemRoll, handleSpellRoll} from "./roll-handlers.js";
 import {IKRPGActor} from "./actor.js";
 import {IKRPGBaseSheet} from "./sheets/base-sheet.js";
+import {IKRPGItemSheet} from "./sheets/item-sheet.js";
 import {IKRPGTokenRuler} from "./token-ruler.js";
 
 // The sheet bases and the sheet registry live under the foundry namespace since v13
@@ -354,39 +355,6 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
 // ================================
 //             Sheets
 // ================================
-class IKRPGItemSheet extends ItemSheet {
-    static get defaultOptions() {
-        return foundry.utils.mergeObject(super.defaultOptions, {
-            classes: ["ikrpg", "sheet", "item", "spell"],
-            template: "systems/ikrpg/templates/sheets/item-sheet.html",
-            width: 400,
-            height: 300
-        });
-    }
-
-    async _updateObject(event, formData) {
-        if (typeof formData["system.tags"] === "string") {
-            formData["system.tags"] = formData["system.tags"]
-                .split(",")
-                .map(t => t.trim())
-                .filter(t => t.length > 0);
-        }
-        return super._updateObject(event, formData);
-    }
-
-    getData() {
-        const data = super.getData();
-        data.system = this.item.system;
-
-        // A weapon of an NPC (or one not owned yet) has a fixed attack value instead of skills
-        const owner = this.item.parent;
-        data.showAttackValue = !owner || owner.type === "npc";
-        data.attackValueLabel = game.i18n.localize(
-            this.item.type === "rangedWeapon" ? "IKRPG.Sheet.Item.AttackRAT" : "IKRPG.Sheet.Item.AttackMAT");
-        return data;
-    }
-}
-
 class IKRPGActorSheet extends IKRPGBaseSheet {
     static get defaultOptions() {
         return foundry.utils.mergeObject(super.defaultOptions, {
